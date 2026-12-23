@@ -15,6 +15,7 @@ import babel from '@rollup/plugin-babel';
 import * as url from 'url';
 import childProcess from 'child_process';
 import copy from 'rollup-plugin-copy';
+import svelteConfig from './svelte.config.mjs';
 
 const production = !process.env.ROLLUP_WATCH;
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
@@ -65,8 +66,8 @@ export default {
 
     svelte({
       compilerOptions: {
+        ...svelteConfig.compilerOptions,
         dev: !production,
-        warningFilter: (warning) => !warning.code.startsWith('a11y_'),
       },
     }),
 

@@ -35,6 +35,20 @@ export default [
     },
   },
   {
+    files: ['**/*.ts'],
+
+    languageOptions: {
+      parser: typescriptParser,
+    },
+
+    // These don't understand types and overloads, `npm run typecheck` covers them
+    rules: {
+      'no-redeclare': 'off',
+      'no-undef': 'off',
+      'no-unused-vars': 'off',
+    },
+  },
+  {
     files: ['**/*.svelte'],
 
     languageOptions: {

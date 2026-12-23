@@ -1,12 +1,7 @@
-// @ts-expect-error -- ./torrents has no declaration file yet
-import { torrents } from '~helpers/stores/torrents';
+import { torrents } from '~helpers/stores/torrents.svelte';
 
 const DATA_POINTS = 60;
-
-type TotalRate = {
-  upload: number;
-  download: number;
-};
+const SAMPLE_INTERVAL = 1000;
 
 type RateData = {
   upload: number[];
@@ -22,7 +17,7 @@ function createInitialRateData(): RateData {
     download: new Array(DATA_POINTS).fill(0),
     timestamps: new Array(DATA_POINTS)
       .fill(currentTimestamp)
-      .map((value, index) => value - (DATA_POINTS - index) * 1000),
+      .map((value, index) => value - (DATA_POINTS - index) * SAMPLE_INTERVAL),
   };
 }
 
@@ -30,19 +25,21 @@ class RateDataStore {
   #state = $state<RateData>(createInitialRateData());
 
   constructor() {
-    torrents.totalRate.subscribe((rate: TotalRate) => {
-      const timestamp = Date.now();
-      this.#state = {
-        timestamps: [...this.#state.timestamps.slice(1), timestamp],
-        upload: [...this.#state.upload.slice(1), rate.upload],
-        download: [...this.#state.download.slice(1), rate.download],
-      };
-    });
+    setInterval(this.#addSample, SAMPLE_INTERVAL);
   }
 
   get value(): RateData {
     return this.#state;
   }
+
+  #addSample = (): void => {
+    const { upload, download } = torrents.totalRate;
+    this.#state = {
+      timestamps: [...this.#state.timestamps.slice(1), Date.now()],
+      upload: [...this.#state.upload.slice(1), upload],
+      download: [...this.#state.download.slice(1), download],
+    };
+  };
 }
 
 export const rateData = new RateDataStore();

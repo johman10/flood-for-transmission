@@ -15,6 +15,7 @@ import type {
   SessionUpdate,
   Torrent,
   TorrentGetResponse,
+  TorrentId,
   TorrentIds,
   TorrentSetData,
   TorrentSetResponse,
@@ -233,18 +234,31 @@ export default class Transmission {
     });
   }
 
-  getTorrents<TJsonRpc extends boolean = false>(
-    ids: TorrentIds | undefined,
+  getTorrents(
+    ids: 'recently_active',
     fields: string[],
-    jsonRpc?: TJsonRpc
+    jsonRpc: true
+  ): Promise<TorrentGetResponse | undefined>;
+  getTorrents(
+    ids: TorrentId[] | undefined,
+    fields: string[],
+    jsonRpc?: boolean
+  ): Promise<Torrent[] | undefined>;
+  getTorrents(
+    ids: 'recently_active' | TorrentId[] | undefined,
+    fields: string[],
+    jsonRpc?: boolean
   ): Promise<Torrent[] | TorrentGetResponse | undefined> {
-    return this.rpcCall<TorrentGetResponse, TJsonRpc>(
+    return this.rpcCall<TorrentGetResponse, boolean>(
       'torrent-get',
       { ids, fields },
       jsonRpc
     ).then((response) => {
-      const result = getResponseArguments(response, jsonRpc === true);
-      if (ids === 'recently-active') {
+      const result = getResponseArguments<TorrentGetResponse, boolean>(
+        response,
+        jsonRpc === true
+      );
+      if (ids === 'recently_active') {
         return result;
       }
       return result?.torrents;

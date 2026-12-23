@@ -22,7 +22,7 @@ export const getFileAddBody = (files, start, destination) => {
 
 export const handleTorrentAddResponses = (responses) => {
   const duplicateResponses = responses
-    .map((response) => response.arguments['torrent-duplicate'])
+    .map((response) => response.result.torrent_duplicate)
     .filter(Boolean);
   const pluralize = responses.length > 1 ? 'torrents' : 'torrent';
 

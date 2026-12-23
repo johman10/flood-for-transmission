@@ -17,6 +17,10 @@ type ModalOptions = {
 class ModalsStore {
   #state = $state<ModalState | undefined>();
 
+  get value(): ModalState | undefined {
+    return this.#state;
+  }
+
   set(value?: ModalState): void {
     this.#state = value;
   }

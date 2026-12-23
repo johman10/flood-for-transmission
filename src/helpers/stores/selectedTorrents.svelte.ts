@@ -4,6 +4,10 @@ import type { TorrentId } from '~types/transmission';
 class SelectedTorrentsStore {
   #state = $state<SvelteSet<TorrentId>>(new SvelteSet());
 
+  get value(): SvelteSet<TorrentId> {
+    return this.#state;
+  }
+
   set(value: Iterable<TorrentId>): void {
     this.#state = new SvelteSet(value);
   }

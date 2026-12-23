@@ -1,4 +1,4 @@
-export function trackerStripper(trackerUrl) {
+export function trackerStripper(trackerUrl: string): string {
   const parts = trackerUrl
     .split('://')[1]
     .split(':')[0]

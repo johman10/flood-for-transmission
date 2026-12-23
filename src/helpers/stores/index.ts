@@ -16,6 +16,5 @@ export { switchSpeedColors } from './switchSpeedColors.svelte';
 export { tableHeaderConfig } from './tableHeaderConfig.svelte';
 export { timeConfig } from './timeConfig.svelte';
 export { torrentDetails } from './torrentDetails.svelte';
-// @ts-expect-error -- ./torrents has no declaration file yet
-export { torrents } from './torrents';
+export { torrents } from './torrents.svelte';
 export { diskUsage } from './diskUsage.svelte';

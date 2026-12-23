@@ -1,5 +1,6 @@
 import globals from 'globals';
 import babelParser from '@babel/eslint-parser';
+import typescriptParser from '@typescript-eslint/parser';
 import svelte from 'eslint-plugin-svelte';
 import parser from 'svelte-eslint-parser';
 import js from '@eslint/js';
@@ -38,6 +39,28 @@ export default [
 
     languageOptions: {
       parser: parser,
+      parserOptions: {
+        parser: typescriptParser,
+      },
+    },
+  },
+  {
+    files: ['**/*.svelte.js'],
+
+    languageOptions: {
+      parser: parser,
+      ecmaVersion: 2022,
+    },
+  },
+  {
+    files: ['**/*.svelte.ts'],
+
+    languageOptions: {
+      parser: parser,
+      parserOptions: {
+        parser: typescriptParser,
+      },
+      ecmaVersion: 2022,
     },
   },
 ];

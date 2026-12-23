@@ -54,9 +54,19 @@ export default {
   },
   preserveEntrySignatures: false,
   plugins: [
+    babel({
+      babelHelpers: 'bundled',
+      babelrc: false,
+      configFile: false,
+      extensions: ['.ts'],
+      include: ['src/**/*.ts'],
+      presets: ['@babel/preset-typescript'],
+    }),
+
     svelte({
       compilerOptions: {
         dev: !production,
+        warningFilter: (warning) => !warning.code.startsWith('a11y_'),
       },
     }),
 
@@ -79,7 +89,7 @@ export default {
     // https://github.com/rollup/plugins/tree/master/packages/commonjs
     resolve({
       browser: true,
-      extensions: ['.mjs', '.js', '.json', '.node', '.svelte'],
+      extensions: ['.mjs', '.ts', '.js', '.json', '.node', '.svelte'],
       dedupe: ['svelte'],
     }),
     commonjs(),
@@ -95,6 +105,10 @@ export default {
         {
           find: '~helpers',
           replacement: path.join(__dirname, './src/helpers'),
+        },
+        {
+          find: '~types',
+          replacement: path.join(__dirname, './src/types'),
         },
       ],
     }),
@@ -132,7 +146,7 @@ export default {
     production &&
       babel({
         babelHelpers: 'bundled',
-        extensions: ['.js', '.mjs', '.html', '.svelte'],
+        extensions: ['.js', '.ts', '.mjs', '.html', '.svelte'],
         include: ['src/**', 'node_modules/svelte/**'],
       }),
 

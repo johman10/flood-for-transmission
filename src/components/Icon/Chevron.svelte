@@ -1,9 +1,11 @@
-<script>
-  export let viewBox;
+<script lang="ts">
+  import type { IconProps } from '~types/icons';
+  let { onclick }: IconProps = $props();
 </script>
 
 <svg
   class="icon"
+  onclick={onclick}
   width="18"
   height="18"
   viewBox="0 0 18 18"

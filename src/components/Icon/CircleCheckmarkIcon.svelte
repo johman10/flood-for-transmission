@@ -1,8 +1,9 @@
-<script>
-  export let viewBox;
+<script lang="ts">
+  import type { IconProps } from '~types/icons';
+  let { viewBox, onclick }: IconProps = $props();
 </script>
 
-<svg on:click class="icon" viewBox={viewBox}>
+<svg class="icon" viewBox={viewBox} onclick={onclick}>
   <path fill-opacity="0.05" d="M30,0A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z"></path>
   <path
     fill-opacity="0.2"

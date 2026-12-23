@@ -1,0 +1,23 @@
+type FilterState = {
+  search: string | null;
+  status: string | null;
+  label: string | null;
+  tracker: string | null;
+  priority: number | null;
+};
+
+class FiltersStore {
+  value = $state<FilterState>({
+    search: null,
+    status: null,
+    label: null,
+    tracker: null,
+    priority: null,
+  });
+
+  set(value: FilterState): void {
+    this.value = value;
+  }
+}
+
+export const filters = new FiltersStore();

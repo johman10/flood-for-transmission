@@ -1,0 +1,43 @@
+import type { Component } from 'svelte';
+import type { Updater } from 'svelte/store';
+
+type ModalState = {
+  component: Component;
+  props: Record<string, unknown>;
+  large: boolean;
+};
+
+type ModalOptions = {
+  component: Component;
+  props?: Record<string, unknown>;
+  large?: boolean;
+  [key: string]: unknown;
+};
+
+class ModalsStore {
+  #state = $state<ModalState | undefined>();
+
+  set(value?: ModalState): void {
+    this.#state = value;
+  }
+
+  update(updater: Updater<ModalState | undefined>): void {
+    this.#state = updater(this.#state);
+  }
+
+  open({ component, props = {}, large = false, ...rest }: ModalOptions): void {
+    const restKeys = Object.keys(rest);
+    if (restKeys.length) {
+      throw new Error(
+        `[Modals] received unrecognized parameters ${restKeys.join(',')}`
+      );
+    }
+    this.set({ component, props, large });
+  }
+
+  close(): void {
+    this.set();
+  }
+}
+
+export const modals = new ModalsStore();

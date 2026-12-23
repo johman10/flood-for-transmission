@@ -217,9 +217,9 @@ export const SESSION_BASE_COLUMNS = [
 
 export type SessionBaseColumn = (typeof SESSION_BASE_COLUMNS)[number];
 
-export const SESSION_STATS_CUMULATIVE_STATS = 'cumulative-stats';
-export const SESSION_STATS_TOTAL_UPLOAD = 'uploadedBytes';
-export const SESSION_STATS_TOTAL_DOWNLOAD = 'downloadedBytes';
+export const SESSION_STATS_CUMULATIVE_STATS = 'cumulative_stats';
+export const SESSION_STATS_TOTAL_UPLOAD = 'uploaded_bytes';
+export const SESSION_STATS_TOTAL_DOWNLOAD = 'downloaded_bytes';
 
 export const UI_COLUMN_ADDED = {
   label: 'Added',

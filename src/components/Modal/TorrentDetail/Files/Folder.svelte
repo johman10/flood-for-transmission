@@ -4,7 +4,6 @@
   import { getAllFiles } from '~helpers/folderStructureHelper';
   import {
     SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SIZE,
     TRANSMISSION_COLUMN_FILE_STATS,
   } from '~helpers/constants/columns';
   import IconCheckbox from './IconCheckbox.svelte';
@@ -26,9 +25,13 @@
   );
 
   const getFileSize = (file) => {
-    return getSize(file.length, {
-      perSize: $session[SESSION_COLUMN_UNITS][SESSION_COLUMN_UNITS_SIZE],
-    });
+    return getSize(file.length, $session[SESSION_COLUMN_UNITS]);
+  };
+
+  const getFileProgress = (file) => {
+    // Empty files have nothing to download
+    if (file.length === 0) return 100;
+    return Math.round((file.bytes_completed / file.length) * 100);
   };
 
   const getFilePriority = (fileStats) => {
@@ -38,30 +41,30 @@
     return fileStats.priority;
   };
 
-  const selectFile = (fileName) =>
-    (selectedFiles = [...selectedFiles, fileName]);
-  const unselectFile = (fileName) =>
-    (selectedFiles = selectedFiles.filter((file) => file !== fileName));
+  const selectFile = (fileIndex) =>
+    (selectedFiles = [...selectedFiles, fileIndex]);
+  const unselectFile = (fileIndex) =>
+    (selectedFiles = selectedFiles.filter((index) => index !== fileIndex));
 
-  const handleFileCheckbox = (event) => {
+  const handleFileCheckbox = (fileIndex, event) => {
     if (event.target.checked) {
-      selectFile(event.target.value);
+      selectFile(fileIndex);
       return;
     }
 
-    unselectFile(event.target.value);
+    unselectFile(fileIndex);
   };
 
   const selectFolder = (event) => {
-    const folderFileNames = getAllFiles(structure).map((file) => file.index);
+    const folderFileIndices = getAllFiles(structure).map((file) => file.index);
 
     if (event.target.checked) {
-      selectedFiles = [...selectedFiles, ...folderFileNames];
+      selectedFiles = [...selectedFiles, ...folderFileIndices];
       return;
     }
 
     selectedFiles = selectedFiles.filter(
-      (file) => !folderFileNames.includes(file)
+      (index) => !folderFileIndices.includes(index)
     );
   };
 </script>
@@ -86,10 +89,10 @@
   </div>
 </div>
 {#if open}
-  {#each Object.keys(structure.folders) as nestedFolder (nestedFolder)}
+  {#each [...structure.folders] as [nestedFolder, nestedStructure] (nestedFolder)}
     <svelte:self
       folderName={nestedFolder}
-      structure={structure.folders[nestedFolder]}
+      structure={nestedStructure}
       bind:selectedFiles={selectedFiles}
       level={level + 1}
       onSingleFilePrioChange={onSingleFilePrioChange}
@@ -102,7 +105,7 @@
       title={file.fileName}
     >
       <IconCheckbox
-        on:change={handleFileCheckbox}
+        on:change={(event) => handleFileCheckbox(file.index, event)}
         group={selectedFiles}
         value={file.index}
         iconName="File"
@@ -118,7 +121,7 @@
       </div>
       <div class="details">
         <span>{getFileSize(file).value}{getFileSize(file).size}</span>
-        <span>{Math.round((file.bytesCompleted / file.length) * 100)}%</span>
+        <span>{getFileProgress(file)}%</span>
         <PriorityIndicator
           value={getFilePriority(
             $torrentDetails[TRANSMISSION_COLUMN_FILE_STATS][file.index]

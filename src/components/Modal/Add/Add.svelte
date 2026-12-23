@@ -6,7 +6,7 @@
   import Checkbox from '~components/Checkbox';
   import Button from '~components/Button';
   import { modals, torrents, alerts, session } from '~helpers/stores';
-  import { isValidUrl } from '~helpers/urlHelper';
+  import { getTorrentUrl } from '~helpers/urlHelper';
   import {
     SESSION_COLUMN_DOWNLOAD_DIR,
     SESSION_COLUMN_START_ADDED,
@@ -16,8 +16,6 @@
     getFileAddBody,
     handleTorrentAddResponses,
   } from '~helpers/fileHelper';
-
-  const TORRENT_HASH_REGEX = /^[\da-f]{40}$/i;
 
   export let fileNames = [];
 
@@ -47,7 +45,8 @@
       formElement.querySelectorAll('.torrent-url-hash-input')
     );
     const validity = inputs.map(
-      (input) => TORRENT_HASH_REGEX.test(input.value) || isValidUrl(input.value)
+      // Empty rows are skipped when submitting
+      (input) => !input.value.trim() || getTorrentUrl(input.value) !== undefined
     );
     const invalidIndex = validity.indexOf(false);
 
@@ -55,7 +54,7 @@
 
     // Set errors for the first invalid input
     inputs[invalidIndex].setCustomValidity(
-      'Invalid URL, magnet or torrent hash'
+      'Invalid URL, magnet, torrent hash or path'
     );
     formElement.reportValidity();
     return true;
@@ -66,18 +65,11 @@
       return Promise.reject();
     }
 
-    const dataItems = cleanFileNames.map((filename) => {
-      let hashUrl;
-      if (TORRENT_HASH_REGEX.test(filename)) {
-        hashUrl = `magnet:?xt=urn:btih:${filename}`;
-      }
-
-      return {
-        'filename': hashUrl || filename,
-        'paused': !start,
-        'download-dir': destination,
-      };
-    });
+    const dataItems = cleanFileNames.map((fileName) => ({
+      filename: getTorrentUrl(fileName),
+      paused: !start,
+      download_dir: destination,
+    }));
     return Promise.resolve(dataItems);
   };
 

@@ -1,24 +1,24 @@
 <script>
-  import { getSize } from '~helpers/sizeHelper';
+  import { getSize, getSpeed } from '~helpers/sizeHelper';
 
   export let value;
   export let torrentStatusClass = null;
   export let isSpeed = false;
   export let isUpload = false;
-  export let perSize = 1024;
+  export let units;
 
-  let size = 'B';
-  $: ({ size, value } = getSize(value, { isSpeed, perSize }));
+  // The value is missing for a moment after its column is enabled
+  $: converted = (isSpeed ? getSpeed : getSize)(value ?? 0, units);
 </script>
 
 <span
   class:speed={isSpeed}
-  class:active={value > 0}
+  class:active={converted.value > 0}
   class:upload={isUpload}
   class={torrentStatusClass}
 >
-  {value}
-  <em>{size}</em>
+  {converted.value}
+  <em>{converted.size}</em>
 </span>
 
 <style>

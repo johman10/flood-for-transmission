@@ -39,9 +39,7 @@ class SessionStore {
 
   async addColumns(columns: SessionColumn[]): Promise<SessionData | undefined> {
     const result = await transmission.getSession(columns);
-    if (result) {
-      this.#state = { ...this.#state, ...result };
-    }
+    this.#state = { ...this.#state, ...result };
     return this.value;
   }
 
@@ -137,13 +135,11 @@ class SessionStore {
     transmission
       .getSession(SESSION_BASE_COLUMNS)
       .then((result) => {
-        if (result) {
-          this.#state = {
-            ...this.#state,
-            ...result,
-          };
-          this.#hasBaseColumns = true;
-        }
+        this.#state = {
+          ...this.#state,
+          ...result,
+        };
+        this.#hasBaseColumns = true;
       })
       .catch(console.error)
       .finally(() => {

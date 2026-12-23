@@ -1,21 +1,18 @@
 <script>
   import { session } from '~helpers/stores';
-  import { getSize } from '~helpers/sizeHelper';
+  import { getSpeed } from '~helpers/sizeHelper';
   import Icon from '~components/Icon';
-  import {
-    SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SPEED,
-  } from '~helpers/constants/columns';
+  import { SESSION_COLUMN_UNITS } from '~helpers/constants/columns';
 
   export let direction;
   export let hidden = false;
 
   const speedLimit = session.speedLimit(direction);
-  $: ({ value: limit, size: limitSize } = getSize($speedLimit, {
-    isSpeed: true,
-    startSize: 'kB',
-    perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
-  }));
+  $: ({ value: limit, size: limitSize } = getSpeed(
+    $speedLimit ?? 0,
+    $session[SESSION_COLUMN_UNITS],
+    'kB'
+  ));
 </script>
 
 <div

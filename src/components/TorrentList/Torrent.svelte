@@ -17,8 +17,6 @@
     UI_COLUMN,
     TRANSMISSION_COLUMN,
     SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SIZE,
-    SESSION_COLUMN_UNITS_SPEED,
   } from '~helpers/constants/columns';
   import { generateTorrentStatusClass } from '~helpers/classHelper';
   import { trackerStripper } from '~helpers/trackerHelper';
@@ -92,7 +90,7 @@
       component: SizeRenderer,
       props: () => ({
         value: torrent[TRANSMISSION_COLUMN.DOWNLOADED],
-        perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
+        units: $session[SESSION_COLUMN_UNITS],
       }),
     },
     [UI_COLUMN.DOWNLOAD_SPEED.id]: {
@@ -101,7 +99,7 @@
       props: () => ({
         value: torrent[TRANSMISSION_COLUMN.DOWNLOAD_RATE],
         isSpeed: true,
-        perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
+        units: $session[SESSION_COLUMN_UNITS],
       }),
     },
     [UI_COLUMN.UPLOADED.id]: {
@@ -109,7 +107,7 @@
       component: SizeRenderer,
       props: () => ({
         value: torrent[TRANSMISSION_COLUMN.UPLOADED],
-        perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
+        units: $session[SESSION_COLUMN_UNITS],
       }),
     },
     [UI_COLUMN.UPLOAD_SPEED.id]: {
@@ -119,7 +117,7 @@
         value: torrent[TRANSMISSION_COLUMN.UPLOAD_RATE],
         isSpeed: true,
         isUpload: true,
-        perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
+        units: $session[SESSION_COLUMN_UNITS],
       }),
     },
     [UI_COLUMN.ETA.id]: {
@@ -137,7 +135,7 @@
       component: SizeRenderer,
       props: () => ({
         value: torrent[TRANSMISSION_COLUMN.SIZE],
-        perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
+        units: $session[SESSION_COLUMN_UNITS],
       }),
     },
     [UI_COLUMN.ADDED.id]: {

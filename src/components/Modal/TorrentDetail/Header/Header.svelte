@@ -9,10 +9,8 @@
   import {
     TRANSMISSION_COLUMN,
     SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SPEED,
-    SESSION_COLUMN_UNITS_SIZE,
   } from '~helpers/constants/columns';
-  import { getSize } from '~helpers/sizeHelper';
+  import { getSize, getSpeed } from '~helpers/sizeHelper';
   import ArrivalRenderer from '~components/TorrentList/Renderers/ArrivalRenderer.svelte';
   import PriorityIndicator from '~components/PriorityIndicator/PriorityIndicator.svelte';
   import ProgressRenderer from '~components/TorrentList/Renderers/ProgressRenderer';
@@ -20,29 +18,22 @@
 
   export let torrentId;
 
-  $: downloadSpeed = getSize(
+  $: downloadSpeed = getSpeed(
     $torrentDetails[TRANSMISSION_COLUMN.DOWNLOAD_RATE] || 0,
-    {
-      isSpeed: true,
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
-    }
+    $session[SESSION_COLUMN_UNITS]
   );
-  $: uploadSpeed = getSize(
+  $: uploadSpeed = getSpeed(
     $torrentDetails[TRANSMISSION_COLUMN.UPLOAD_RATE] || 0,
-    {
-      isSpeed: true,
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
-    }
+    $session[SESSION_COLUMN_UNITS]
   );
   $: downloadSize = getSize(
     $torrentDetails[TRANSMISSION_COLUMN.DOWNLOADED] || 0,
-    {
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-    }
+    $session[SESSION_COLUMN_UNITS]
   );
-  $: uploadSize = getSize($torrentDetails[TRANSMISSION_COLUMN.UPLOADED] || 0, {
-    perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-  });
+  $: uploadSize = getSize(
+    $torrentDetails[TRANSMISSION_COLUMN.UPLOADED] || 0,
+    $session[SESSION_COLUMN_UNITS]
+  );
 
   const updatePriority = (event) => {
     const newPrio = event.detail;

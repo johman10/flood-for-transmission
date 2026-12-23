@@ -3,9 +3,8 @@
   import {
     TRANSMISSION_COLUMN_PEERS,
     SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SPEED,
   } from '~helpers/constants/columns';
-  import { getSize } from '~helpers/sizeHelper';
+  import { getSpeed } from '~helpers/sizeHelper';
   import Badge from '~components/Badge';
   import Icon from '~components/Icon';
 
@@ -13,17 +12,11 @@
   $: ipAddress.add(peers.map((peer) => peer.address));
 
   const getDownloadSpeed = (peer) => {
-    return getSize(peer.rateToClient, {
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
-      isSpeed: true,
-    });
+    return getSpeed(peer.rate_to_client, $session[SESSION_COLUMN_UNITS]);
   };
 
   const getUploadSpeed = (peer) => {
-    return getSize(peer.rateToPeer, {
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
-      isSpeed: true,
-    });
+    return getSpeed(peer.rate_to_peer, $session[SESSION_COLUMN_UNITS]);
   };
 </script>
 
@@ -71,9 +64,9 @@
             >
           </td>
           <td>{Math.round(peer.progress * 100)}%</td>
-          <td>{peer.clientName}</td>
+          <td>{peer.client_name}</td>
           <td>
-            {#if peer.isEncrypted}
+            {#if peer.is_encrypted}
               <Icon name="Checkmark" />
             {/if}
           </td>

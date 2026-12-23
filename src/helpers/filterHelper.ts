@@ -23,9 +23,9 @@ import { trackerStripper } from '~helpers/trackerHelper';
 import type { Torrent } from '~types/transmission';
 
 export function statusFilter(status: string | null, torrent: Torrent): boolean {
-  const torrentStatus = torrent[TRANSMISSION_COLUMN_STATUS] ?? -1;
-  const isDownloading = (torrent[TRANSMISSION_COLUMN_DOWNLOAD_RATE] ?? 0) > 0;
-  const isUploading = (torrent[TRANSMISSION_COLUMN_UPLOAD_RATE] ?? 0) > 0;
+  const torrentStatus = torrent[TRANSMISSION_COLUMN_STATUS];
+  const isDownloading = torrent[TRANSMISSION_COLUMN_DOWNLOAD_RATE] > 0;
+  const isUploading = torrent[TRANSMISSION_COLUMN_UPLOAD_RATE] > 0;
   const isChecking = torrentStatus === STATUSES.indexOf(STATUS_CHECKING);
 
   switch (status) {
@@ -63,9 +63,10 @@ export function searchFilter(query: string | null, torrent: Torrent): boolean {
   // eslint-disable-next-line no-useless-escape
   const replaceRegex = /[ \[\]\.·_-]/g;
   const searchValue = query.toLowerCase().replace(replaceRegex, '');
-  const value = (torrent[TRANSMISSION_COLUMN_NAME] ?? '')
-    .toLowerCase()
-    .replace(replaceRegex, '');
+  const value = torrent[TRANSMISSION_COLUMN_NAME].toLowerCase().replace(
+    replaceRegex,
+    ''
+  );
   return value.includes(searchValue);
 }
 
@@ -73,10 +74,10 @@ export function labelFilter(label: string | null, torrent: Torrent): boolean {
   if (!label) return true;
 
   if (label === 'unlabeled') {
-    return !torrent[TRANSMISSION_COLUMN_LABELS]?.length;
+    return !torrent[TRANSMISSION_COLUMN_LABELS].length;
   }
 
-  return !!torrent[TRANSMISSION_COLUMN_LABELS]?.includes(label);
+  return torrent[TRANSMISSION_COLUMN_LABELS].includes(label);
 }
 
 export function trackerFilter(
@@ -85,8 +86,8 @@ export function trackerFilter(
 ): boolean {
   if (!tracker) return true;
 
-  return !!torrent[TRANSMISSION_COLUMN_TRACKERS]?.some(
-    ({ announce }) => announce && trackerStripper(announce) === tracker
+  return torrent[TRANSMISSION_COLUMN_TRACKERS].some(
+    ({ announce }) => trackerStripper(announce) === tracker
   );
 }
 

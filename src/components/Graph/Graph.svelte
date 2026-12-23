@@ -8,11 +8,8 @@
   import Bytes from '~components/Graph/Bytes.svelte';
   import SpeedLimit from '~components/Graph/SpeedLimit.svelte';
   import { relativeTime } from '~helpers/timeHelper';
-  import { getSize } from '~helpers/sizeHelper';
-  import {
-    SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SIZE,
-  } from '~helpers/constants/columns';
+  import { getSpeed } from '~helpers/sizeHelper';
+  import { SESSION_COLUMN_UNITS } from '~helpers/constants/columns';
 
   let mouseX = 0;
   let hovering = false;
@@ -57,19 +54,13 @@
   $: ({ circleTransform: downloadCircleTransform, speed: downloadSpeed } =
     setInspectorCoordinates($rateData.download));
 
-  $: ({ value: displayUploadSpeed, size: displayUploadSize } = getSize(
+  $: ({ value: displayUploadSpeed, size: displayUploadSize } = getSpeed(
     uploadSpeed !== null ? uploadSpeed : $totalRateStore.upload,
-    {
-      isSpeed: true,
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-    }
+    $session[SESSION_COLUMN_UNITS]
   ));
-  $: ({ value: displayDownloadSpeed, size: displayDownloadSize } = getSize(
+  $: ({ value: displayDownloadSpeed, size: displayDownloadSize } = getSpeed(
     downloadSpeed !== null ? downloadSpeed : $totalRateStore.download,
-    {
-      isSpeed: true,
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-    }
+    $session[SESSION_COLUMN_UNITS]
   ));
 
   $: xScale = scaleLinear()
@@ -142,7 +133,7 @@
     </div>
   </div>
   <div class="timestamp" class:hidden={!hovering}>
-    {relativeTime(timestamp)}
+    {relativeTime(timestamp ?? Date.now())}
   </div>
 </div>
 

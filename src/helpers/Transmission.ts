@@ -14,6 +14,7 @@ import type {
   JsonRpcSessionStats,
   SessionUpdate,
   Torrent,
+  TorrentAddResponse,
   TorrentGetResponse,
   TorrentId,
   TorrentIds,
@@ -66,12 +67,18 @@ function toJsonRpcArguments(args?: RpcArguments): RpcArguments | undefined {
   );
 }
 
-function getResponseArguments<TArguments, TJsonRpc extends boolean>(
-  response: ProtocolRpcResponse<TArguments, TJsonRpc> | undefined,
-  jsonRpc: TJsonRpc
+function getResponseArguments<TArguments>(
+  response: ProtocolRpcResponse<TArguments, true>,
+  jsonRpc: true
+): TArguments;
+function getResponseArguments<TArguments>(
+  response: ProtocolRpcResponse<TArguments, boolean>,
+  jsonRpc: boolean
+): TArguments | undefined;
+function getResponseArguments<TArguments>(
+  response: ProtocolRpcResponse<TArguments, boolean>,
+  jsonRpc: boolean
 ): TArguments | undefined {
-  if (!response) return;
-
   return jsonRpc
     ? (response as JsonRpcSuccessResponse<TArguments>).result
     : (response as LegacyRpcResponse<TArguments>).arguments;
@@ -143,7 +150,7 @@ export default class Transmission {
     method: string,
     args?: RpcArguments,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<TArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<TArguments, TJsonRpc>> {
     const useJsonRpc = jsonRpc === true;
 
     if (!this._sessionToken) {
@@ -151,12 +158,13 @@ export default class Transmission {
       this.readToken(response);
     }
 
-    const response = await this.request(method, args, useJsonRpc);
+    let response = await this.request(method, args, useJsonRpc);
 
-    // Invalid token
+    // The session token expired. Transmission rejects the request before handling
+    // it and sends a new token, so it's safe to send the same request again.
     if (response.status === 409) {
       this.readToken(response);
-      return;
+      response = await this.request(method, args, useJsonRpc);
     }
 
     if (!response.ok) {
@@ -179,9 +187,7 @@ export default class Transmission {
     return output as ProtocolRpcResponse<TArguments, TJsonRpc>;
   }
 
-  getSession(
-    fields: readonly SessionColumn[]
-  ): Promise<SessionData | undefined> {
+  getSession(fields: readonly SessionColumn[]): Promise<SessionData> {
     return this.rpcCall<SessionData, true>(
       'session_get',
       { fields },
@@ -191,11 +197,11 @@ export default class Transmission {
 
   setSession(
     data: SessionUpdate
-  ): Promise<ProtocolRpcResponse<RpcArguments, true> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, true>> {
     return this.rpcCall<RpcArguments, true>('session_set', data, true);
   }
 
-  getSessionStats(): Promise<JsonRpcSessionStats | undefined> {
+  getSessionStats(): Promise<JsonRpcSessionStats> {
     return this.rpcCall<JsonRpcSessionStats, true>(
       'session-stats',
       undefined,
@@ -238,37 +244,34 @@ export default class Transmission {
     ids: 'recently_active',
     fields: string[],
     jsonRpc: true
-  ): Promise<TorrentGetResponse | undefined>;
+  ): Promise<TorrentGetResponse>;
   getTorrents(
     ids: TorrentId[] | undefined,
     fields: string[],
-    jsonRpc?: boolean
-  ): Promise<Torrent[] | undefined>;
+    jsonRpc: true
+  ): Promise<Torrent[]>;
   getTorrents(
     ids: 'recently_active' | TorrentId[] | undefined,
     fields: string[],
-    jsonRpc?: boolean
-  ): Promise<Torrent[] | TorrentGetResponse | undefined> {
-    return this.rpcCall<TorrentGetResponse, boolean>(
+    jsonRpc: true
+  ): Promise<Torrent[] | TorrentGetResponse> {
+    return this.rpcCall<TorrentGetResponse, true>(
       'torrent-get',
       { ids, fields },
       jsonRpc
     ).then((response) => {
-      const result = getResponseArguments<TorrentGetResponse, boolean>(
-        response,
-        jsonRpc === true
-      );
+      const result = getResponseArguments(response, jsonRpc);
       if (ids === 'recently_active') {
         return result;
       }
-      return result?.torrents;
+      return result.torrents;
     });
   }
 
   setTorrents(
     ids: TorrentIds,
     data: TorrentSetData
-  ): Promise<ProtocolRpcResponse<TorrentSetResponse, true> | undefined> {
+  ): Promise<ProtocolRpcResponse<TorrentSetResponse, true>> {
     return this.rpcCall<TorrentSetResponse, true>(
       'torrent-set',
       { ...data, ids },
@@ -281,7 +284,7 @@ export default class Transmission {
     location: string,
     move: boolean,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc>> {
     return this.rpcCall<RpcArguments, TJsonRpc>(
       'torrent-set-location',
       { ids, location, move },
@@ -292,7 +295,7 @@ export default class Transmission {
   startTorrents<TJsonRpc extends boolean = false>(
     ids: TorrentIds = [],
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc>> {
     return this.rpcCall<RpcArguments, TJsonRpc>(
       'torrent-start',
       { ids },
@@ -303,7 +306,7 @@ export default class Transmission {
   startNowTorrents<TJsonRpc extends boolean = false>(
     ids: TorrentIds = [],
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc>> {
     return this.rpcCall<RpcArguments, TJsonRpc>(
       'torrent-start-now',
       { ids },
@@ -314,7 +317,7 @@ export default class Transmission {
   stopTorrents<TJsonRpc extends boolean = false>(
     ids: TorrentIds,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc>> {
     return this.rpcCall<RpcArguments, TJsonRpc>(
       'torrent-stop',
       { ids },
@@ -327,7 +330,7 @@ export default class Transmission {
     path: string,
     name: string,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc>> {
     return this.rpcCall<RpcArguments, TJsonRpc>(
       'torrent-rename-path',
       { ids, path, name },
@@ -338,7 +341,7 @@ export default class Transmission {
   verifyTorrents<TJsonRpc extends boolean = false>(
     ids: TorrentIds,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc>> {
     return this.rpcCall<RpcArguments, TJsonRpc>(
       'torrent-verify',
       { ids },
@@ -349,7 +352,7 @@ export default class Transmission {
   reannounceTorrents<TJsonRpc extends boolean = false>(
     ids: TorrentIds,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc>> {
     return this.rpcCall<RpcArguments, TJsonRpc>(
       'torrent-reannounce',
       { ids },
@@ -370,12 +373,12 @@ export default class Transmission {
   addTorrent<TJsonRpc extends boolean = false>(
     data: AddTorrentArguments,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<TorrentAddResponse, TJsonRpc>> {
     const { filename, metainfo, ...other } = data;
     if (!filename && !metainfo) {
       throw new Error('Filename or metainfo is required.');
     }
-    return this.rpcCall(
+    return this.rpcCall<TorrentAddResponse, TJsonRpc>(
       'torrent-add',
       { filename, metainfo, ...other },
       jsonRpc
@@ -385,7 +388,7 @@ export default class Transmission {
   removeTorrents<TJsonRpc extends boolean = false>(
     { ids, deleteLocalData = false }: RemoveTorrentArguments,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<RpcArguments, TJsonRpc>> {
     if (!ids || !ids.length) {
       throw new Error('At least one id is required.');
     }
@@ -402,7 +405,7 @@ export default class Transmission {
   getFreeSpace<TJsonRpc extends boolean = false>(
     path: string,
     jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<FreeSpaceArguments, TJsonRpc> | undefined> {
+  ): Promise<ProtocolRpcResponse<FreeSpaceArguments, TJsonRpc>> {
     if (!path) {
       throw new Error('Path is required.');
     }

@@ -28,6 +28,7 @@ import type {
   AddTorrentArguments,
   JsonRpcSuccessResponse,
   Torrent,
+  TorrentAddResponse,
   TorrentId,
   TorrentSetData,
   TorrentTrackerStats,
@@ -55,7 +56,7 @@ function getHighestCount(
 ): number {
   const trackerStats: TorrentTrackerStats[] =
     torrent[TRANSMISSION_COLUMN.TRACKER_STATS] ?? [];
-  return Math.max(...trackerStats.map((stats) => stats[key] ?? -1));
+  return Math.max(...trackerStats.map((stats) => stats[key]));
 }
 
 function getSortValue(
@@ -139,23 +140,23 @@ class TorrentsStore {
   readonly totalRate: TotalRate = $derived.by(() => {
     const rate = { upload: 0, download: 0 };
     this.#state.forEach((torrent) => {
-      rate.upload += torrent[TRANSMISSION_COLUMN.UPLOAD_RATE] ?? 0;
-      rate.download += torrent[TRANSMISSION_COLUMN.DOWNLOAD_RATE] ?? 0;
+      rate.upload += torrent[TRANSMISSION_COLUMN.UPLOAD_RATE];
+      rate.download += torrent[TRANSMISSION_COLUMN.DOWNLOAD_RATE];
     });
     return rate;
   });
 
   readonly labels: string[] = $derived.by(() => {
     const labels = this.#state.flatMap(
-      (torrent) => torrent[TRANSMISSION_COLUMN.LABELS] ?? []
+      (torrent) => torrent[TRANSMISSION_COLUMN.LABELS]
     );
     return [...new Set(labels)].sort();
   });
 
   readonly trackers: string[] = $derived.by(() => {
     const trackers = this.#state.flatMap((torrent) =>
-      (torrent[TRANSMISSION_COLUMN.TRACKERS] ?? []).flatMap(({ announce }) =>
-        announce ? trackerStripper(announce) : []
+      torrent[TRANSMISSION_COLUMN.TRACKERS].map(({ announce }) =>
+        trackerStripper(announce)
       )
     );
     return [...new Set(trackers)].sort();
@@ -221,13 +222,13 @@ class TorrentsStore {
     });
   }
 
-  verify(ids: TorrentId[]): Promise<JsonRpcSuccessResponse | undefined> {
+  verify(ids: TorrentId[]): Promise<JsonRpcSuccessResponse> {
     return transmission.verifyTorrents(ids, true);
   }
 
   copyMagnetLinks(ids: TorrentId[]): Promise<void> {
     const magnetLinks = this.#state
-      .filter(({ id }) => id !== undefined && ids.includes(id))
+      .filter(({ id }) => ids.includes(id))
       .map((torrent) => torrent[TRANSMISSION_COLUMN.MAGNET_LINK]);
 
     return copyToClipboard(magnetLinks.join(', '))
@@ -239,26 +240,26 @@ class TorrentsStore {
       });
   }
 
-  reannounce(ids: TorrentId[]): Promise<JsonRpcSuccessResponse | undefined> {
+  reannounce(ids: TorrentId[]): Promise<JsonRpcSuccessResponse> {
     return transmission.reannounceTorrents(ids, true);
   }
 
   remove(
     ids: TorrentId[],
     deleteLocalData?: boolean
-  ): Promise<JsonRpcSuccessResponse | undefined> {
+  ): Promise<JsonRpcSuccessResponse> {
     return transmission.removeTorrents({ ids, deleteLocalData }, true);
   }
 
-  add(data: AddTorrentArguments): Promise<JsonRpcSuccessResponse | undefined> {
+  add(
+    data: AddTorrentArguments
+  ): Promise<JsonRpcSuccessResponse<TorrentAddResponse>> {
     return transmission.addTorrent(data, true);
   }
 
   #updateTorrents(ids: TorrentId[], data: Partial<Torrent>): void {
     this.#state = this.#state.map((torrent) =>
-      torrent.id !== undefined && ids.includes(torrent.id)
-        ? { ...torrent, ...data }
-        : torrent
+      ids.includes(torrent.id) ? { ...torrent, ...data } : torrent
     );
   }
 
@@ -289,11 +290,6 @@ class TorrentsStore {
         true
       );
 
-      if (!torrents) {
-        this.#scheduleUpdate(this.#getAllTorrents);
-        return;
-      }
-
       this.#state = torrents;
       this.#fetchedColumns = requestedColumns;
       this.#scheduleUpdate(this.#getRecentlyActiveTorrents);
@@ -321,9 +317,7 @@ class TorrentsStore {
         true
       );
 
-      if (result) {
-        this.#mergeTorrents(result.torrents, result.removed);
-      }
+      this.#mergeTorrents(result.torrents, result.removed);
 
       // Without a column its values go stale, so it has to be fetched again when re-added.
       this.#fetchedColumns = requestedColumns;
@@ -347,7 +341,7 @@ class TorrentsStore {
         return activeTorrent ? { ...torrent, ...activeTorrent } : torrent;
       }),
       ...torrents.filter(({ id }) => !currentIds.has(id)),
-    ].filter(({ id }) => id === undefined || !removed.includes(id));
+    ].filter(({ id }) => !removed.includes(id));
   }
 }
 

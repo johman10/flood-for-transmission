@@ -15,15 +15,16 @@ const transmission = new Transmission();
 type TorrentPriority = -2 | -1 | 0 | 1;
 
 class TorrentDetailsStore {
-  #state = $state<Torrent>({});
+  // Empty until the first response comes in.
+  #state = $state<Partial<Torrent>>({});
   #updateTorrentTimeout: ReturnType<typeof setTimeout> | undefined;
   #pollingGeneration = 0;
 
-  get value(): Torrent {
+  get value(): Partial<Torrent> {
     return this.#state;
   }
 
-  update(updater: Updater<Torrent>): void {
+  update(updater: Updater<Partial<Torrent>>): void {
     this.#state = updater(this.#state);
   }
 
@@ -41,54 +42,49 @@ class TorrentDetailsStore {
 
   setPriority(
     torrent: Torrent,
-    fileIndices: string[],
+    fileIndices: number[],
     priority: TorrentPriority
   ): void {
-    const fileIndicesInt = fileIndices.map((fileIndex) => parseInt(fileIndex));
     const params: TorrentSetData = {};
 
     switch (priority) {
       case -2:
-        params.files_unwanted = fileIndicesInt;
+        params.files_unwanted = fileIndices;
         break;
       case -1:
-        params.priority_low = fileIndicesInt;
-        params.files_wanted = fileIndicesInt;
+        params.priority_low = fileIndices;
+        params.files_wanted = fileIndices;
         break;
       case 0:
-        params.priority_normal = fileIndicesInt;
-        params.files_wanted = fileIndicesInt;
+        params.priority_normal = fileIndices;
+        params.files_wanted = fileIndices;
         break;
       case 1:
-        params.priority_high = fileIndicesInt;
-        params.files_wanted = fileIndicesInt;
+        params.priority_high = fileIndices;
+        params.files_wanted = fileIndices;
         break;
     }
 
-    if (torrent.id !== undefined) {
-      transmission.setTorrents([torrent.id], params).catch(() => {
-        this.#state = { ...torrent, loaded: true };
-      });
-    }
+    transmission.setTorrents([torrent.id], params).catch(() => {
+      this.#state = torrent;
+    });
 
     const newTorrent = $state.snapshot(torrent);
     fileIndices.forEach((fileIndex) => {
-      const fileStat = newTorrent.file_stats?.[Number(fileIndex)];
+      const fileStat = newTorrent.file_stats?.[fileIndex];
       if (!fileStat) return;
 
       fileStat.priority = priority;
       fileStat.wanted = priority !== -2;
     });
-    this.#state = { ...newTorrent, loaded: true };
+    this.#state = newTorrent;
   }
 
   setTrackers(torrent: Torrent, trackerList: string): void {
-    if (torrent.id === undefined) return;
-
     transmission
       .setTorrents([torrent.id], { tracker_list: trackerList })
       .catch(() => {
-        this.#state = { ...torrent, loaded: true };
+        this.#state = torrent;
       });
   }
 
@@ -96,18 +92,14 @@ class TorrentDetailsStore {
     torrent: Torrent,
     data: TorrentSetData
   ): Promise<JsonRpcSuccessResponse<TorrentSetResponse> | undefined> {
-    const promise =
-      torrent.id === undefined
-        ? Promise.resolve(undefined)
-        : transmission.setTorrents([torrent.id], data).catch(() => {
-            this.#state = { ...torrent, loaded: true };
-            return undefined;
-          });
+    const promise = transmission.setTorrents([torrent.id], data).catch(() => {
+      this.#state = torrent;
+      return undefined;
+    });
 
     this.#state = {
       ...$state.snapshot(torrent),
       ...data,
-      loaded: true,
     };
 
     return promise;
@@ -133,21 +125,12 @@ class TorrentDetailsStore {
 
       if (
         pollingGeneration !== this.#pollingGeneration ||
-        !Array.isArray(torrents) ||
         torrents.length === 0
       ) {
         return;
       }
 
-      const torrent = torrents[0];
-      this.#state = {
-        ...torrent,
-        files: (torrent.files ?? []).map((file, index) => ({
-          ...file,
-          index: index.toString(),
-        })),
-        loaded: true,
-      };
+      this.#state = torrents[0];
     } catch (error) {
       console.error(error);
     } finally {

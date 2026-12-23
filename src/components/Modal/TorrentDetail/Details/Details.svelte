@@ -3,7 +3,6 @@
   import {
     TRANSMISSION_COLUMN,
     SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SIZE,
   } from '~helpers/constants/columns';
   import { getSize } from '~helpers/sizeHelper';
   import DateRenderer from '~components/TorrentList/Renderers/DateRenderer.svelte';
@@ -39,7 +38,10 @@
   ];
 
   $: {
-    if (loadingInitial && $torrentDetails.loaded) {
+    if (
+      loadingInitial &&
+      $torrentDetails[TRANSMISSION_COLUMN.ID] !== undefined
+    ) {
       setServerValues();
     }
   }
@@ -93,17 +95,20 @@
       });
   }
 
-  $: size = getSize($torrentDetails[TRANSMISSION_COLUMN.SIZE], {
-    perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-  });
+  $: size = getSize(
+    $torrentDetails[TRANSMISSION_COLUMN.SIZE] ?? 0,
+    $session[SESSION_COLUMN_UNITS]
+  );
 
-  $: downloaded = getSize($torrentDetails[TRANSMISSION_COLUMN.DOWNLOADED], {
-    perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-  });
+  $: downloaded = getSize(
+    $torrentDetails[TRANSMISSION_COLUMN.DOWNLOADED] ?? 0,
+    $session[SESSION_COLUMN_UNITS]
+  );
 
-  $: uploaded = getSize($torrentDetails[TRANSMISSION_COLUMN.UPLOADED], {
-    perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-  });
+  $: uploaded = getSize(
+    $torrentDetails[TRANSMISSION_COLUMN.UPLOADED] ?? 0,
+    $session[SESSION_COLUMN_UNITS]
+  );
 </script>
 
 <form on:submit|preventDefault={handleSubmit} class="content">

@@ -17,7 +17,7 @@
 
 <div class="checkbox">
   <label for={id} tabindex="0">
-    {#if group && value}
+    {#if group && value !== null}
       <input
         type="checkbox"
         bind:group={group}

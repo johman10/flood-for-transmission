@@ -128,8 +128,8 @@
 
     <Checkbox bind:checked={altSpeedTimeEnabled} label="Scheduled Times" />
 
-    <Input bind:value={altSpeedTimeBegin} label="From" type="time" />
-    <Input bind:value={altSpeedTimeEnd} label="To" type="time" />
+    <Input bind:value={altSpeedTimeBegin} label="From" type="time" required />
+    <Input bind:value={altSpeedTimeEnd} label="To" type="time" required />
 
     <div class="buttons">
       <Button type="button" priority="tertiary" on:click={modals.close}>

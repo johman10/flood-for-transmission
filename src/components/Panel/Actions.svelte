@@ -3,11 +3,10 @@
   import Dropdown from '~components/Dropdown';
   import Switch from '~components/Switch';
   import { Settings } from '~components/Modal';
-  import { getSize } from '~helpers/sizeHelper';
+  import { getSpeed, getSpeedPerSize } from '~helpers/sizeHelper';
   import { session, modals } from '~helpers/stores';
   import {
     SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SPEED,
     SESSION_COLUMN_ALT_SPEED_ENABLED,
   } from '~helpers/constants/columns';
 
@@ -19,8 +18,8 @@
   $: speedLimitLists = LIST_NAMES.reduce((acc, listName) => {
     const currentLimit =
       listName === 'upload' ? $uploadSpeedLimit : $downloadSpeedLimit;
-    const perSize =
-      $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED];
+    const units = $session[SESSION_COLUMN_UNITS];
+    const perSize = getSpeedPerSize(units);
     const speedLimits = [
       1,
       10,
@@ -35,11 +34,7 @@
     acc[listName] = [];
 
     speedLimits.forEach((speedLimit) => {
-      const { value, size } = getSize(speedLimit, {
-        isSpeed: true,
-        startSize: 'kB',
-        perSize,
-      });
+      const { value, size } = getSpeed(speedLimit, units, 'kB');
 
       acc[listName].push({
         name: `${value}${size}`,

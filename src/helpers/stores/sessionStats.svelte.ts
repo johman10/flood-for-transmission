@@ -24,10 +24,6 @@ class SessionStatsStore {
     transmission
       .getSessionStats()
       .then((result) => {
-        if (!result) {
-          return;
-        }
-
         this.#state = result;
       })
       // TODO: Error handling

@@ -13,7 +13,7 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
     - `attachments` - Any Svelte attachments
     - `constants` - A reference of strings that are hardcoded to help with maintaining
     - `stores` - All Svelte stores
-  - `main.js` - The entry point for the Svelte code
+  - `main.ts` - The entry point for the Svelte code
 
 ## Agent skills
 

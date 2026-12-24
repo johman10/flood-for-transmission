@@ -21,6 +21,9 @@ import type {
 
 const SESSION_TOKEN_HEADER = 'X-Transmission-Session-Id';
 
+// Thrown when Transmission is older than 4.1.0, which doesn't know JSON-RPC
+export class UnsupportedVersionError extends Error {}
+
 let transmission: Transmission | undefined;
 let requestId = 0;
 
@@ -103,6 +106,11 @@ export default class Transmission {
     }
 
     const output = (await response.json()) as JsonRpcResponse<TResult>;
+    if (!('jsonrpc' in output)) {
+      throw new UnsupportedVersionError(
+        'Transmission 4.1.0 or newer is needed'
+      );
+    }
     if ('error' in output) {
       throw Error(output.error.message);
     }

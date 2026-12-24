@@ -1,4 +1,4 @@
-import Transmission from '~helpers/Transmission';
+import Transmission, { UnsupportedVersionError } from '~helpers/Transmission';
 import {
   STATUSES,
   STATUS_DOWNLOADING,
@@ -123,6 +123,9 @@ class TorrentsStore {
   // The list is always replaced and never mutated, so there is no need to pay
   // for deep reactivity on every torrent.
   #state = $state.raw<Torrent[]>([]);
+  // Only changes when Transmission answers, so that a lost connection while
+  // updating it doesn't hide the message about the version.
+  #isVersionSupported = $state(true);
   #updateTorrentsTimeout: ReturnType<typeof setTimeout> | undefined;
   // Columns that are known for every torrent, not only recently active ones.
   #fetchedColumns: Set<TransmissionColumn> = new Set();
@@ -172,6 +175,10 @@ class TorrentsStore {
 
   constructor() {
     void this.#getAllTorrents();
+  }
+
+  get isVersionSupported(): boolean {
+    return this.#isVersionSupported;
   }
 
   get value(): Torrent[] {
@@ -308,12 +315,16 @@ class TorrentsStore {
         ...requestedColumns,
       ]);
 
+      this.#isVersionSupported = true;
       this.#state = torrents;
       this.#fetchedColumns = requestedColumns;
       this.#scheduleUpdate(this.#getRecentlyActiveTorrents);
     } catch (error) {
       // TODO: Error handling
       console.error(error);
+      if (error instanceof UnsupportedVersionError) {
+        this.#isVersionSupported = false;
+      }
       this.#scheduleUpdate(this.#getAllTorrents);
     }
   };
@@ -341,6 +352,9 @@ class TorrentsStore {
     } catch (error) {
       // TODO: Error handling
       console.error(error);
+      if (error instanceof UnsupportedVersionError) {
+        this.#isVersionSupported = false;
+      }
       this.#scheduleUpdate(this.#getAllTorrents);
     }
   };

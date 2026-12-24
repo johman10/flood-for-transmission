@@ -1,9 +1,5 @@
-<script context="module">
-  let num = 0;
-</script>
-
-<script>
-  import { torrents, alerts, session } from '~helpers/stores';
+<script lang="ts">
+  import { alerts, modals, session, torrents } from '~helpers/stores';
   import {
     SESSION_COLUMN_DOWNLOAD_DIR,
     SESSION_COLUMN_START_ADDED,
@@ -15,31 +11,52 @@
   } from '~helpers/fileHelper';
   import Icon from '~components/Icon';
 
-  let hovering = false;
-  let counter = 0;
-  let input;
+  const ACCEPT_LIST = ['.torrent', 'application/x-bittorrent'];
 
-  num += 1;
-  const id = `torrent-dropzone-${num}`;
-  const acceptList = ['.torrent', 'application/x-bittorrent'];
+  // The element that is dragged over, null when nothing is dragged over the page
+  let dragTarget = $state.raw<EventTarget | null>(null);
 
-  const handleDragEnter = () => {
-    counter += 1;
-    hovering = true;
+  const isFileDrag = (event: DragEvent) =>
+    event.dataTransfer?.types.includes('Files') ?? false;
+
+  const handleDragEnter = (event: DragEvent) => {
+    if (!isFileDrag(event)) return;
+
+    event.preventDefault();
+    dragTarget = event.target;
   };
 
-  const handleDragLeave = () => {
-    counter -= 1;
-    if (counter !== 0) return;
-
-    hovering = false;
+  const handleDragLeave = (event: DragEvent) => {
+    // The next element is entered before the previous one is left, so when these
+    // are the same there is no next element
+    if (event.target === dragTarget) dragTarget = null;
   };
 
-  const handleFiles = (files) => {
-    const fileList = Array.from(files);
-    const allFilesValid = areAllFilesValid(fileList, acceptList);
+  const handleDragOver = (event: DragEvent) => {
+    // Prevented when it's over a file field, which handles the files itself
+    if (!isFileDrag(event) || event.defaultPrevented) return;
 
-    if (!allFilesValid) {
+    // Without this the browser opens the file
+    event.preventDefault();
+    if (modals.value && event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'none';
+    }
+  };
+
+  const handleDrop = (event: DragEvent) => {
+    dragTarget = null;
+    if (!isFileDrag(event) || event.defaultPrevented) return;
+
+    event.preventDefault();
+    if (modals.value) return;
+
+    void addFiles(Array.from(event.dataTransfer?.files ?? []));
+  };
+
+  const addFiles = async (files: File[]) => {
+    if (!files.length) return;
+
+    if (!areAllFilesValid(files, ACCEPT_LIST)) {
       alerts.add(
         'Seems like some of the dropped files are invalid, try again with valid .torrent files',
         'negative'
@@ -47,64 +64,44 @@
       return;
     }
 
-    return fileList;
-  };
+    try {
+      const data = await session.addColumns([
+        SESSION_COLUMN_DOWNLOAD_DIR,
+        SESSION_COLUMN_START_ADDED,
+      ]);
+      const destination = data?.[SESSION_COLUMN_DOWNLOAD_DIR];
+      const start = data?.[SESSION_COLUMN_START_ADDED];
+      if (destination === undefined || start === undefined) {
+        throw new Error('The session is not loaded yet');
+      }
 
-  const handleFileSubmit = (files) => {
-    let destination = null;
-    let start = null;
-
-    session
-      .addColumns([SESSION_COLUMN_DOWNLOAD_DIR, SESSION_COLUMN_START_ADDED])
-      .then(($session) => {
-        destination = $session[SESSION_COLUMN_DOWNLOAD_DIR];
-        start = $session[SESSION_COLUMN_START_ADDED];
-      })
-      .then(() => {
-        return getFileAddBody(files, start, destination);
-      })
-      .then((dataItems) => {
-        return Promise.all(dataItems.map((item) => torrents.add(item)));
-      })
-      .then(handleTorrentAddResponses)
-      .catch((e) => {
-        if (!e) return;
-
-        console.error(e);
-        alerts.add('Failed to add some torrent, please try again', 'negative');
-      });
-  };
-
-  const handleDrop = (event) => {
-    hovering = false;
-
-    const { dataTransfer } = event;
-    const files = handleFiles(dataTransfer.files);
-    if (files) {
-      handleFileSubmit(files);
+      const items = await getFileAddBody(files, start, destination);
+      const responses = await Promise.all(
+        items.map((item) => torrents.add(item))
+      );
+      handleTorrentAddResponses(responses);
+    } catch (error) {
+      console.error(error);
+      alerts.add('Failed to add some torrent, please try again', 'negative');
     }
-    event.target.value = '';
   };
 </script>
 
 <svelte:body
-  on:dragenter|preventDefault={handleDragEnter}
-  on:dragleave|preventDefault={handleDragLeave}
-  on:dragover|preventDefault
+  ondragenter={handleDragEnter}
+  ondragleave={handleDragLeave}
+  ondragover={handleDragOver}
+  ondrop={handleDrop}
 />
 
-<label
-  class="dropzone"
-  class:hovering={hovering}
-  for={id}
-  on:drop|preventDefault={handleDrop}
->
-  <div class="dropzone-content">
-    <Icon name="Files" />
-    Drop here to add them to Transmission.
+{#if dragTarget && !modals.value}
+  <div class="dropzone">
+    <div class="dropzone-content">
+      <Icon name="Files" />
+      Drop here to add them to Transmission.
+    </div>
   </div>
-  <input type="file" id={id} bind:this={input} multiple />
-</label>
+{/if}
 
 <style>
   .dropzone {
@@ -114,13 +111,9 @@
     height: 100%;
     inset: 0;
     background-color: var(--color-dropzone-background);
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .dropzone.hovering {
-    display: flex;
   }
 
   .dropzone:before {
@@ -145,14 +138,5 @@
     height: 56px;
     width: 56px;
     fill: var(--color-input-file-icon-active);
-  }
-
-  input {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    opacity: 0;
-    pointer-events: none;
   }
 </style>

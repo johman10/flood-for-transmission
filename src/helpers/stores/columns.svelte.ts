@@ -24,12 +24,6 @@ class ColumnsStore extends LocalStorageStore<typeof schema> {
     return this.value.filter((column) => column.enabled);
   }
 
-  get sizes(): Record<number, number> {
-    return Object.fromEntries(
-      this.value.map((column) => [column.id, column.width])
-    );
-  }
-
   get totalSize(): number {
     return this.active.reduce((total, column) => total + column.width, 0);
   }
@@ -37,6 +31,14 @@ class ColumnsStore extends LocalStorageStore<typeof schema> {
   override set(value: unknown): void {
     const columns = schema.parse(value);
     super.set(columns);
+  }
+
+  setWidth(id: number, width: number): void {
+    this.update((columns) =>
+      columns.map((column) =>
+        column.id === id ? { ...column, width } : column
+      )
+    );
   }
 
   getColumnLabel(id: number): string | undefined {

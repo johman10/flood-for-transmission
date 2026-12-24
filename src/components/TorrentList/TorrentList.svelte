@@ -3,7 +3,6 @@
     uiColumns,
     selectedTorrents,
     torrents,
-    modals,
     contextMenu,
   } from '~helpers/stores';
   import ColumnHeader from '~components/TorrentList/ColumnHeader.svelte';
@@ -90,9 +89,11 @@
 <div class="wrapper">
   <table class="table" style="width: {$totalSize}px">
     <thead class="table-header">
-      {#each $activeColumns as column (column.id)}
-        <ColumnHeader id={column.id} />
-      {/each}
+      <tr>
+        {#each $activeColumns as column (column.id)}
+          <ColumnHeader column={column} />
+        {/each}
+      </tr>
     </thead>
     <tbody>
       {#each $sortedTorrents as torrent (torrent[TRANSMISSION_COLUMN_ID])}
@@ -105,9 +106,7 @@
       {/each}
     </tbody>
   </table>
-  {#if !$modals}
-    <TorrentDropzone />
-  {/if}
+  <TorrentDropzone />
 </div>
 
 <style>

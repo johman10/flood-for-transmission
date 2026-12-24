@@ -25,9 +25,9 @@ let transmission: Transmission | undefined;
 let requestId = 0;
 
 export default class Transmission {
-  _authorizationHeader: string | null = null;
-  _sessionToken: string | null = null;
-  _url = '../rpc';
+  #authorizationHeader: string | null = null;
+  #sessionToken: string | null = null;
+  #url = '../rpc';
 
   constructor() {
     if (transmission) {
@@ -36,11 +36,11 @@ export default class Transmission {
 
     if (__TRANSMISSION_HOST__) {
       const protocol = __TRANSMISSION_SSL__ ? 'https:' : 'http:';
-      this._url = `${protocol}//${__TRANSMISSION_HOST__}:${__TRANSMISSION_PORT__}${__TRANSMISSION_PATH__}`;
+      this.#url = `${protocol}//${__TRANSMISSION_HOST__}:${__TRANSMISSION_PORT__}${__TRANSMISSION_PATH__}`;
     }
 
     if (__TRANSMISSION_USERNAME__) {
-      this._authorizationHeader = `Basic ${window.btoa(
+      this.#authorizationHeader = `Basic ${window.btoa(
         __TRANSMISSION_USERNAME__ +
           (__TRANSMISSION_PASSWORD__ ? `:${__TRANSMISSION_PASSWORD__}` : '')
       )}`;
@@ -49,7 +49,7 @@ export default class Transmission {
     transmission = this;
   }
 
-  request(method: string, params?: RpcArguments): Promise<Response> {
+  #request(method: string, params?: RpcArguments): Promise<Response> {
     const body: JsonRpcRequest = {
       jsonrpc: '2.0',
       method,
@@ -59,43 +59,43 @@ export default class Transmission {
 
     const headers = new Headers();
     headers.append('Content-Type', 'application/json');
-    if (this._sessionToken) {
-      headers.append(SESSION_TOKEN_HEADER, this._sessionToken);
+    if (this.#sessionToken) {
+      headers.append(SESSION_TOKEN_HEADER, this.#sessionToken);
     }
-    if (this._authorizationHeader) {
-      headers.append('Authorization', this._authorizationHeader);
+    if (this.#authorizationHeader) {
+      headers.append('Authorization', this.#authorizationHeader);
     }
 
-    return fetch(this._url, {
+    return fetch(this.#url, {
       method: 'POST',
       body: JSON.stringify(body),
-      credentials: this._authorizationHeader ? undefined : 'include',
+      credentials: this.#authorizationHeader ? undefined : 'include',
       headers,
     });
   }
 
-  readToken(response: Response): void {
+  #readToken(response: Response): void {
     if (!response.headers.has(SESSION_TOKEN_HEADER)) return;
 
-    this._sessionToken = response.headers.get(SESSION_TOKEN_HEADER);
+    this.#sessionToken = response.headers.get(SESSION_TOKEN_HEADER);
   }
 
-  async rpcCall<TResult = RpcArguments>(
+  async #rpcCall<TResult = RpcArguments>(
     method: string,
     params?: RpcArguments
   ): Promise<JsonRpcSuccessResponse<TResult>> {
-    if (!this._sessionToken) {
-      const response = await this.request('');
-      this.readToken(response);
+    if (!this.#sessionToken) {
+      const response = await this.#request('');
+      this.#readToken(response);
     }
 
-    let response = await this.request(method, params);
+    let response = await this.#request(method, params);
 
     // The session token expired. Transmission rejects the request before handling
     // it and sends a new token, so it's safe to send the same request again.
     if (response.status === 409) {
-      this.readToken(response);
-      response = await this.request(method, params);
+      this.#readToken(response);
+      response = await this.#request(method, params);
     }
 
     if (!response.ok) {
@@ -110,30 +110,31 @@ export default class Transmission {
   }
 
   async getSession(fields: readonly SessionColumn[]): Promise<SessionData> {
-    const { result } = await this.rpcCall<SessionData>('session_get', {
+    const { result } = await this.#rpcCall<SessionData>('session_get', {
       fields,
     });
     return result;
   }
 
   setSession(data: SessionUpdate): Promise<JsonRpcSuccessResponse> {
-    return this.rpcCall('session_set', data);
+    return this.#rpcCall('session_set', data);
   }
 
   async getSessionStats(): Promise<JsonRpcSessionStats> {
-    const { result } = await this.rpcCall<JsonRpcSessionStats>('session_stats');
+    const { result } =
+      await this.#rpcCall<JsonRpcSessionStats>('session_stats');
     return result;
   }
 
   async updateBlocklist(): Promise<number> {
-    const { result } = await this.rpcCall<{ blocklist_size: number }>(
+    const { result } = await this.#rpcCall<{ blocklist_size: number }>(
       'blocklist_update'
     );
     return result.blocklist_size;
   }
 
   async getPortTest(): Promise<boolean> {
-    const { result } = await this.rpcCall<{ port_is_open: boolean }>(
+    const { result } = await this.#rpcCall<{ port_is_open: boolean }>(
       'port_test'
     );
     return result.port_is_open;
@@ -151,7 +152,7 @@ export default class Transmission {
     ids: 'recently_active' | TorrentId[] | undefined,
     fields: string[]
   ): Promise<Torrent[] | TorrentGetResponse> {
-    const { result } = await this.rpcCall<TorrentGetResponse>('torrent_get', {
+    const { result } = await this.#rpcCall<TorrentGetResponse>('torrent_get', {
       ids,
       fields,
     });
@@ -162,7 +163,7 @@ export default class Transmission {
     ids: TorrentIds,
     data: TorrentSetData
   ): Promise<JsonRpcSuccessResponse<TorrentSetResponse>> {
-    return this.rpcCall<TorrentSetResponse>('torrent_set', { ...data, ids });
+    return this.#rpcCall<TorrentSetResponse>('torrent_set', { ...data, ids });
   }
 
   setTorrentsLocation(
@@ -170,19 +171,19 @@ export default class Transmission {
     location: string,
     move: boolean
   ): Promise<JsonRpcSuccessResponse> {
-    return this.rpcCall('torrent_set_location', { ids, location, move });
+    return this.#rpcCall('torrent_set_location', { ids, location, move });
   }
 
   startTorrents(ids: TorrentIds = []): Promise<JsonRpcSuccessResponse> {
-    return this.rpcCall('torrent_start', { ids });
+    return this.#rpcCall('torrent_start', { ids });
   }
 
   startNowTorrents(ids: TorrentIds = []): Promise<JsonRpcSuccessResponse> {
-    return this.rpcCall('torrent_start_now', { ids });
+    return this.#rpcCall('torrent_start_now', { ids });
   }
 
   stopTorrents(ids: TorrentIds): Promise<JsonRpcSuccessResponse> {
-    return this.rpcCall('torrent_stop', { ids });
+    return this.#rpcCall('torrent_stop', { ids });
   }
 
   renamePath(
@@ -190,15 +191,15 @@ export default class Transmission {
     path: string,
     name: string
   ): Promise<JsonRpcSuccessResponse> {
-    return this.rpcCall('torrent_rename_path', { ids, path, name });
+    return this.#rpcCall('torrent_rename_path', { ids, path, name });
   }
 
   verifyTorrents(ids: TorrentIds): Promise<JsonRpcSuccessResponse> {
-    return this.rpcCall('torrent_verify', { ids });
+    return this.#rpcCall('torrent_verify', { ids });
   }
 
   reannounceTorrents(ids: TorrentIds): Promise<JsonRpcSuccessResponse> {
-    return this.rpcCall('torrent_reannounce', { ids });
+    return this.#rpcCall('torrent_reannounce', { ids });
   }
 
   addTorrent(
@@ -207,7 +208,7 @@ export default class Transmission {
     if (!data.filename && !data.metainfo) {
       throw new Error('Filename or metainfo is required.');
     }
-    return this.rpcCall<TorrentAddResponse>('torrent_add', data);
+    return this.#rpcCall<TorrentAddResponse>('torrent_add', data);
   }
 
   removeTorrents({
@@ -217,7 +218,7 @@ export default class Transmission {
     if (!ids || !ids.length) {
       throw new Error('At least one id is required.');
     }
-    return this.rpcCall('torrent_remove', {
+    return this.#rpcCall('torrent_remove', {
       ids,
       delete_local_data: deleteLocalData,
     });
@@ -228,7 +229,7 @@ export default class Transmission {
       throw new Error('Path is required.');
     }
 
-    const { result } = await this.rpcCall<FreeSpace>('free_space', { path });
+    const { result } = await this.#rpcCall<FreeSpace>('free_space', { path });
     return result;
   }
 }

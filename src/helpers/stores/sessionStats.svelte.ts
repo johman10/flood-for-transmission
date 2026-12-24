@@ -5,7 +5,8 @@ const transmission = new Transmission();
 const SESSION_STATS_REQUEST_INTERVAL = 10000;
 
 class SessionStatsStore {
-  #state = $state<JsonRpcSessionStats>({});
+  // Always replaced as a whole and never mutated, so deep reactivity is not needed.
+  #state = $state.raw<JsonRpcSessionStats>({});
   #updateSessionTimeout: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {

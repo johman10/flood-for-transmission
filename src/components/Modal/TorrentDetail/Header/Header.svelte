@@ -40,10 +40,10 @@
     torrents.setTorrents([torrentId], {
       [TRANSMISSION_COLUMN.PRIORITY]: newPrio,
     });
-    torrentDetails.update((torrent) => {
-      torrent[TRANSMISSION_COLUMN.PRIORITY] = newPrio;
-      return torrent;
-    });
+    torrentDetails.update((torrent) => ({
+      ...torrent,
+      [TRANSMISSION_COLUMN.PRIORITY]: newPrio,
+    }));
   };
 
   const startTorrent = () => {
@@ -52,11 +52,10 @@
     }
 
     torrents.start([torrentId]);
-    torrentDetails.update((torrent) => {
-      torrent[TRANSMISSION_COLUMN.STATUS] =
-        STATUSES.indexOf(STATUS_DOWNLOADING);
-      return torrent;
-    });
+    torrentDetails.update((torrent) => ({
+      ...torrent,
+      [TRANSMISSION_COLUMN.STATUS]: STATUSES.indexOf(STATUS_DOWNLOADING),
+    }));
   };
 
   const stopTorrent = () => {
@@ -65,10 +64,10 @@
     }
 
     torrents.stop([torrentId]);
-    torrentDetails.update((torrent) => {
-      torrent[TRANSMISSION_COLUMN.STATUS] = STATUSES.indexOf(STATUS_STOPPED);
-      return torrent;
-    });
+    torrentDetails.update((torrent) => ({
+      ...torrent,
+      [TRANSMISSION_COLUMN.STATUS]: STATUSES.indexOf(STATUS_STOPPED),
+    }));
   };
 
   const makeEditable = (e) => {
@@ -90,17 +89,17 @@
       $torrentDetails[TRANSMISSION_COLUMN.NAME],
       newName
     );
-    torrentDetails.update((torrent) => {
-      torrent[TRANSMISSION_COLUMN.NAME] = newName;
-      torrent[TRANSMISSION_COLUMN.FILES] = torrent[
-        TRANSMISSION_COLUMN.FILES
-      ].map((file) => {
-        const parts = file.name.split('/');
-        parts[0] = newName;
-        return { ...file, name: parts.join('/') };
-      });
-      return torrent;
-    });
+    torrentDetails.update((torrent) => ({
+      ...torrent,
+      [TRANSMISSION_COLUMN.NAME]: newName,
+      [TRANSMISSION_COLUMN.FILES]: torrent[TRANSMISSION_COLUMN.FILES].map(
+        (file) => {
+          const parts = file.name.split('/');
+          parts[0] = newName;
+          return { ...file, name: parts.join('/') };
+        }
+      ),
+    }));
     e.target.removeAttribute('contenteditable');
   };
 

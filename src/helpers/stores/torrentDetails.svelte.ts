@@ -16,7 +16,8 @@ type TorrentPriority = -2 | -1 | 0 | 1;
 
 class TorrentDetailsStore {
   // Empty until the first response comes in.
-  #state = $state<Partial<Torrent>>({});
+  // Always replaced as a whole and never mutated, so deep reactivity is not needed.
+  #state = $state.raw<Partial<Torrent>>({});
   #updateTorrentTimeout: ReturnType<typeof setTimeout> | undefined;
   #pollingGeneration = 0;
 
@@ -24,7 +25,7 @@ class TorrentDetailsStore {
     return this.#state;
   }
 
-  update(updater: Updater<Partial<Torrent>>): void {
+  update(updater: Updater<Readonly<Partial<Torrent>>>): void {
     this.#state = updater(this.#state);
   }
 
@@ -69,7 +70,7 @@ class TorrentDetailsStore {
       this.#state = torrent;
     });
 
-    const newTorrent = $state.snapshot(torrent);
+    const newTorrent = structuredClone(torrent);
     fileIndices.forEach((fileIndex) => {
       const fileStat = newTorrent.file_stats?.[fileIndex];
       if (!fileStat) return;
@@ -98,7 +99,7 @@ class TorrentDetailsStore {
     });
 
     this.#state = {
-      ...$state.snapshot(torrent),
+      ...torrent,
       ...data,
     };
 

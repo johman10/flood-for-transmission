@@ -20,7 +20,8 @@ type SessionState = Pick<Session, SessionBaseColumn> &
   Partial<Omit<Session, SessionBaseColumn>>;
 
 class SessionStore {
-  #state = $state<SessionData>({});
+  // Always replaced as a whole and never mutated, so deep reactivity is not needed.
+  #state = $state.raw<SessionData>({});
   #hasBaseColumns = $state(false);
   #updateSessionTimeout: ReturnType<typeof setTimeout> | undefined;
 

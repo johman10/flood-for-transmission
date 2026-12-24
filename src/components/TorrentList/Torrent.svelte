@@ -21,7 +21,7 @@
   import { generateTorrentStatusClass } from '~helpers/classHelper';
   import { getProgress } from '~helpers/progressHelper';
   import { trackerStripper } from '~helpers/trackerHelper';
-  import { contextmenu } from '~helpers/actions';
+  import { longPress } from '~helpers/attachments';
 
   const dispatch = createEventDispatcher();
 
@@ -270,7 +270,7 @@
 
 <tr
   class={generateTorrentStatusClass(torrent, selected)}
-  use:contextmenu
+  {@attach longPress}
   on:contextmenu={dispatchContextmenu}
   on:click={dispatchClick}
   on:click={handleClick}

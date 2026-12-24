@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { TextInputProps } from '~types/input';
   import Input from '~components/Input';
-  // @ts-expect-error ContextMenu isn't migrated to TypeScript yet
   import { Paths as PathsContextMenu } from '~components/ContextMenu';
   import { contextMenu } from '~helpers/stores';
 
@@ -16,9 +15,10 @@
   };
 
   const openPathMenu = () => {
+    if (!input) return;
+
     contextMenu.open({
       element: input,
-      matchElementWidth: true,
       component: PathsContextMenu,
       props: {
         onPathSelect,

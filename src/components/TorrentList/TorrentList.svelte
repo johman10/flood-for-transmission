@@ -9,37 +9,12 @@
   import ColumnHeader from '~components/TorrentList/ColumnHeader.svelte';
   import Torrent from '~components/TorrentList/Torrent.svelte';
   import { Torrent as TorrentContextMenu } from '~components/ContextMenu';
-  import { Location, Remove, Labels } from '~components/Modal';
-  import {
-    TRANSMISSION_COLUMN_PRIORITY,
-    TRANSMISSION_COLUMN_ID,
-  } from '~helpers/constants/columns';
+  import { TRANSMISSION_COLUMN_ID } from '~helpers/constants/columns';
   import TorrentDropzone from './TorrentDropzone.svelte';
 
   const sortedTorrents = torrents.sorted;
   const activeColumns = uiColumns.active;
   const { totalSize } = uiColumns;
-
-  let prio = 0;
-  $: {
-    if ($selectedTorrents.length === 0) {
-      prio = 0;
-    } else {
-      const prios = $selectedTorrents.map((torrentId) => {
-        const torrent = $torrents.find((torrent) => torrent.id === torrentId);
-        if (!torrent) return;
-        return torrent[TRANSMISSION_COLUMN_PRIORITY];
-      });
-      const uniquePrios = prios.filter((v, i, a) => a.indexOf(v) === i);
-      if (uniquePrios.length === 1) {
-        prio = uniquePrios[0];
-      } else {
-        prio = 0;
-      }
-    }
-  }
-  // If the prio changes while the contextMenu is open, update the prio in the context menu
-  $: contextMenu.updateProps({ prio });
 
   const handleTorrentClick = ({
     detail: { torrent, modifierKey },
@@ -97,30 +72,7 @@
         x: event.detail.pageX,
       },
       component: TorrentContextMenu,
-      props: {
-        prio,
-        onStart: torrents.start.bind(this, $selectedTorrents),
-        onStartNow: torrents.startNow.bind(this, $selectedTorrents),
-        onStop: torrents.stop.bind(this, $selectedTorrents),
-        onRemove: modals.open.bind(this, { component: Remove }),
-        onVerify: torrents.verify.bind(this, $selectedTorrents),
-        onCopyMagnetLink: torrents.copyMagnetLinks.bind(
-          this,
-          $selectedTorrents
-        ),
-        onAsk: torrents.reannounce.bind(this, $selectedTorrents),
-        onLabels: modals.open.bind(this, { component: Labels }),
-        onLocation: modals.open.bind(this, { component: Location }),
-        onPrio: changePrio,
-      },
     });
-  };
-
-  const changePrio = (newPrio) => {
-    torrents.setTorrents($selectedTorrents, {
-      [TRANSMISSION_COLUMN_PRIORITY]: newPrio,
-    });
-    prio = newPrio;
   };
 </script>
 

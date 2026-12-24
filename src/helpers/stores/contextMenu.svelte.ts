@@ -1,59 +1,40 @@
 import type { Component } from 'svelte';
-import type { Updater } from 'svelte/store';
 
-type ContextMenuState = {
-  component: Component;
+type Coordinates = { x: number; y: number };
+
+// The menu is placed at the coordinates, or next to the element with its width
+type Anchor =
+  | { coordinates: Coordinates; element?: never }
+  | { coordinates?: never; element: HTMLElement };
+
+type ContextMenuState = Anchor & {
+  component: Component<Record<string, unknown>>;
   props: Record<string, unknown>;
-  coordinates?: { x: number; y: number };
-  matchElementWidth?: boolean;
-  element?: HTMLElement;
-  align?: 'left' | 'right';
 };
 
+// Props can only be left out when the component doesn't require any
+type ContextMenuOptions<Props extends object> = Anchor & {
+  component: Component<Props>;
+} & (Record<string, never> extends Props
+    ? { props?: Props }
+    : { props: Props });
+
 class ContextMenuStore {
-  value = $state<ContextMenuState | undefined>();
+  // Always replaced as a whole and never mutated, so deep reactivity is not needed.
+  #state = $state.raw<ContextMenuState | undefined>();
 
-  set(value?: ContextMenuState): void {
-    this.value = value;
+  get value(): ContextMenuState | undefined {
+    return this.#state;
   }
 
-  update(updater: Updater<ContextMenuState | undefined>): void {
-    this.value = updater(this.value);
-  }
-
-  updateProps(partialProps: Record<string, unknown>): void {
-    this.update((contextMenu) => {
-      if (!contextMenu) return contextMenu;
-      return {
-        ...contextMenu,
-        props: {
-          ...contextMenu.props,
-          ...partialProps,
-        },
-      };
-    });
-  }
-
-  open({
-    component,
-    props = {},
-    coordinates,
-    matchElementWidth,
-    element,
-    ...rest
-  }: ContextMenuState): void {
-    const restKeys = Object.keys(rest);
-    if (restKeys.length) {
-      throw new Error(
-        `[ContextMenu] received unrecognized parameters ${restKeys.join(',')}`
-      );
-    }
-    this.set({ component, props, coordinates, matchElementWidth, element });
+  open<Props extends object>(options: ContextMenuOptions<Props>): void {
+    // The options make sure that the props belong to the component
+    this.#state = { props: {}, ...options } as unknown as ContextMenuState;
   }
 
   // An arrow function, because it's passed around as a callback
   close = (): void => {
-    this.set();
+    this.#state = undefined;
   };
 }
 

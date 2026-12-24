@@ -27,6 +27,7 @@ import { trackerStripper } from '~helpers/trackerHelper';
 import type {
   AddTorrentArguments,
   JsonRpcSuccessResponse,
+  Priority,
   Torrent,
   TorrentAddResponse,
   TorrentId,
@@ -206,6 +207,11 @@ class TorrentsStore {
       { [TRANSMISSION_COLUMN.STATUS]: STOPPED },
       transmission.stopTorrents(ids)
     );
+  }
+
+  setPriority(ids: TorrentId[], priority: Priority): void {
+    const data = { [TRANSMISSION_COLUMN.PRIORITY]: priority };
+    this.#updateOptimistically(ids, data, transmission.setTorrents(ids, data));
   }
 
   async setTorrents(ids: TorrentId[], data: TorrentSetData): Promise<void> {

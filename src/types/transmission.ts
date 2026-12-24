@@ -25,6 +25,7 @@ export type Session = {
   alt_speed_time_end: number;
   alt_speed_up: number;
   anti_brute_force_enabled: boolean;
+  anti_brute_force_threshold: number;
   blocklist_enabled: boolean;
   blocklist_size: number;
   blocklist_url: string;
@@ -48,7 +49,7 @@ export type Session = {
   peer_port: number;
   pex_enabled: boolean;
   port_forwarding_enabled: boolean;
-  preferred_transports: string[];
+  preferred_transports: ('utp' | 'tcp')[];
   queue_stalled_enabled: boolean;
   queue_stalled_minutes: number;
   rename_partial_files: boolean;

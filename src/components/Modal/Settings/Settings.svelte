@@ -1,11 +1,11 @@
 <script lang="ts">
-  import About from './About.svelte';
+  import About from './pages/About.svelte';
   import Menu from './Menu.svelte';
-  import Network from './Network.svelte';
-  import Peers from './Peers.svelte';
-  import Speed from './Speed.svelte';
-  import Torrents from './Torrents.svelte';
-  import UserInterface from './UserInterface.svelte';
+  import Network from './pages/Network.svelte';
+  import Peers from './pages/Peers.svelte';
+  import Speed from './pages/Speed.svelte';
+  import Torrents from './pages/Torrents.svelte';
+  import UserInterface from './pages/UserInterface.svelte';
 
   // The disk cache size and the units can't be changed here
   const PAGES = {

@@ -6,8 +6,8 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_PEER_LIMIT } from '~helpers/constants/limits';
   import { alerts, session } from '~helpers/stores';
-  import Header from './Header.svelte';
-  import TransmissionSettingsForm from './TransmissionSettingsForm.svelte';
+  import Header from '~components/Modal/Settings/Header.svelte';
+  import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
 
   const COLUMNS = [
     SESSION_COLUMN.PEER_LIMIT_PER_TORRENT,

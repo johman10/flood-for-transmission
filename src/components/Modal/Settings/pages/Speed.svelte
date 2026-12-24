@@ -3,8 +3,9 @@
   import Input from '~components/Input';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { minutesToTime, timeToMinutes } from '~helpers/timeHelper';
-  import Header from './Header.svelte';
-  import TransmissionSettingsForm from './TransmissionSettingsForm.svelte';
+  import DayPicker from '~components/Modal/Settings/DayPicker.svelte';
+  import Header from '~components/Modal/Settings/Header.svelte';
+  import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
 
   const COLUMNS = [
     SESSION_COLUMN.SPEED_LIMIT_UP_ENABLED,
@@ -17,6 +18,7 @@
     SESSION_COLUMN.ALT_SPEED_TIME_ENABLED,
     SESSION_COLUMN.ALT_SPEED_TIME_BEGIN,
     SESSION_COLUMN.ALT_SPEED_TIME_END,
+    SESSION_COLUMN.ALT_SPEED_TIME_DAY,
   ] as const;
 
   const toTime = (minutes: number | null) =>
@@ -70,6 +72,11 @@
     <Checkbox
       bind:checked={values[SESSION_COLUMN.ALT_SPEED_TIME_ENABLED]}
       label="Scheduled Times"
+    />
+    <DayPicker
+      bind:value={values[SESSION_COLUMN.ALT_SPEED_TIME_DAY]}
+      label="Days"
+      required={values[SESSION_COLUMN.ALT_SPEED_TIME_ENABLED]}
     />
     <Input
       bind:value={

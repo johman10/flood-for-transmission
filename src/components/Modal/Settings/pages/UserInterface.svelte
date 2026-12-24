@@ -14,8 +14,8 @@
     tableHeaderConfig,
     timeConfig,
   } from '~helpers/stores';
-  import Header from './Header.svelte';
-  import SettingsForm from './SettingsForm.svelte';
+  import Header from '~components/Modal/Settings/Header.svelte';
+  import SettingsForm from '~components/Modal/Settings/SettingsForm.svelte';
 
   const DARK_MODE_OPTIONS = [
     { label: 'Auto', value: 'auto' },

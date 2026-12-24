@@ -1,19 +1,30 @@
 <script lang="ts">
   import Checkbox from '~components/Checkbox';
   import Input from '~components/Input';
+  import Select from '~components/Select';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_PORT } from '~helpers/constants/limits';
   import { session } from '~helpers/stores';
-  import type { SessionUpdate } from '~types/transmission';
-  import Header from './Header.svelte';
-  import TransmissionSettingsForm from './TransmissionSettingsForm.svelte';
+  import type { Session, SessionUpdate } from '~types/transmission';
+  import Header from '~components/Modal/Settings/Header.svelte';
+  import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
 
   const COLUMNS = [
     SESSION_COLUMN.PEER_PORT,
     SESSION_COLUMN.PEER_PORT_RANDOM_ON_START,
     SESSION_COLUMN.PORT_FORWARDING_ENABLED,
-    SESSION_COLUMN.UTP_ENABLED,
+    SESSION_COLUMN.PREFERRED_TRANSPORTS,
+    SESSION_COLUMN.ANTI_BRUTE_FORCE_ENABLED,
+    SESSION_COLUMN.ANTI_BRUTE_FORCE_THRESHOLD,
   ] as const;
+
+  // In order of preference, a protocol that isn't in the list is disabled
+  const TRANSPORT_OPTIONS = [
+    { label: 'uTP, then TCP', value: 'utp,tcp' },
+    { label: 'TCP, then uTP', value: 'tcp,utp' },
+    { label: 'Only uTP', value: 'utp' },
+    { label: 'Only TCP', value: 'tcp' },
+  ];
 
   const PORT_STATUSES = {
     checking: 'Checking if the port is open…',
@@ -65,9 +76,30 @@
     />
 
     <Header text="Options" />
+    <Select
+      label="Protocol for peers"
+      options={TRANSPORT_OPTIONS}
+      bind:value={
+        () => values[SESSION_COLUMN.PREFERRED_TRANSPORTS].join(','),
+        (transports) =>
+          (values[SESSION_COLUMN.PREFERRED_TRANSPORTS] = transports.split(
+            ','
+          ) as Session['preferred_transports'])
+      }
+      hint="Only using uTP can break web seeds."
+    />
+
+    <Header text="Security" />
     <Checkbox
-      label="Enable uTP for peer communication"
-      bind:checked={values[SESSION_COLUMN.UTP_ENABLED]}
+      label="Block logins after too many failed attempts:"
+      bind:checked={values[SESSION_COLUMN.ANTI_BRUTE_FORCE_ENABLED]}
+    />
+    <Input
+      bind:value={values[SESSION_COLUMN.ANTI_BRUTE_FORCE_THRESHOLD]}
+      type="number"
+      min={1}
+      hint="After this many failed attempts nobody can log in until Transmission restarts, including you."
+      required={values[SESSION_COLUMN.ANTI_BRUTE_FORCE_ENABLED]}
     />
   {/snippet}
 </TransmissionSettingsForm>

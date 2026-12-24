@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Header from './Header.svelte';
+  import Header from '~components/Modal/Settings/Header.svelte';
 </script>
 
 <Header text="Flood Transmission" />

@@ -50,6 +50,10 @@
   };
   void load();
 
+  // Not by identity, because some settings are a list
+  const isEqual = (a: unknown, b: unknown) =>
+    JSON.stringify(a) === JSON.stringify(b);
+
   const save: Save = async (columnsToSave) => {
     if (!values || !savedValues) return;
 
@@ -60,8 +64,8 @@
       // Only settings that aren't in use can be empty, those stay as they were
       if (values[column] === null) values[column] = savedValues[column];
       // Unchanged settings could be changed somewhere else in the meantime
-      if (values[column] !== savedValues[column]) {
-        changes[column] = values[column];
+      if (!isEqual(values[column], savedValues[column])) {
+        changes[column] = $state.snapshot(values[column]) as Values[Column];
       }
     }
     if (!Object.keys(changes).length) return;

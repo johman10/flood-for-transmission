@@ -17,6 +17,7 @@
     placeholder?: string;
     direction?: 'above' | 'below';
     label?: string;
+    hint?: string;
   };
 
   let {
@@ -26,6 +27,7 @@
     placeholder = '',
     direction = 'above',
     label,
+    hint,
   }: Props = $props();
 
   let open = $state(false);
@@ -95,6 +97,8 @@
       {/each}
     </div>
   {/if}
+
+  {#if hint}<span class="hint">{hint}</span>{/if}
 </div>
 
 <style>
@@ -119,6 +123,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: pointer;
+  }
+
+  .hint {
+    font-size: 12px;
+    display: block;
+    margin-top: 5px;
   }
 
   .content {

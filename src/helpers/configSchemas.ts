@@ -23,7 +23,9 @@ export const sortingSchema = z.object({
   id: z.number(),
   direction: sortDirectionSchema,
 });
-export const commonPathSchema = z.array(z.string());
+export const commonPathSchema = z
+  .array(z.string())
+  .transform((paths) => [...new Set(paths.filter(Boolean))]);
 export const unknownRecordSchema = z.record(z.string(), z.unknown());
 export const uiColumnIdSchema = z
   .number()

@@ -5,7 +5,6 @@
   import Peers from './Peers.svelte';
   import Speed from './Speed.svelte';
   import Torrents from './Torrents.svelte';
-  // @ts-expect-error UserInterface isn't migrated to TypeScript yet
   import UserInterface from './UserInterface.svelte';
 
   // The disk cache size and the units can't be changed here

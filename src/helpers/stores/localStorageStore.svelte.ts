@@ -18,7 +18,11 @@ export abstract class LocalStorageStore<Schema extends z.ZodDefault> {
 
   set(value: unknown): void {
     const nextValue = this.#schema.parse(value);
-    window.localStorage.setItem(this.#storageKey, JSON.stringify(nextValue));
+    const serializedValue = JSON.stringify(nextValue);
+    // Only store what is changed, everything else keeps following config.json
+    if (serializedValue === JSON.stringify(this.#state)) return;
+
+    window.localStorage.setItem(this.#storageKey, serializedValue);
     this.#state = nextValue;
   }
 

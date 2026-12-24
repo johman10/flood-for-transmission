@@ -7,7 +7,7 @@
   import { MAX_PEER_LIMIT } from '~helpers/constants/limits';
   import { alerts, session } from '~helpers/stores';
   import Header from './Header.svelte';
-  import SettingsForm from './SettingsForm.svelte';
+  import TransmissionSettingsForm from './TransmissionSettingsForm.svelte';
 
   const COLUMNS = [
     SESSION_COLUMN.PEER_LIMIT_PER_TORRENT,
@@ -57,7 +57,11 @@
   };
 </script>
 
-<SettingsForm name="peers" columns={COLUMNS} readonlyColumns={READONLY_COLUMNS}>
+<TransmissionSettingsForm
+  name="peers"
+  columns={COLUMNS}
+  readonlyColumns={READONLY_COLUMNS}
+>
   {#snippet children(values, save)}
     <Header text="Connections" />
     <Input
@@ -121,7 +125,7 @@
       </Button>
     </div>
   {/snippet}
-</SettingsForm>
+</TransmissionSettingsForm>
 
 <style>
   .update-wrapper {

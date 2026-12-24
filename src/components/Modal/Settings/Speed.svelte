@@ -4,7 +4,7 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { minutesToTime, timeToMinutes } from '~helpers/timeHelper';
   import Header from './Header.svelte';
-  import SettingsForm from './SettingsForm.svelte';
+  import TransmissionSettingsForm from './TransmissionSettingsForm.svelte';
 
   const COLUMNS = [
     SESSION_COLUMN.SPEED_LIMIT_UP_ENABLED,
@@ -25,7 +25,7 @@
     time ? timeToMinutes(time) : null;
 </script>
 
-<SettingsForm name="speed" columns={COLUMNS}>
+<TransmissionSettingsForm name="speed" columns={COLUMNS}>
   {#snippet children(values)}
     <Header text="Speed Limits" />
     <Checkbox
@@ -91,4 +91,4 @@
       required={values[SESSION_COLUMN.ALT_SPEED_TIME_ENABLED]}
     />
   {/snippet}
-</SettingsForm>
+</TransmissionSettingsForm>

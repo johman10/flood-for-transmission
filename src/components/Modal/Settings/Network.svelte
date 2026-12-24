@@ -6,7 +6,7 @@
   import { session } from '~helpers/stores';
   import type { SessionUpdate } from '~types/transmission';
   import Header from './Header.svelte';
-  import SettingsForm from './SettingsForm.svelte';
+  import TransmissionSettingsForm from './TransmissionSettingsForm.svelte';
 
   const COLUMNS = [
     SESSION_COLUMN.PEER_PORT,
@@ -43,7 +43,7 @@
   };
 </script>
 
-<SettingsForm name="network" columns={COLUMNS} onsave={handleSave}>
+<TransmissionSettingsForm name="network" columns={COLUMNS} onsave={handleSave}>
   {#snippet children(values)}
     <Header text="Listening port" />
     <Input
@@ -70,4 +70,4 @@
       bind:checked={values[SESSION_COLUMN.UTP_ENABLED]}
     />
   {/snippet}
-</SettingsForm>
+</TransmissionSettingsForm>

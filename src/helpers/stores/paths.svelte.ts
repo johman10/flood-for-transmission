@@ -11,15 +11,7 @@ class PathsStore extends LocalStorageStore<typeof schema> {
   }
 
   override set(value: unknown): void {
-    super.set(schema.parse(value).filter(Boolean));
-  }
-
-  add(path: string): void {
-    this.update((paths) => [...paths, path]);
-  }
-
-  remove(removingPath: string): void {
-    this.update((paths) => paths.filter((path) => path !== removingPath));
+    super.set(schema.parse(value));
   }
 }
 

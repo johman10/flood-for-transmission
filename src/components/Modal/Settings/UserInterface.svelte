@@ -1,97 +1,81 @@
-<script>
-  import Header from './Header.svelte';
-  import Button from '~components/Button';
-  import InputMultiple from '~components/InputMultiple';
+<script lang="ts">
   import Checkbox from '~components/Checkbox';
+  import Icon from '~components/Icon';
+  import InputMultiple from '~components/InputMultiple';
   import Select from '~components/Select';
-  import {
-    modals,
-    alerts,
-    uiColumns,
-    paths,
-    darkMode,
-    switchSpeedColors,
-    timeConfig,
-    tableHeaderConfig,
-    diskUsage,
-  } from '~helpers/stores';
-  import { orderable } from '~helpers/actions';
+  import { orderable } from '~helpers/attachments';
   import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
+  import {
+    columns,
+    darkMode,
+    diskUsage,
+    paths,
+    switchSpeedColors,
+    tableHeaderConfig,
+    timeConfig,
+  } from '~helpers/stores';
+  import Header from './Header.svelte';
+  import SettingsForm from './SettingsForm.svelte';
 
-  const newColumns = structuredClone($uiColumns);
-  let newPaths = [...$paths];
-  let newSwitchSpeedColors = $switchSpeedColors;
-  let newTimeConfig = $timeConfig;
-  let newTableHeaderConfig = $tableHeaderConfig;
-  const configuredDarkMode = darkMode.configuredValue;
-  let newDarkMode = $configuredDarkMode;
-  let newDiskUsage = $diskUsage;
-
-  const darkModeOptions = [
+  const DARK_MODE_OPTIONS = [
     { label: 'Auto', value: 'auto' },
     { label: 'Enabled', value: 'enabled' },
     { label: 'Disabled', value: 'disabled' },
-  ];
+  ] as const;
 
-  const handleSubmit = () => {
-    try {
-      uiColumns.set(newColumns);
-      paths.set(newPaths);
-      switchSpeedColors.set(newSwitchSpeedColors);
-      timeConfig.set(newTimeConfig);
-      tableHeaderConfig.set(newTableHeaderConfig);
-      darkMode.set(newDarkMode);
-      diskUsage.set(newDiskUsage);
-      alerts.add('Succesfully saved user interface settings');
-    } catch (e) {
-      console.error(e);
-      alerts.add(
-        'Failed saving user interface settings, please try again',
-        'negative'
-      );
-    }
+  // Copies, because changes only apply after saving
+  let newDarkMode = $state(darkMode.value);
+  let newSwitchSpeedColors = $state(switchSpeedColors.value);
+  let newTimeConfig = $state(timeConfig.value);
+  let newTableHeaderConfig = $state(tableHeaderConfig.value);
+  let newPaths = $state([...paths.value]);
+  let newDiskUsage = $state(diskUsage.value);
+  let newColumns = $state(columns.value.map((column) => ({ ...column })));
+
+  const moveColumn = (from: number, to: number) => {
+    const [column] = newColumns.splice(from, 1);
+    newColumns.splice(to, 0, column);
   };
 
-  const handleColumnDrop = (sorting) => {
-    newColumns.sort((a, b) => sorting.indexOf(a.id) - sorting.indexOf(b.id));
+  const save = () => {
+    darkMode.set(newDarkMode);
+    switchSpeedColors.set(newSwitchSpeedColors);
+    timeConfig.set(newTimeConfig);
+    tableHeaderConfig.set(newTableHeaderConfig);
+    paths.set(newPaths);
+    diskUsage.set(newDiskUsage);
+    columns.set(newColumns);
+
+    // Without the empty and duplicate paths
+    newPaths = [...paths.value];
   };
 </script>
 
-<form on:submit|preventDefault={handleSubmit}>
+<SettingsForm name="user interface" onsubmit={save}>
   <Header text="Color scheme" />
-  <div class="list">
-    <Select
-      options={darkModeOptions}
-      bind:value={newDarkMode}
-      direction="below"
-      label="Dark mode"
-    />
-  </div>
-
-  <div class="list">
-    <Checkbox
-      label="Switch speed colors"
-      hint="This will switch the upload and download colors. Originally green for download and blue for upload."
-      bind:checked={newSwitchSpeedColors}
-    />
-  </div>
+  <Select
+    options={DARK_MODE_OPTIONS}
+    bind:value={newDarkMode}
+    direction="below"
+    label="Dark mode"
+  />
+  <Checkbox
+    label="Switch speed colors"
+    hint="This will switch the upload and download colors. Originally green for download and blue for upload."
+    bind:checked={newSwitchSpeedColors}
+  />
 
   <Header text="Format" />
-  <div class="list">
-    <Checkbox
-      label="24-hour notation"
-      hint="Will represent time with 24 hours if enabled and 12 hours if disabled"
-      bind:checked={newTimeConfig}
-    />
-  </div>
-
-  <div class="list">
-    <Checkbox
-      label="Wrap overflowing text in table headers"
-      hint="Will wrap text in header columns when enabled"
-      bind:checked={newTableHeaderConfig}
-    />
-  </div>
+  <Checkbox
+    label="24-hour notation"
+    hint="Will represent time with 24 hours if enabled and 12 hours if disabled"
+    bind:checked={newTimeConfig}
+  />
+  <Checkbox
+    label="Wrap overflowing text in table headers"
+    hint="Will wrap text in header columns when enabled"
+    bind:checked={newTableHeaderConfig}
+  />
 
   <Header text="Common paths" />
   <p class="hint">
@@ -100,63 +84,37 @@
   <InputMultiple
     bind:values={newPaths}
     pattern={PATH_VALIDATION_REGEX}
-    validationMessage="Path must be an absolute path."
+    validationMessage="This must be an absolute path."
+  />
+  <Checkbox
+    label="Show disk usage"
+    hint="Shows disk usage in the sidepanel based on the common paths"
+    bind:checked={newDiskUsage}
   />
 
-  <div class="list">
-    <Checkbox
-      label="Show disk usage"
-      hint="Shows disk usage in the sidepanel based on the common paths"
-      bind:checked={newDiskUsage}
-    />
-  </div>
-
   <Header text="Torrent Columns" />
-  <div class="list">
-    {#each Object.values(newColumns) as column (column.id)}
-      <div
-        class="column"
-        draggable="true"
-        use:orderable={handleColumnDrop}
-        id={column.id}
-      >
-        <span>{uiColumns.getColumnLabel(column.id)}</span>
+  <div
+    class="columns"
+    {@attach orderable({ handle: '.handle', onmove: moveColumn })}
+  >
+    {#each newColumns as column (column.id)}
+      <div class="column">
+        <div class="handle"><Icon name="DragHandle" /></div>
+        <span class="name">{columns.getColumnLabel(column.id)}</span>
         <Checkbox bind:checked={column.enabled} label="Enabled" />
       </div>
     {/each}
   </div>
-
-  <div class="buttons">
-    <Button type="button" priority="tertiary" onclick={modals.close}>
-      Cancel
-    </Button>
-    <Button type="submit" priority="primary">Save settings</Button>
-  </div>
-</form>
+</SettingsForm>
 
 <style>
-  form {
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    line-height: 1;
-    color: var(--color-modal-text);
+  .hint {
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 8px;
   }
 
-  form :global(.checkbox) :global(.indicator) {
-    background: var(--color-checkbox-background-dark);
-    border-color: var(--color-checkbox-border-dark);
-  }
-
-  .buttons {
-    flex-grow: 1;
-    align-items: flex-end;
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-
-  .list {
+  .columns {
     margin-bottom: 15px;
     border-radius: 3px;
     overflow: hidden;
@@ -164,19 +122,41 @@
 
   .column {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     background: var(--color-modal-user-interface-column-background);
     border: 1px solid var(--color-modal-user-interface-column-border);
     cursor: move;
     height: 30px;
-    padding: 0 5px;
+    padding-right: 5px;
     font-size: 13px;
+    user-select: none;
   }
 
-  .hint {
-    font-size: 12px;
-    line-height: 1.5;
-    margin-bottom: 8px;
+  .handle {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    fill: currentColor;
+    /* Otherwise dragging the handle on a touch screen scrolls the page */
+    touch-action: none;
+  }
+
+  .handle > :global(.icon) {
+    width: 12px;
+    height: 12px;
+  }
+
+  .name {
+    flex-grow: 1;
+  }
+
+  .column > :global(.checkbox) {
+    margin-bottom: 0;
+  }
+
+  .column > :global(.checkbox) :global(.indicator) {
+    background: var(--color-checkbox-background-dark);
+    border-color: var(--color-checkbox-border-dark);
   }
 </style>

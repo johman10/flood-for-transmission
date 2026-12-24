@@ -14,6 +14,7 @@
   import Disk from './Disk.svelte';
   import Download from './Download.svelte';
   import DownloadSmall from './DownloadSmall.svelte';
+  import DragHandle from './DragHandle.svelte';
   import ErrorIcon from './ErrorIcon.svelte';
   import ETA from './ETA.svelte';
   import File from './File.svelte';
@@ -49,6 +50,7 @@
     Disk,
     Download,
     DownloadSmall,
+    DragHandle,
     ErrorIcon,
     ETA,
     File,

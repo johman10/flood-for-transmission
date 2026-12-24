@@ -5,7 +5,7 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_IDLE_MINUTES } from '~helpers/constants/limits';
   import Header from './Header.svelte';
-  import SettingsForm from './SettingsForm.svelte';
+  import TransmissionSettingsForm from './TransmissionSettingsForm.svelte';
 
   const COLUMNS = [
     SESSION_COLUMN.DOWNLOAD_DIR,
@@ -29,7 +29,7 @@
   ] as const;
 </script>
 
-<SettingsForm name="torrent" columns={COLUMNS}>
+<TransmissionSettingsForm name="torrent" columns={COLUMNS}>
   {#snippet children(values)}
     <Header text="Downloading" />
     <InputPath
@@ -123,4 +123,4 @@
       required={values[SESSION_COLUMN.QUEUE_STALLED_ENABLED]}
     />
   {/snippet}
-</SettingsForm>
+</TransmissionSettingsForm>

@@ -12,6 +12,11 @@ import {
 } from '~helpers/constants/columns';
 import type { Torrent } from '~types/transmission';
 
+type TorrentStatus = Pick<
+  Torrent,
+  'percent_done' | 'metadata_percent_complete' | 'error' | 'status'
+>;
+
 type ProgressClass = '' | 'completed ' | 'metadata ';
 type StatusClass = 'error' | 'stopped' | 'active' | 'checking';
 type SelectedClass = '' | ' selected';
@@ -19,13 +24,13 @@ type SelectedClass = '' | ' selected';
 export type TorrentStatusClass =
   `${ProgressClass} ${StatusClass} ${SelectedClass}`;
 
-function getProgressClass(torrent: Torrent): ProgressClass {
+function getProgressClass(torrent: TorrentStatus): ProgressClass {
   if (torrent[TRANSMISSION_COLUMN_DOWNLOAD_PROGRESS] === 1) return 'completed ';
   if (torrent[TRANSMISSION_COLUMN_METADATA_PROGRESS] < 1) return 'metadata ';
   return '';
 }
 
-function getStatusClass(torrent: Torrent): StatusClass {
+function getStatusClass(torrent: TorrentStatus): StatusClass {
   if (torrent[TRANSMISSION_COLUMN_ERROR] > 1) return 'error';
 
   switch (STATUSES[torrent[TRANSMISSION_COLUMN_STATUS]]) {
@@ -40,7 +45,7 @@ function getStatusClass(torrent: Torrent): StatusClass {
 }
 
 export function generateTorrentStatusClass(
-  torrent: Torrent,
+  torrent: TorrentStatus,
   selected = false
 ): TorrentStatusClass {
   const selectedClass: SelectedClass = selected ? ' selected' : '';

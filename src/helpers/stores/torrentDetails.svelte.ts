@@ -1,18 +1,28 @@
+import { untrack } from 'svelte';
 import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
+import type { TransmissionColumn } from '~helpers/constants/columns';
+import {
+  STATUSES,
+  STATUS_DOWNLOADING,
+  STATUS_STOPPED,
+} from '~helpers/constants/statuses';
+import { torrents } from '~helpers/stores/torrents.svelte';
 import Transmission from '~helpers/Transmission';
-import type { Updater } from 'svelte/store';
+import type { FilePriority } from '~types/priority';
 import type {
-  JsonRpcSuccessResponse,
   Priority,
   Torrent,
+  TorrentFile,
   TorrentFileStats,
   TorrentId,
   TorrentSetData,
-  TorrentSetResponse,
 } from '~types/transmission';
 
 const TORRENT_REQUEST_INTERVAL = 1000;
 const transmission = new Transmission();
+
+const DOWNLOADING = STATUSES.indexOf(STATUS_DOWNLOADING) as Torrent['status'];
+const STOPPED = STATUSES.indexOf(STATUS_STOPPED) as Torrent['status'];
 
 const PRIORITY_FIELDS = {
   [-1]: 'priority_low',
@@ -20,136 +30,241 @@ const PRIORITY_FIELDS = {
   1: 'priority_high',
 } as const satisfies Record<Priority, keyof TorrentSetData>;
 
+const renameMainFolder = (file: TorrentFile, name: string): TorrentFile => ({
+  ...file,
+  name: [name, ...file.name.split('/').slice(1)].join('/'),
+});
+
+// The columns of a torrent that are known to be loaded
+export type LoadedTorrent<Column extends keyof Torrent> = Required<
+  Pick<Torrent, Column>
+>;
+
 class TorrentDetailsStore {
   // Empty until the first response comes in.
   // Always replaced as a whole and never mutated, so deep reactivity is not needed.
   #state = $state.raw<Partial<Torrent>>({});
-  #updateTorrentTimeout: ReturnType<typeof setTimeout> | undefined;
-  #pollingGeneration = 0;
+  #loadingFailed = $state(false);
+  #torrentId: TorrentId | undefined;
+  #onremoved: (() => void) | undefined;
+  // The columns of every part that is currently visible
+  #requestedColumns = new Set<readonly TransmissionColumn[]>();
+  #pollTimeout: ReturnType<typeof setTimeout> | undefined;
+  // Responses of anything but the latest poll are outdated
+  #latestPoll = 0;
+  #pendingChanges = 0;
 
-  get value(): Partial<Torrent> {
-    return this.#state;
+  get loaded(): boolean {
+    return Object.keys(this.#state).length > 0;
   }
 
-  update(updater: Updater<Readonly<Partial<Torrent>>>): void {
-    this.#state = updater(this.#state);
+  get loadingFailed(): boolean {
+    return this.#loadingFailed;
   }
 
-  subscribe(torrentId: TorrentId): void {
-    this.#pollingGeneration += 1;
-    this.#clearPollingTimeout();
-    void this.#updateTorrent(torrentId, this.#pollingGeneration);
+  // Returns undefined until all the columns are loaded
+  get<Column extends keyof Torrent>(
+    columns: readonly Column[]
+  ): LoadedTorrent<Column> | undefined {
+    const state = this.#state;
+    if (columns.some((column) => state[column] === undefined)) return undefined;
+    return state as LoadedTorrent<Column>;
   }
 
-  unsubscribe(): void {
-    this.#pollingGeneration += 1;
-    this.#clearPollingTimeout();
-    this.#state = {};
+  // Keeps the columns up to date until the returned function is called
+  request(columns: readonly TransmissionColumn[]): () => void {
+    this.#requestedColumns.add(columns);
+    // Called from an effect, which shouldn't run again with every response
+    void untrack(this.#poll);
+    return () => this.#requestedColumns.delete(columns);
+  }
+
+  // Loads the torrent until the returned function is called
+  subscribe(torrentId: TorrentId, onremoved: () => void): () => void {
+    this.#torrentId = torrentId;
+    this.#onremoved = onremoved;
+    void untrack(this.#poll);
+    return () => {
+      this.#stopPolling();
+      this.#torrentId = undefined;
+      this.#onremoved = undefined;
+      this.#state = {};
+      this.#loadingFailed = false;
+    };
+  }
+
+  start(): Promise<boolean> {
+    return this.#change({ [TRANSMISSION_COLUMN.STATUS]: DOWNLOADING }, (id) =>
+      torrents.start([id])
+    );
+  }
+
+  stop(): Promise<boolean> {
+    return this.#change({ [TRANSMISSION_COLUMN.STATUS]: STOPPED }, (id) =>
+      torrents.stop([id])
+    );
+  }
+
+  setPriority(priority: Priority): Promise<boolean> {
+    return this.#change({ [TRANSMISSION_COLUMN.PRIORITY]: priority }, (id) =>
+      torrents.setPriority([id], priority)
+    );
+  }
+
+  rename(name: string): Promise<boolean> {
+    const { name: currentName = '', files } = this.#state;
+    const data: Partial<Torrent> = { [TRANSMISSION_COLUMN.NAME]: name };
+    if (files) {
+      data[TRANSMISSION_COLUMN.FILES] = files.map((file) =>
+        renameMainFolder(file, name)
+      );
+    }
+    return this.#change(data, (id) => torrents.rename([id], currentName, name));
   }
 
   setFilePriority(
-    torrent: Torrent,
     fileIndices: number[],
-    priority: Priority
-  ): void {
+    priority: FilePriority
+  ): Promise<boolean> {
+    if (priority === 'unwanted') {
+      return this.#changeFiles(
+        fileIndices,
+        { files_unwanted: fileIndices },
+        { wanted: false }
+      );
+    }
+
     // Setting a priority also makes unwanted files wanted again
-    this.#updateFiles(
-      torrent,
+    return this.#changeFiles(
       fileIndices,
       { [PRIORITY_FIELDS[priority]]: fileIndices, files_wanted: fileIndices },
       { priority, wanted: true }
     );
   }
 
-  setFilesUnwanted(torrent: Torrent, fileIndices: number[]): void {
-    this.#updateFiles(
-      torrent,
-      fileIndices,
-      { files_unwanted: fileIndices },
-      { wanted: false }
-    );
+  setTrackers(trackerList: string): Promise<boolean> {
+    return this.#set({ tracker_list: trackerList });
   }
 
-  setTrackers(torrent: Torrent, trackerList: string): void {
-    transmission
-      .setTorrents([torrent.id], { tracker_list: trackerList })
-      .catch(() => {
-        this.#state = torrent;
-      });
+  setDetails(data: TorrentSetData): Promise<boolean> {
+    return this.#set(data);
   }
 
-  setDetails(
-    torrent: Torrent,
-    data: TorrentSetData
-  ): Promise<JsonRpcSuccessResponse<TorrentSetResponse> | undefined> {
-    const promise = transmission.setTorrents([torrent.id], data).catch(() => {
-      this.#state = torrent;
-      return undefined;
+  // Transmission moves the data in the background, so the location stays the
+  // same until that is done
+  setLocation(location: string, move: boolean): Promise<boolean> {
+    return this.#change({}, async (id) => {
+      await torrents.setLocation([id], location, move);
+      return true;
     });
-
-    this.#state = {
-      ...torrent,
-      ...data,
-    };
-
-    return promise;
   }
 
-  #updateFiles(
-    torrent: Torrent,
+  #changeFiles(
     fileIndices: number[],
-    params: TorrentSetData,
-    fileStats: Partial<TorrentFileStats>
-  ): void {
-    transmission.setTorrents([torrent.id], params).catch(() => {
-      this.#state = torrent;
-    });
-
-    this.#state = {
-      ...torrent,
-      file_stats: torrent.file_stats?.map((currentStats, index) =>
-        fileIndices.includes(index)
-          ? { ...currentStats, ...fileStats }
-          : currentStats
+    data: TorrentSetData,
+    changedStats: Partial<TorrentFileStats>
+  ): Promise<boolean> {
+    const changedFiles = new Set(fileIndices);
+    return this.#set(data, {
+      [TRANSMISSION_COLUMN.FILE_STATS]: this.#state.file_stats?.map(
+        (stats, index) =>
+          changedFiles.has(index) ? { ...stats, ...changedStats } : stats
       ),
-    };
+    });
   }
 
-  #clearPollingTimeout(): void {
-    if (!this.#updateTorrentTimeout) return;
-
-    clearTimeout(this.#updateTorrentTimeout);
-    this.#updateTorrentTimeout = undefined;
+  #set(data: TorrentSetData, change: Partial<Torrent> = {}): Promise<boolean> {
+    return this.#change(change, async (id) => {
+      await transmission.setTorrents([id], data);
+      return true;
+    });
   }
 
-  #updateTorrent = async (
-    torrentId: TorrentId,
-    pollingGeneration: number
-  ): Promise<void> => {
+  // Shows the change right away and undoes it when the request fails. Returns
+  // whether it succeeded.
+  async #change(
+    data: Partial<Torrent>,
+    request: (torrentId: TorrentId) => Promise<boolean>
+  ): Promise<boolean> {
+    const torrentId = this.#torrentId;
+    if (torrentId === undefined) return false;
+
+    const state = this.#state;
+    this.#state = { ...state, ...data };
+    this.#pendingChanges += 1;
+    // A response from before the change would undo it for a moment
+    this.#stopPolling();
+
+    let succeeded = false;
     try {
-      const torrents = await transmission.getTorrents(
-        [torrentId],
-        Object.values(TRANSMISSION_COLUMN)
-      );
-
-      if (
-        pollingGeneration !== this.#pollingGeneration ||
-        torrents.length === 0
-      ) {
-        return;
-      }
-
-      this.#state = torrents[0];
+      succeeded = await request(torrentId);
     } catch (error) {
       console.error(error);
     } finally {
-      if (pollingGeneration === this.#pollingGeneration) {
-        this.#updateTorrentTimeout = setTimeout(
-          () => void this.#updateTorrent(torrentId, pollingGeneration),
-          TORRENT_REQUEST_INTERVAL
-        );
-      }
+      this.#pendingChanges -= 1;
     }
+
+    // Another torrent can be open by now
+    if (torrentId === this.#torrentId) {
+      if (!succeeded) {
+        const columns = Object.keys(data) as (keyof Torrent)[];
+        this.#state = {
+          ...this.#state,
+          ...Object.fromEntries(
+            columns.map((column) => [column, state[column]])
+          ),
+        };
+      }
+      void this.#poll();
+    }
+    return succeeded;
+  }
+
+  #getColumns(): TransmissionColumn[] {
+    // The list of files is large and only changes by getting the metadata
+    const hasFiles = Boolean(this.#state.files?.length);
+    const columns = [...this.#requestedColumns]
+      .flat()
+      .filter((column) => column !== TRANSMISSION_COLUMN.FILES || !hasFiles);
+    return [...new Set(columns)];
+  }
+
+  #stopPolling(): void {
+    this.#latestPoll += 1;
+    clearTimeout(this.#pollTimeout);
+  }
+
+  #poll = async (): Promise<void> => {
+    // Continues once the changes are done
+    if (this.#torrentId === undefined || this.#pendingChanges > 0) return;
+
+    this.#stopPolling();
+    const poll = this.#latestPoll;
+
+    try {
+      const result = await transmission.getTorrents(
+        [this.#torrentId],
+        this.#getColumns()
+      );
+      if (poll !== this.#latestPoll) return;
+
+      if (!result.length) {
+        this.#onremoved?.();
+        return;
+      }
+
+      this.#state = { ...this.#state, ...result[0] };
+      this.#loadingFailed = false;
+    } catch (error) {
+      if (poll !== this.#latestPoll) return;
+      console.error(error);
+      this.#loadingFailed = true;
+    }
+
+    this.#pollTimeout = setTimeout(
+      () => void this.#poll(),
+      TORRENT_REQUEST_INTERVAL
+    );
   };
 }
 

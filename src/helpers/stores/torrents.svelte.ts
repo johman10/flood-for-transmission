@@ -182,41 +182,45 @@ class TorrentsStore {
     this.#state = value;
   }
 
-  rename(ids: TorrentId[], path: string, name: string): void {
-    this.#updateOptimistically(
+  rename(ids: TorrentId[], path: string, name: string): Promise<boolean> {
+    return this.#updateOptimistically(
       ids,
       { [TRANSMISSION_COLUMN.NAME]: name },
       transmission.renamePath(ids, path, name)
     );
   }
 
-  start(ids: TorrentId[]): void {
-    this.#updateOptimistically(
+  start(ids: TorrentId[]): Promise<boolean> {
+    return this.#updateOptimistically(
       ids,
       { [TRANSMISSION_COLUMN.STATUS]: DOWNLOADING },
       transmission.startTorrents(ids)
     );
   }
 
-  startNow(ids: TorrentId[]): void {
-    this.#updateOptimistically(
+  startNow(ids: TorrentId[]): Promise<boolean> {
+    return this.#updateOptimistically(
       ids,
       { [TRANSMISSION_COLUMN.STATUS]: DOWNLOADING },
       transmission.startNowTorrents(ids)
     );
   }
 
-  stop(ids: TorrentId[]): void {
-    this.#updateOptimistically(
+  stop(ids: TorrentId[]): Promise<boolean> {
+    return this.#updateOptimistically(
       ids,
       { [TRANSMISSION_COLUMN.STATUS]: STOPPED },
       transmission.stopTorrents(ids)
     );
   }
 
-  setPriority(ids: TorrentId[], priority: Priority): void {
+  setPriority(ids: TorrentId[], priority: Priority): Promise<boolean> {
     const data = { [TRANSMISSION_COLUMN.PRIORITY]: priority };
-    this.#updateOptimistically(ids, data, transmission.setTorrents(ids, data));
+    return this.#updateOptimistically(
+      ids,
+      data,
+      transmission.setTorrents(ids, data)
+    );
   }
 
   async setTorrents(ids: TorrentId[], data: TorrentSetData): Promise<void> {
@@ -274,16 +278,21 @@ class TorrentsStore {
     );
   }
 
-  #updateOptimistically(
+  // Returns whether the request succeeded, the change is undone when it didn't
+  async #updateOptimistically(
     ids: TorrentId[],
     data: Partial<Torrent>,
     request: Promise<unknown>
-  ): void {
+  ): Promise<boolean> {
     const state = this.#state;
     this.#updateTorrents(ids, data);
-    request.catch(() => {
+    try {
+      await request;
+      return true;
+    } catch {
       this.#state = state;
-    });
+      return false;
+    }
   }
 
   #scheduleUpdate(update: () => Promise<void>): void {

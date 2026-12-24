@@ -2,7 +2,6 @@
   import Icon from '~components/Icon';
   import Dropdown from '~components/Dropdown';
   import Switch from '~components/Switch';
-  // @ts-expect-error Modal isn't migrated to TypeScript yet
   import { Settings } from '~components/Modal';
   import { getSpeed, getSpeedPerSize } from '~helpers/sizeHelper';
   import { session, modals } from '~helpers/stores';

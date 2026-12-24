@@ -257,11 +257,9 @@ class TorrentsStore {
     return transmission.reannounceTorrents(ids);
   }
 
-  remove(
-    ids: TorrentId[],
-    deleteLocalData?: boolean
-  ): Promise<JsonRpcSuccessResponse> {
-    return transmission.removeTorrents({ ids, deleteLocalData });
+  async remove(ids: TorrentId[], deleteLocalData?: boolean): Promise<void> {
+    await transmission.removeTorrents({ ids, deleteLocalData });
+    this.#state = this.#state.filter(({ id }) => !ids.includes(id));
   }
 
   add(

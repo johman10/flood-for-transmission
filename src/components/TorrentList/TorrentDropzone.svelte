@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { alerts, modals, session, torrents } from '~helpers/stores';
+  import { alerts, modals, session } from '~helpers/stores';
   import {
     SESSION_COLUMN_DOWNLOAD_DIR,
     SESSION_COLUMN_START_ADDED,
   } from '~helpers/constants/columns';
   import {
-    handleTorrentAddResponses,
+    addTorrents,
     getFileAddBody,
     areAllFilesValid,
   } from '~helpers/fileHelper';
@@ -69,17 +69,13 @@
         SESSION_COLUMN_DOWNLOAD_DIR,
         SESSION_COLUMN_START_ADDED,
       ]);
-      const destination = data?.[SESSION_COLUMN_DOWNLOAD_DIR];
-      const start = data?.[SESSION_COLUMN_START_ADDED];
+      const destination = data[SESSION_COLUMN_DOWNLOAD_DIR];
+      const start = data[SESSION_COLUMN_START_ADDED];
       if (destination === undefined || start === undefined) {
         throw new Error('The session is not loaded yet');
       }
 
-      const items = await getFileAddBody(files, start, destination);
-      const responses = await Promise.all(
-        items.map((item) => torrents.add(item))
-      );
-      handleTorrentAddResponses(responses);
+      await addTorrents(await getFileAddBody(files, start, destination));
     } catch (error) {
       console.error(error);
       alerts.add('Failed to add some torrent, please try again', 'negative');

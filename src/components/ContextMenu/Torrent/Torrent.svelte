@@ -5,11 +5,11 @@
     selectedTorrents,
     torrents,
   } from '~helpers/stores';
-  // @ts-expect-error Modal isn't migrated to TypeScript yet
   import { Labels, Location, Remove } from '~components/Modal';
   import PriorityIndicator from '~components/PriorityIndicator';
   import { TRANSMISSION_COLUMN_PRIORITY } from '~helpers/constants/columns';
   import { getNextPriority } from '~helpers/priorityHelper';
+  import { withSelectedTorrents } from '~helpers/selectionHelper';
   import type { Priority, TorrentId } from '~types/transmission';
 
   // Normal when the selected torrents have different priorities
@@ -24,7 +24,7 @@
 
   const run = (action: (ids: TorrentId[]) => unknown) => {
     contextMenu.close();
-    action([...selectedTorrents.value]);
+    withSelectedTorrents(action);
   };
 
   // Doesn't close the menu, since it can take multiple clicks
@@ -39,7 +39,12 @@
 <li onclick={() => run((ids) => torrents.start(ids))}>Start</li>
 <li onclick={() => run((ids) => torrents.startNow(ids))}>Start now</li>
 <li onclick={() => run((ids) => torrents.stop(ids))}>Stop</li>
-<li onclick={() => run(() => modals.open({ component: Remove }))}>Remove</li>
+<li
+  onclick={() =>
+    run((ids) => modals.open({ component: Remove, props: { ids } }))}
+>
+  Remove
+</li>
 <li onclick={() => run((ids) => torrents.verify(ids))}>Verify local data</li>
 <li onclick={() => run((ids) => torrents.copyMagnetLinks(ids))}>
   Copy magnet link
@@ -48,10 +53,16 @@
   Ask tracker for more peers
 </li>
 <hr />
-<li onclick={() => run(() => modals.open({ component: Labels }))}>
+<li
+  onclick={() =>
+    run((ids) => modals.open({ component: Labels, props: { ids } }))}
+>
   Set labels
 </li>
-<li onclick={() => run(() => modals.open({ component: Location }))}>
+<li
+  onclick={() =>
+    run((ids) => modals.open({ component: Location, props: { ids } }))}
+>
   Set location
 </li>
 <hr />

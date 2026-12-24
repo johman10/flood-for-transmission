@@ -11,6 +11,7 @@
     type = 'text',
     hint,
     validationMessage,
+    validate,
     addons = [],
     input = $bindable(),
     id = defaultId,
@@ -19,20 +20,20 @@
     ...rest
   }: InputProps = $props();
 
+  // Also used on input, because invalid numbers don't change the value
+  const updateValidity = () => {
+    input?.setCustomValidity(validate?.(input.value) ?? '');
+  };
+
   // The value can also change without an input event, e.g. by selecting a path
   $effect(() => {
     void value;
-    input?.setCustomValidity('');
+    updateValidity();
   });
 
   const handleInvalid: FormEventHandler<HTMLInputElement> = (event) => {
     if (!validationMessage) return;
     event.currentTarget.setCustomValidity(validationMessage);
-  };
-
-  // Invalid numbers don't change the value, so the effect doesn't cover those
-  const handleInput: FormEventHandler<HTMLInputElement> = (event) => {
-    event.currentTarget.setCustomValidity('');
   };
 </script>
 
@@ -46,7 +47,7 @@
       type={type}
       disabled={disabled}
       oninvalid={handleInvalid}
-      oninput={handleInput}
+      oninput={updateValidity}
       bind:this={input}
       bind:value={value}
     />

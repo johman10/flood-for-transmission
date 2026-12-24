@@ -1,6 +1,5 @@
 <script lang="ts">
   import { paths, modals, contextMenu } from '~helpers/stores';
-  // @ts-expect-error Modal isn't migrated to TypeScript yet
   import { Settings } from '~components/Modal';
 
   type Props = {

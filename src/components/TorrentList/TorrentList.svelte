@@ -7,7 +7,6 @@
     torrents,
   } from '~helpers/stores';
   import { Torrent as TorrentContextMenu } from '~components/ContextMenu';
-  // @ts-expect-error Modal isn't migrated to TypeScript yet
   import { TorrentDetail } from '~components/Modal';
   import type { TorrentId } from '~types/transmission';
   import ColumnHeader from './ColumnHeader.svelte';

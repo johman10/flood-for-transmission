@@ -13,7 +13,10 @@ type BaseInputProps = Omit<
 > & {
   label?: string;
   hint?: string;
+  // Shown when the browser finds the value invalid, for example by its pattern
   validationMessage?: string;
+  // Returns a message when the value is invalid
+  validate?: (value: string) => string | undefined;
   addons?: InputAddon[];
   input?: HTMLInputElement;
 };

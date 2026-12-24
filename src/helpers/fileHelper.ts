@@ -1,9 +1,7 @@
 import { alerts } from '~helpers/stores/alerts.svelte';
-import type {
-  AddTorrentArguments,
-  JsonRpcSuccessResponse,
-  TorrentAddResponse,
-} from '~types/transmission';
+import { torrents } from '~helpers/stores/torrents.svelte';
+import { countTorrents } from '~helpers/torrentHelper';
+import type { AddTorrentArguments } from '~types/transmission';
 
 const toBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
@@ -14,9 +12,6 @@ const toBase64 = (file: File): Promise<string> => {
     reader.onerror = (error) => reject(error);
   });
 };
-
-const pluralizeTorrent = (count: number): string =>
-  count === 1 ? 'torrent' : 'torrents';
 
 export const getFileAddBody = (
   files: File[],
@@ -33,31 +28,68 @@ export const getFileAddBody = (
   );
 };
 
-export const handleTorrentAddResponses = (
-  responses: JsonRpcSuccessResponse<TorrentAddResponse>[]
+const alertAddResult = (
+  addedCount: number,
+  duplicateCount: number,
+  failedCount: number
 ): void => {
-  const duplicateCount = responses.filter(
-    (response) => response.result.torrent_duplicate
-  ).length;
-  const successCount = responses.length - duplicateCount;
+  if (!failedCount && !duplicateCount) {
+    alerts.add(`Successfully added ${countTorrents(addedCount)}`);
+    return;
+  }
 
-  if (!duplicateCount) {
-    alerts.add(
-      `Successfully added ${successCount} ${pluralizeTorrent(successCount)}`
-    );
-  } else if (!successCount) {
+  if (!addedCount && !failedCount) {
     alerts.add(
       duplicateCount === 1
         ? 'The uploaded torrent already exists'
         : 'All the uploaded torrents already exist',
       'negative'
     );
-  } else {
+    return;
+  }
+
+  if (!addedCount && !duplicateCount) {
     alerts.add(
-      `Successfully added ${successCount} ${pluralizeTorrent(successCount)}, the other ${duplicateCount} ${pluralizeTorrent(duplicateCount)} already ${duplicateCount === 1 ? 'exists' : 'exist'}`,
+      `Failed to add ${countTorrents(failedCount)}, please try again`,
       'negative'
     );
+    return;
   }
+
+  const results = [
+    addedCount && `added ${countTorrents(addedCount)}`,
+    duplicateCount &&
+      `${countTorrents(duplicateCount)} already ${duplicateCount === 1 ? 'exists' : 'exist'}`,
+    failedCount && `${failedCount} failed`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  alerts.add(results[0].toUpperCase() + results.slice(1), 'negative');
+};
+
+// Shows how it went, and returns per torrent if Transmission has it now
+export const addTorrents = async (
+  items: AddTorrentArguments[]
+): Promise<boolean[]> => {
+  const results = await Promise.allSettled(
+    items.map((item) => torrents.add(item))
+  );
+  const duplicateCount = results.filter(
+    (result) =>
+      result.status === 'fulfilled' && result.value.result.torrent_duplicate
+  ).length;
+  const isAdded = results.map((result) => {
+    if (result.status === 'rejected') console.error(result.reason);
+    return result.status === 'fulfilled';
+  });
+  const failedCount = isAdded.filter((added) => !added).length;
+
+  alertAddResult(
+    items.length - duplicateCount - failedCount,
+    duplicateCount,
+    failedCount
+  );
+  return isAdded;
 };
 
 export const areAllFilesValid = (

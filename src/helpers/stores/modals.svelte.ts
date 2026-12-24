@@ -1,47 +1,39 @@
 import type { Component } from 'svelte';
-import type { Updater } from 'svelte/store';
 
 type ModalState = {
-  component: Component;
+  component: Component<Record<string, unknown>>;
   props: Record<string, unknown>;
   large: boolean;
 };
 
-type ModalOptions = {
-  component: Component;
-  props?: Record<string, unknown>;
+// Props can only be left out when the component doesn't require any
+type ModalOptions<Props extends object> = {
+  component: Component<Props>;
   large?: boolean;
-  [key: string]: unknown;
-};
+} & (Record<string, never> extends Props
+  ? { props?: Props }
+  : { props: Props });
 
 class ModalsStore {
-  #state = $state<ModalState | undefined>();
+  // Always replaced as a whole and never mutated, so deep reactivity is not needed.
+  #state = $state.raw<ModalState | undefined>();
 
   get value(): ModalState | undefined {
     return this.#state;
   }
 
-  set(value?: ModalState): void {
-    this.#state = value;
-  }
-
-  update(updater: Updater<ModalState | undefined>): void {
-    this.#state = updater(this.#state);
-  }
-
-  open({ component, props = {}, large = false, ...rest }: ModalOptions): void {
-    const restKeys = Object.keys(rest);
-    if (restKeys.length) {
-      throw new Error(
-        `[Modals] received unrecognized parameters ${restKeys.join(',')}`
-      );
-    }
-    this.set({ component, props, large });
+  open<Props extends object>(options: ModalOptions<Props>): void {
+    // The options make sure that the props belong to the component
+    this.#state = {
+      props: {},
+      large: false,
+      ...options,
+    } as unknown as ModalState;
   }
 
   // An arrow function, because it's passed around as a callback
   close = (): void => {
-    this.set();
+    this.#state = undefined;
   };
 }
 

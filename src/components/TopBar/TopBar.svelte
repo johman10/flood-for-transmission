@@ -1,40 +1,32 @@
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
   import Icon from '~components/Icon';
   import { Add, Remove } from '~components/Modal';
-  import { torrents, modals, selectedTorrents, panel } from '~helpers/stores';
-
-  const sortedTorrents = torrents.sorted;
+  import { withSelectedTorrents } from '~helpers/selectionHelper';
+  import { modals, panel, selectedTorrents, torrents } from '~helpers/stores';
 
   onMount(() => {
     const url = new URL(window.location.href);
-    const magnet = url.searchParams.get('addtorrent');
+    const torrentUrl = url.searchParams.get('addtorrent');
 
-    if (magnet) {
-      modals.open({
-        component: Add,
-        props: { fileNames: [decodeURIComponent(magnet)] },
-      });
+    if (torrentUrl) {
+      modals.open({ component: Add, props: { urls: [torrentUrl] } });
 
       url.searchParams.delete('addtorrent');
       history.replaceState(null, '', url.toString());
     }
   });
 
-  const togglePanel = () => {
-    panel.toggle();
-  };
-
   const handleSelectAll = () => {
-    selectedTorrents.set($sortedTorrents.map((t) => t.id));
+    selectedTorrents.set(torrents.sorted.map(({ id }) => id));
   };
 
   const handleStart = () => {
-    torrents.start($selectedTorrents);
+    withSelectedTorrents((ids) => torrents.start(ids));
   };
 
   const handleStop = () => {
-    torrents.stop($selectedTorrents);
+    withSelectedTorrents((ids) => torrents.stop(ids));
   };
 
   const handleAdd = () => {
@@ -42,36 +34,38 @@
   };
 
   const handleRemove = () => {
-    modals.open({ component: Remove });
+    withSelectedTorrents((ids) =>
+      modals.open({ component: Remove, props: { ids } })
+    );
   };
 </script>
 
 <nav class="header">
   <div class="left">
     <div class="group">
-      <button class="button" on:click={togglePanel}>
+      <button class="button" onclick={() => panel.toggle()}>
         <Icon name="MenuIcon" viewBox="0 0 60 60" />
       </button>
-      <button class="button" on:click={handleSelectAll}>
+      <button class="button" onclick={handleSelectAll}>
         <Icon name="CheckAllIcon" viewBox="0 0 16 16" />
       </button>
     </div>
   </div>
   <div class="right">
     <div class="group">
-      <button class="button" on:click={handleStart}>
+      <button class="button" onclick={handleStart}>
         <Icon name="StartIcon" />
       </button>
-      <button class="button" on:click={handleStop}>
+      <button class="button" onclick={handleStop}>
         <Icon name="StopIcon" />
       </button>
     </div>
     <div class="divider"></div>
     <div class="group">
-      <button class="button" on:click={handleAdd}>
+      <button class="button" onclick={handleAdd}>
         <Icon name="Add" />
       </button>
-      <button class="button" on:click={handleRemove}>
+      <button class="button" onclick={handleRemove}>
         <Icon name="Remove" />
       </button>
     </div>

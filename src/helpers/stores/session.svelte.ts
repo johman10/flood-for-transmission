@@ -37,10 +37,10 @@ class SessionStore {
     this.#hasBaseColumns = true;
   }
 
-  async addColumns(columns: SessionColumn[]): Promise<SessionData | undefined> {
+  async addColumns(columns: SessionColumn[]): Promise<SessionData> {
     const result = await transmission.getSession(columns);
     this.#state = { ...this.#state, ...result };
-    return this.value;
+    return this.#state;
   }
 
   speedLimit(direction: SpeedDirection): number | null | undefined {

@@ -7,46 +7,48 @@ type IpAddressMap = Record<string, IpAddress>;
 
 type GeoJsCountry = {
   ip: string;
-  country: string;
-  name: string;
+  country?: string;
+  name?: string;
 };
 
 class IpAddressStore {
-  #state = $state<IpAddressMap>({});
+  // Always replaced as a whole and never mutated, so deep reactivity is not needed.
+  #state = $state.raw<IpAddressMap>({});
+  #requestedIpAddresses = new Set<string>();
 
   get list(): IpAddressMap {
     return this.#state;
   }
 
-  add(ipAddresses: string[]): Promise<IpAddressMap> {
-    const existingIpAddresses = Object.keys(this.#state);
-    const newIpAddresses = ipAddresses.filter(
-      (ip) => !existingIpAddresses.includes(ip)
+  // Looks up the countries of the IP addresses that weren't requested before
+  async add(ipAddresses: string[]): Promise<void> {
+    const newIpAddresses = [...new Set(ipAddresses)].filter(
+      (ip) => !this.#requestedIpAddresses.has(ip)
     );
+    if (!newIpAddresses.length) return;
 
-    if (!newIpAddresses.length) {
-      return Promise.resolve(this.#state);
-    }
+    newIpAddresses.forEach((ip) => this.#requestedIpAddresses.add(ip));
+    try {
+      const response = await fetch(
+        `https://get.geojs.io/v1/ip/country.json?ip=${newIpAddresses.join(',')}`
+      );
+      if (!response.ok) throw Error(response.statusText);
 
-    return fetch(
-      `https://get.geojs.io/v1/ip/country.json?ip=${newIpAddresses.join(',')}`
-    )
-      .then((response) => response.json() as Promise<GeoJsCountry[]>)
-      .then((output) => {
-        this.#state = {
-          ...this.#state,
-          ...Object.fromEntries(
-            output.map((item) => [
-              item.ip,
-              {
-                country_code: item.country,
-                country_name: item.name,
-              },
-            ])
-          ),
-        };
-        return this.#state;
+      const countries = (await response.json()) as GeoJsCountry[];
+      const newState = { ...this.#state };
+      countries.forEach(({ ip, country, name }) => {
+        if (!country) return;
+        newState[ip] = { country_code: country, country_name: name ?? country };
       });
+      this.#state = newState;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  // Lets the IP addresses without a country be requested again
+  forgetUnknown(): void {
+    this.#requestedIpAddresses = new Set(Object.keys(this.#state));
   }
 }
 

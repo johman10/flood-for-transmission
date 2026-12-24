@@ -1,63 +1,68 @@
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
-  import Header from '~components/Modal/TorrentDetail/Header';
-  import Details from '~components/Modal/TorrentDetail/Details';
-  import Files from '~components/Modal/TorrentDetail/Files';
-  import Peers from '~components/Modal/TorrentDetail/Peers';
-  import Trackers from '~components/Modal/TorrentDetail/Trackers';
-  import { torrentDetails } from '~helpers/stores';
-  import { onMount, onDestroy } from 'svelte';
+  import { alerts, ipAddress, modals, torrentDetails } from '~helpers/stores';
+  import type { TorrentId } from '~types/transmission';
+  import Header from './Header.svelte';
+  import Details from './pages/Details.svelte';
+  import Files from './pages/Files.svelte';
+  import Peers from './pages/Peers.svelte';
+  import Trackers from './pages/Trackers.svelte';
 
-  export let torrentId;
+  const PAGES = [
+    { name: 'Details', component: Details },
+    { name: 'Files', component: Files },
+    { name: 'Peers', component: Peers },
+    { name: 'Trackers', component: Trackers },
+  ] as const;
 
-  const pages = [
-    {
-      name: 'Details',
-      component: Details,
-    },
-    {
-      name: 'Files',
-      component: Files,
-    },
-    {
-      name: 'Peers',
-      component: Peers,
-    },
-    {
-      name: 'Trackers',
-      component: Trackers,
-    },
-  ];
-  let page = pages[0];
+  type Props = {
+    torrentId: TorrentId;
+  };
 
-  onMount(() => {
-    torrentDetails.setTorrentId(torrentId);
-  });
+  let { torrentId }: Props = $props();
 
-  onDestroy(() => {
-    torrentDetails.clearTorrentId();
-  });
+  let page = $state.raw<(typeof PAGES)[number]>(PAGES[0]);
+  const Page = $derived(page.component);
 
-  $: loadingInitial = !Object.keys($torrentDetails).length;
+  // Another modal can be open by the time that the torrent is removed
+  const modal = modals.value;
+  const handleRemoved = () => {
+    if (modals.value !== modal) return;
+    alerts.add('This torrent was removed', 'negative');
+    modals.close();
+  };
+
+  $effect(() => torrentDetails.subscribe(torrentId, handleRemoved));
+  $effect(() => () => ipAddress.forgetUnknown());
 </script>
 
-<div class="container" class:loading-initial={loadingInitial}>
-  <Icon name="SpinnerIcon" />
-  <Header torrentId={torrentId} />
+{#if !torrentDetails.loaded}
+  <div class="placeholder">
+    {#if torrentDetails.loadingFailed}
+      The torrent couldn't be loaded, trying again…
+    {:else}
+      <Icon name="SpinnerIcon" />
+    {/if}
+  </div>
+{/if}
+
+<!-- Already there while loading, because each part requests what it needs -->
+<div class={['container', { hidden: !torrentDetails.loaded }]}>
+  <Header />
   <div class="content">
     <nav>
-      {#each pages as { name, component } (name)}
-        <a
-          href="/{name.toLowerCase()}"
-          class:active={page.name === name}
-          on:click|preventDefault={() => (page = { name, component })}
+      {#each PAGES as item (item.name)}
+        <button
+          type="button"
+          class={{ active: item === page }}
+          onclick={() => (page = item)}
         >
-          {name}
-        </a>
+          {item.name}
+        </button>
       {/each}
     </nav>
     <div class="page-content">
-      <svelte:component this={page.component} />
+      <Page />
     </div>
   </div>
 </div>
@@ -69,29 +74,22 @@
     height: 100%;
   }
 
-  .container.loading-initial {
+  .placeholder {
+    display: flex;
     align-items: center;
     justify-content: center;
-    fill: var(--color-modal-loading);
     height: 100%;
+    color: var(--color-modal-text);
+    font-size: 14px;
+    fill: var(--color-modal-loading);
   }
 
-  .container > :global(.icon) {
-    position: absolute;
+  .placeholder > :global(.icon) {
     height: 30px;
     width: 30px;
-    display: none;
   }
 
-  .container.loading-initial > :global(.icon) {
-    display: inherit;
-  }
-
-  .container.loading-initial > :global(.header) {
-    display: none;
-  }
-
-  .container.loading-initial > .content {
+  .hidden {
     display: none;
   }
 
@@ -111,17 +109,21 @@
     box-shadow: inset -1px 0 var(--color-modal-torrent-details-shadow);
   }
 
-  a {
+  button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
     padding: 5px 10px 5px 25px;
     font-size: 13px;
     line-height: 1.25;
     font-weight: 500;
     color: var(--color-modal-tab-label);
-    text-decoration: none;
     border-right: solid 1px transparent;
   }
 
-  a.active {
+  button.active {
     border-color: var(--color-modal-tab-label-active);
     color: var(--color-modal-tab-label-active);
     font-weight: 700;
@@ -146,7 +148,7 @@
       box-shadow: inset 0 -1px 0 var(--color-modal-torrent-details-shadow);
     }
 
-    a {
+    button {
       border-right: 0;
       border-bottom: solid 1px transparent;
       padding: 5px;

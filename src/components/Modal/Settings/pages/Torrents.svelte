@@ -130,7 +130,7 @@
     <Textarea
       bind:value={values[SESSION_COLUMN.DEFAULT_TRACKERS]}
       label="Default trackers"
-      hint="All public torrents use these on top of their own trackers. Enter one per line. Trackers directly below each other are backups of one another, a blank line starts a new group."
+      hint="All public torrents use these on top of their own trackers. Enter one per line. Trackers directly below each other are backups of one another, a blank line starts a new tier."
       validate={getTrackerListError}
     />
 

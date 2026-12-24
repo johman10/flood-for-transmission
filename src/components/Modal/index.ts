@@ -1,5 +1,4 @@
 export { default } from './Modal.svelte';
-// @ts-expect-error TorrentDetail isn't migrated to TypeScript yet
 export { default as TorrentDetail } from './TorrentDetail';
 export { default as Settings } from './Settings';
 export { default as Remove } from './Remove';

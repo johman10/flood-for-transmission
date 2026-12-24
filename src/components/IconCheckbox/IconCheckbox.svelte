@@ -1,13 +1,18 @@
-<script>
-  import Icon from '~components/Icon';
+<script lang="ts">
   import Checkbox from '~components/Checkbox';
+  import Icon from '~components/Icon';
+  import type { IconName } from '~types/icons';
 
-  export let checked = false;
-  export let iconName;
-  export let onchange;
+  type Props = {
+    checked: boolean;
+    iconName: IconName;
+    onchange: (checked: boolean) => void;
+  };
+
+  let { checked, iconName, onchange }: Props = $props();
 </script>
 
-<div class="icon-checkbox" class:selected={checked}>
+<div class={['icon-checkbox', { selected: checked }]}>
   <Checkbox checked={checked} onchange={onchange} />
   <Icon name={iconName} />
 </div>

@@ -13,3 +13,17 @@ export const withSelectedTorrents = (
 
   action(ids);
 };
+
+// Returns a new set, because the selection is always replaced as a whole
+export function updateSelection<Item>(
+  selection: ReadonlySet<Item>,
+  items: Item[],
+  selected: boolean
+): ReadonlySet<Item> {
+  const newSelection = new Set(selection);
+  items.forEach((item) => {
+    if (selected) newSelection.add(item);
+    else newSelection.delete(item);
+  });
+  return newSelection;
+}

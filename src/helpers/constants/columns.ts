@@ -152,7 +152,6 @@ export const SESSION_COLUMN_UNITS = 'units';
 export const SESSION_COLUMN_UNITS_SIZE = 'size_bytes';
 export const SESSION_COLUMN_UNITS_SPEED = 'speed_bytes';
 export const SESSION_COLUMN_UTP_ENABLED = 'utp_enabled';
-export const SESSION_COLUMN_RPC_VERSION = 'rpc_version';
 
 export const SESSION_COLUMN = {
   ALT_SPEED_DOWN: SESSION_COLUMN_ALT_SPEED_DOWN,
@@ -200,7 +199,6 @@ export const SESSION_COLUMN = {
   UNITS_SPEED: SESSION_COLUMN_UNITS_SPEED,
   UNITS: SESSION_COLUMN_UNITS,
   UTP_ENABLED: SESSION_COLUMN_UTP_ENABLED,
-  RPC_VERSION: SESSION_COLUMN_RPC_VERSION,
 } as const;
 
 export const SESSION_BASE_COLUMNS = [
@@ -212,7 +210,6 @@ export const SESSION_BASE_COLUMNS = [
   SESSION_COLUMN_SPEED_LIMIT_UP_ENABLED,
   SESSION_COLUMN_SPEED_LIMIT_UP,
   SESSION_COLUMN_UNITS,
-  SESSION_COLUMN_RPC_VERSION,
 ] as const satisfies readonly SessionColumn[];
 
 export type SessionBaseColumn = (typeof SESSION_BASE_COLUMNS)[number];

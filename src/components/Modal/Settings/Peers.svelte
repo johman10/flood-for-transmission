@@ -75,7 +75,7 @@
 
     session
       .update({
-        'blocklist-url': blocklistUrl,
+        [SESSION_COLUMN_BLOCKLIST_URL]: blocklistUrl,
       })
       .then(session.updateBlocklist)
       .then((newBlocklistSize) => {
@@ -98,14 +98,14 @@
 
     session
       .update({
-        'peer-limit-per-torrent': maxPeersPerTorrent,
-        'peer-limit-global': maxPeersOverall,
-        'pex-enabled': pexEnabled,
-        'dht-enabled': dhtEnabled,
-        'lpd-enabled': lpdEnabled,
-        'blocklist-url': blocklistUrl,
-        'blocklist-enabled': blocklistEnabled,
-        'encryption': encryption,
+        [SESSION_COLUMN_PEER_LIMIT_PER_TORRENT]: maxPeersPerTorrent,
+        [SESSION_COLUMN_PEER_LIMIT_GLOBAL]: maxPeersOverall,
+        [SESSION_COLUMN_PEX_ENABLED]: pexEnabled,
+        [SESSION_COLUMN_DHT_ENABLED]: dhtEnabled,
+        [SESSION_COLUMN_LPD_ENABLED]: lpdEnabled,
+        [SESSION_COLUMN_BLOCKLIST_URL]: blocklistUrl,
+        [SESSION_COLUMN_BLOCKLIST_ENABLED]: blocklistEnabled,
+        [SESSION_COLUMN_ENCRYPTION]: encryption,
       })
       .then(() => {
         alerts.add('Succesfully saved peers settings');

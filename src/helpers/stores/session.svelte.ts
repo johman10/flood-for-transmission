@@ -113,11 +113,11 @@ class SessionStore {
     });
   }
 
-  getPortTest(): Promise<boolean | undefined> {
+  getPortTest(): Promise<boolean> {
     return transmission.getPortTest();
   }
 
-  updateBlocklist(): Promise<number | undefined> {
+  updateBlocklist(): Promise<number> {
     return transmission.updateBlocklist();
   }
 

@@ -129,8 +129,7 @@ class TorrentDetailsStore {
     try {
       const torrents = await transmission.getTorrents(
         [torrentId],
-        Object.values(TRANSMISSION_COLUMN),
-        true
+        Object.values(TRANSMISSION_COLUMN)
       );
 
       if (

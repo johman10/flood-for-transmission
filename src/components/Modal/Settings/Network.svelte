@@ -52,10 +52,10 @@
 
     session
       .update({
-        'peer-port': peerPort,
-        'peer-port-random-on-start': randomizePeerPort,
-        'port-forwarding-enabled': portForwardingEnabled,
-        'utp-enabled': utpEnabled,
+        [SESSION_COLUMN_PEER_PORT]: peerPort,
+        [SESSION_COLUMN_PEER_PORT_RANDOM_ON_START]: randomizePeerPort,
+        [SESSION_COLUMN_PORT_FORWARDING_ENABLED]: portForwardingEnabled,
+        [SESSION_COLUMN_UTP_ENABLED]: utpEnabled,
       })
       .then(() => {
         alerts.add('Succesfully saved network settings');

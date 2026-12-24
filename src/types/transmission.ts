@@ -97,15 +97,6 @@ export type SessionUpdate = Partial<
   >
 >;
 
-export type LegacyRpcRequest = {
-  method: string;
-  arguments?: RpcArguments;
-};
-export type LegacyRpcResponse<TArguments = RpcArguments> = {
-  result: string;
-  arguments?: TArguments;
-};
-
 export type JsonRpcRequest = {
   jsonrpc: '2.0';
   method: string;
@@ -133,16 +124,6 @@ export type JsonRpcErrorResponse = {
 
 export type JsonRpcResponse<TResult = RpcArguments> =
   JsonRpcSuccessResponse<TResult> | JsonRpcErrorResponse;
-
-export type RpcResponse<TArguments = RpcArguments> =
-  LegacyRpcResponse<TArguments> | JsonRpcSuccessResponse<TArguments>;
-
-export type ProtocolRpcResponse<
-  TArguments,
-  TJsonRpc extends boolean,
-> = TJsonRpc extends true
-  ? JsonRpcSuccessResponse<TArguments>
-  : LegacyRpcResponse<TArguments>;
 
 export type TorrentId = number | string;
 export type TorrentIds = TorrentId | TorrentId[];

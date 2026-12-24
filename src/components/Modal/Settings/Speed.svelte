@@ -76,16 +76,16 @@
 
     session
       .update({
-        'speed-limit-up-enabled': uploadLimitEnabled,
-        'speed-limit-up': uploadLimit,
-        'speed-limit-down-enabled': downloadLimitEnabled,
-        'speed-limit-down': downloadLimit,
-        'alt-speed-enabled': altLimitsEnabled,
-        'alt-speed-up': altUploadLimit,
-        'alt-speed-down': altDownloadLimit,
-        'alt-speed-time-enabled': altSpeedTimeEnabled,
-        'alt-speed-time-begin': timeToMinutes(altSpeedTimeBegin),
-        'alt-speed-time-end': timeToMinutes(altSpeedTimeEnd),
+        [SESSION_COLUMN_SPEED_LIMIT_UP_ENABLED]: uploadLimitEnabled,
+        [SESSION_COLUMN_SPEED_LIMIT_UP]: uploadLimit,
+        [SESSION_COLUMN_SPEED_LIMIT_DOWN_ENABLED]: downloadLimitEnabled,
+        [SESSION_COLUMN_SPEED_LIMIT_DOWN]: downloadLimit,
+        [SESSION_COLUMN_ALT_SPEED_ENABLED]: altLimitsEnabled,
+        [SESSION_COLUMN_ALT_SPEED_UP]: altUploadLimit,
+        [SESSION_COLUMN_ALT_SPEED_DOWN]: altDownloadLimit,
+        [SESSION_COLUMN_ALT_SPEED_TIME_ENABLED]: altSpeedTimeEnabled,
+        [SESSION_COLUMN_ALT_SPEED_TIME_BEGIN]: timeToMinutes(altSpeedTimeBegin),
+        [SESSION_COLUMN_ALT_SPEED_TIME_END]: timeToMinutes(altSpeedTimeEnd),
       })
       .then(() => {
         alerts.add('Succesfully saved speed settings');

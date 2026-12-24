@@ -178,7 +178,7 @@ class TorrentsStore {
     this.#updateOptimistically(
       ids,
       { [TRANSMISSION_COLUMN.NAME]: name },
-      transmission.renamePath(ids, path, name, true)
+      transmission.renamePath(ids, path, name)
     );
   }
 
@@ -186,7 +186,7 @@ class TorrentsStore {
     this.#updateOptimistically(
       ids,
       { [TRANSMISSION_COLUMN.STATUS]: DOWNLOADING },
-      transmission.startTorrents(ids, true)
+      transmission.startTorrents(ids)
     );
   }
 
@@ -194,7 +194,7 @@ class TorrentsStore {
     this.#updateOptimistically(
       ids,
       { [TRANSMISSION_COLUMN.STATUS]: DOWNLOADING },
-      transmission.startNowTorrents(ids, true)
+      transmission.startNowTorrents(ids)
     );
   }
 
@@ -202,7 +202,7 @@ class TorrentsStore {
     this.#updateOptimistically(
       ids,
       { [TRANSMISSION_COLUMN.STATUS]: STOPPED },
-      transmission.stopTorrents(ids, true)
+      transmission.stopTorrents(ids)
     );
   }
 
@@ -216,14 +216,14 @@ class TorrentsStore {
     location: string,
     move: boolean
   ): Promise<void> {
-    await transmission.setTorrentsLocation(ids, location, move, true);
+    await transmission.setTorrentsLocation(ids, location, move);
     this.#updateTorrents(ids, {
       [TRANSMISSION_COLUMN.DOWNLOAD_DIR]: location,
     });
   }
 
   verify(ids: TorrentId[]): Promise<JsonRpcSuccessResponse> {
-    return transmission.verifyTorrents(ids, true);
+    return transmission.verifyTorrents(ids);
   }
 
   copyMagnetLinks(ids: TorrentId[]): Promise<void> {
@@ -241,20 +241,20 @@ class TorrentsStore {
   }
 
   reannounce(ids: TorrentId[]): Promise<JsonRpcSuccessResponse> {
-    return transmission.reannounceTorrents(ids, true);
+    return transmission.reannounceTorrents(ids);
   }
 
   remove(
     ids: TorrentId[],
     deleteLocalData?: boolean
   ): Promise<JsonRpcSuccessResponse> {
-    return transmission.removeTorrents({ ids, deleteLocalData }, true);
+    return transmission.removeTorrents({ ids, deleteLocalData });
   }
 
   add(
     data: AddTorrentArguments
   ): Promise<JsonRpcSuccessResponse<TorrentAddResponse>> {
-    return transmission.addTorrent(data, true);
+    return transmission.addTorrent(data);
   }
 
   #updateTorrents(ids: TorrentId[], data: Partial<Torrent>): void {
@@ -284,11 +284,9 @@ class TorrentsStore {
     const requestedColumns = columns.transmissionColumns;
 
     try {
-      const torrents = await transmission.getTorrents(
-        undefined,
-        [...requestedColumns],
-        true
-      );
+      const torrents = await transmission.getTorrents(undefined, [
+        ...requestedColumns,
+      ]);
 
       this.#state = torrents;
       this.#fetchedColumns = requestedColumns;
@@ -311,11 +309,9 @@ class TorrentsStore {
     }
 
     try {
-      const result = await transmission.getTorrents(
-        'recently_active',
-        [...requestedColumns],
-        true
-      );
+      const result = await transmission.getTorrents('recently_active', [
+        ...requestedColumns,
+      ]);
 
       this.#mergeTorrents(result.torrents, result.removed);
 

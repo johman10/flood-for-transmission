@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { paths, diskUsage, session } from '~helpers/stores';
+  import { paths, diskUsage } from '~helpers/stores';
   import Transmission from '~helpers/Transmission';
   import ProgressBar from '~components/ProgressBar';
-  import { SESSION_COLUMN_RPC_VERSION } from '~helpers/constants/columns';
 
   type PathUsage = {
     path: string;
@@ -14,10 +13,6 @@
   const transmission = new Transmission();
 
   let usages = $state.raw<PathUsage[]>([]);
-
-  const enabled = $derived(
-    diskUsage.value && (session.value?.[SESSION_COLUMN_RPC_VERSION] ?? 0) >= 15
-  );
 
   const getUsage = async (path: string): Promise<PathUsage> => {
     try {
@@ -38,7 +33,7 @@
   };
 
   $effect(() => {
-    if (!enabled) return;
+    if (!diskUsage.value) return;
 
     const uniquePaths = [...new Set(paths.value)];
     let active = true;
@@ -59,7 +54,7 @@
   });
 </script>
 
-{#if enabled && usages.length}
+{#if diskUsage.value && usages.length}
   <div class="wrapper">
     <h2>Disk usage</h2>
     <ul>

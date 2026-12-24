@@ -70,3 +70,13 @@ export const areAllFilesValid = (
     return acceptList.some((type) => type === file.type || type === extension);
   });
 };
+
+const isSameFile = (a: File, b: File): boolean =>
+  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+
+export const getUniqueFiles = (files: File[]): File[] => {
+  return files.filter(
+    (file, index) =>
+      files.findIndex((otherFile) => isSameFile(file, otherFile)) === index
+  );
+};

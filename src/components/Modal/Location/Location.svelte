@@ -56,7 +56,6 @@
   <Icon name="SpinnerIcon" />
   <form on:submit|preventDefault={handleLocation}>
     <InputPath
-      type="text"
       bind:value={location}
       placeholder="Destination"
       label="Torrent location"

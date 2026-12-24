@@ -1,12 +1,12 @@
-<script>
+<script lang="ts">
   import Input from '~components/Input';
   import Icon from '~components/Icon';
   import { filters } from '~helpers/stores';
 </script>
 
-<div class="wrapper" class:active={$filters.search}>
+<div class={['wrapper', { active: filters.value.search }]}>
   <Icon name="Search" />
-  <Input placeholder="Search torrents" bind:value={$filters.search} />
+  <Input placeholder="Search torrents" bind:value={filters.value.search} />
 </div>
 
 <style>

@@ -1,17 +1,21 @@
-<script>
+<script lang="ts">
+  import type { TextInputProps } from '~types/input';
   import Input from '~components/Input';
+  // @ts-expect-error ContextMenu isn't migrated to TypeScript yet
   import { Paths as PathsContextMenu } from '~components/ContextMenu';
   import { contextMenu } from '~helpers/stores';
 
-  export let value;
+  type Props = Omit<TextInputProps, 'type' | 'addons' | 'input'>;
 
-  let input;
+  let { value = $bindable(), ...rest }: Props = $props();
 
-  function onPathSelect(path) {
+  let input = $state<HTMLInputElement>();
+
+  const onPathSelect = (path: string) => {
     value = path;
-  }
+  };
 
-  function togglePopup() {
+  const openPathMenu = () => {
     contextMenu.open({
       element: input,
       matchElementWidth: true,
@@ -20,13 +24,13 @@
         onPathSelect,
       },
     });
-  }
+  };
 </script>
 
 <Input
+  {...rest}
   type="text"
   bind:input={input}
   bind:value={value}
-  addons={[{ iconName: 'Search', onClick: togglePopup, iconSize: '18px' }]}
-  {...$$restProps}
+  addons={[{ iconName: 'Search', onclick: openPathMenu, iconSize: '18px' }]}
 />

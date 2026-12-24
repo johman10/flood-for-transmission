@@ -22,7 +22,7 @@
   let loadingInitial = true;
   let loadingSubmit = false;
   let tab = 'url';
-  let files = null;
+  let files = [];
   let destination = null;
   let start = null;
 

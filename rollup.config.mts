@@ -1,6 +1,7 @@
 /* eslint-env node */
 
 import svelte from 'rollup-plugin-svelte';
+// @ts-expect-error This plugin doesn't have types
 import css from 'rollup-plugin-css-only';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
@@ -15,7 +16,8 @@ import babel from '@rollup/plugin-babel';
 import * as url from 'url';
 import childProcess from 'child_process';
 import copy from 'rollup-plugin-copy';
-import svelteConfig from './svelte.config.mjs';
+import type { Plugin, RollupOptions } from 'rollup';
+import svelteConfig from './svelte.config.mts';
 
 const production = !process.env.ROLLUP_WATCH;
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
@@ -24,14 +26,15 @@ if (!production) {
   dotenv.config();
 }
 
-function serve() {
-  let server;
+function serve(): Plugin {
+  let server: childProcess.ChildProcess | undefined;
 
   function toExit() {
     if (server) server.kill(0);
   }
 
   return {
+    name: 'serve',
     writeBundle() {
       if (server) return;
       server = childProcess.spawn('npm', ['run', 'serve', '--', '--dev'], {
@@ -45,7 +48,7 @@ function serve() {
   };
 }
 
-export default {
+const config: RollupOptions = {
   input: 'src/main.ts',
   output: {
     sourcemap: true,
@@ -159,3 +162,5 @@ export default {
     clearScreen: false,
   },
 };
+
+export default config;

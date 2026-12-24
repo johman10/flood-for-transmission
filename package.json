@@ -2,13 +2,13 @@
   "name": "svelte-app",
   "version": "1.0.0",
   "scripts": {
-    "build": "rm -rf public/build public/sw* public/workbox-* && rollup -c --silent",
-    "postbuild": "workbox generateSW workbox-config.js",
-    "start": "rollup -c -w",
+    "build": "rm -rf public/build public/sw* public/workbox-* && rollup -c rollup.config.mts --silent",
+    "postbuild": "workbox generateSW workbox-config.cts",
+    "start": "rollup -c rollup.config.mts -w",
     "serve": "sirv public",
     "lint": "eslint \"./src/**/*.{js,svelte,ts}\"",
     "lint:fix": "npm run lint -- --fix",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --project ./tsconfig.node.json",
     "prettier": "prettier --write \"./src/**/*.{js,svelte,ts}\""
   },
   "devDependencies": {
@@ -31,6 +31,7 @@
     "@types/d3-array": "^3.2.2",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
+    "@types/node": "^24.19.5",
     "@typescript-eslint/parser": "^8.72.1",
     "dotenv": "^17.2.3",
     "eslint": "^9.39.2",

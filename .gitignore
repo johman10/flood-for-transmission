@@ -12,3 +12,6 @@
 public.zip
 
 .eslintcache
+
+# Local tickets and specs
+.scratch/

@@ -1,107 +1,110 @@
-<script>
+<script lang="ts">
   import {
-    uiColumns,
+    columns,
+    contextMenu,
+    modals,
     selectedTorrents,
     torrents,
-    contextMenu,
   } from '~helpers/stores';
-  import ColumnHeader from '~components/TorrentList/ColumnHeader.svelte';
-  import Torrent from '~components/TorrentList/Torrent.svelte';
   import { Torrent as TorrentContextMenu } from '~components/ContextMenu';
-  import { TRANSMISSION_COLUMN_ID } from '~helpers/constants/columns';
+  // @ts-expect-error Modal isn't migrated to TypeScript yet
+  import { TorrentDetail } from '~components/Modal';
+  import type { TorrentId } from '~types/transmission';
+  import ColumnHeader from './ColumnHeader.svelte';
+  import Torrent from './Torrent.svelte';
   import TorrentDropzone from './TorrentDropzone.svelte';
 
-  const sortedTorrents = torrents.sorted;
-  const activeColumns = uiColumns.active;
-  const { totalSize } = uiColumns;
+  const DOUBLE_CLICK_DURATION = 500;
 
-  const handleTorrentClick = ({
-    detail: { torrent, modifierKey },
-    deselect = true,
-  }) => {
-    if (modifierKey === 'shift') {
-      // Unselect all text to prevent long selection because of shift click
-      document.getSelection().removeAllRanges();
-    }
+  // Shared by all rows, so that they don't each have to filter the columns
+  const activeColumns = $derived(columns.active);
 
-    if (deselect && $selectedTorrents.includes(torrent.id)) {
-      if (!modifierKey && $selectedTorrents.length === 1) {
-        selectedTorrents.clear();
-      } else if (!modifierKey) {
-        selectedTorrents.set([torrent.id]);
-      } else if (modifierKey === 'ctrl') {
-        selectedTorrents.remove(torrent.id);
+  let lastClick: { id: TorrentId; time: number } | undefined;
+
+  const isDoubleClick = (id: TorrentId) => {
+    const time = Date.now();
+    const isDouble =
+      lastClick?.id === id && time - lastClick.time < DOUBLE_CLICK_DURATION;
+    lastClick = isDouble ? undefined : { id, time };
+    return isDouble;
+  };
+
+  const handleClick = (event: MouseEvent, id: TorrentId) => {
+    const isToggle = event.ctrlKey || event.metaKey;
+
+    if (event.shiftKey || isToggle) {
+      lastClick = undefined;
+
+      if (event.shiftKey) {
+        // Unselect all text to prevent long selection because of shift click
+        document.getSelection()?.removeAllRanges();
+        selectedTorrents.selectRange(id, { keepSelection: isToggle });
+      } else {
+        selectedTorrents.toggle(id);
       }
       return;
     }
 
-    if (
-      !modifierKey ||
-      (modifierKey === 'shift' && !$selectedTorrents.length)
-    ) {
-      selectedTorrents.set([torrent.id]);
-    } else if (modifierKey === 'ctrl') {
-      selectedTorrents.add([torrent.id]);
-    } else if (modifierKey === 'shift') {
-      const selectedIndex = $sortedTorrents.findIndex(
-        (t) => t.id === $selectedTorrents.slice(-1)[0]
-      );
-      const clickedIndex = $sortedTorrents.findIndex(
-        (t) => t.id === torrent.id
-      );
-      const startIndex = Math.min(selectedIndex, clickedIndex);
-      const endIndex = Math.max(selectedIndex, clickedIndex);
-      const addTorrents = $sortedTorrents
-        .slice(startIndex, endIndex + 1)
-        .map((t) => t.id);
-      selectedTorrents.add(addTorrents);
+    if (isDoubleClick(id)) {
+      // The first click can have deselected it
+      selectedTorrents.select(id);
+      modals.open({
+        component: TorrentDetail,
+        large: true,
+        props: { torrentId: id },
+      });
+      return;
+    }
+
+    const { value } = selectedTorrents;
+    if (value.size === 1 && value.has(id)) {
+      selectedTorrents.clear();
+    } else {
+      selectedTorrents.select(id);
     }
   };
 
-  const handleTorrentRightClick = (event) => {
-    const torrent = event.detail.torrent;
-    if (!$selectedTorrents.includes(torrent.id)) {
-      const modifierKey = event.detail.modifierKey;
-      handleTorrentClick({ detail: { torrent, modifierKey }, deselect: false });
-    }
+  const handleContextMenu = (event: MouseEvent, id: TorrentId) => {
+    event.preventDefault();
+    if (!selectedTorrents.value.has(id)) selectedTorrents.select(id);
 
     contextMenu.open({
-      coordinates: {
-        y: event.detail.pageY,
-        x: event.detail.pageX,
-      },
+      coordinates: { x: event.pageX, y: event.pageY },
       component: TorrentContextMenu,
     });
   };
+
+  const handleKeydown = (event: KeyboardEvent) => {
+    if (!(event.ctrlKey || event.metaKey) || event.key !== 'a') return;
+    if (modals.value) return;
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName ?? '')) {
+      return;
+    }
+
+    event.preventDefault();
+    selectedTorrents.set(torrents.sorted.map(({ id }) => id));
+  };
 </script>
 
-<svelte:window
-  on:keydown={(event) => {
-    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-
-    if ((event.ctrlKey || event.metaKey) && event.key === 'a') {
-      event.preventDefault();
-      selectedTorrents.set($sortedTorrents.map((t) => t.id));
-    }
-  }}
-/>
+<svelte:window onkeydown={handleKeydown} />
 
 <div class="wrapper">
-  <table class="table" style="width: {$totalSize}px">
-    <thead class="table-header">
+  <table class="table" style:width="{columns.totalSize}px">
+    <thead>
       <tr>
-        {#each $activeColumns as column (column.id)}
+        {#each activeColumns as column (column.id)}
           <ColumnHeader column={column} />
         {/each}
       </tr>
     </thead>
     <tbody>
-      {#each $sortedTorrents as torrent (torrent[TRANSMISSION_COLUMN_ID])}
+      {#each torrents.sorted as torrent (torrent.id)}
         <Torrent
           torrent={torrent}
-          on:click={handleTorrentClick}
-          on:contextmenu={handleTorrentRightClick}
-          selected={$selectedTorrents.includes(torrent.id)}
+          columns={activeColumns}
+          selected={selectedTorrents.value.has(torrent.id)}
+          onclick={(event) => handleClick(event, torrent.id)}
+          oncontextmenu={(event) => handleContextMenu(event, torrent.id)}
         />
       {/each}
     </tbody>

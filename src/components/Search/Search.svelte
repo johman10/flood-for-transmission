@@ -1,12 +1,18 @@
 <script lang="ts">
   import Input from '~components/Input';
   import Icon from '~components/Icon';
-  import { filters } from '~helpers/stores';
+  import { filters, selectedTorrents } from '~helpers/stores';
+
+  const getSearch = () => filters.value.search;
+  const setSearch = (search: string | null) => {
+    selectedTorrents.clear();
+    filters.value.search = search;
+  };
 </script>
 
 <div class={['wrapper', { active: filters.value.search }]}>
   <Icon name="Search" />
-  <Input placeholder="Search torrents" bind:value={filters.value.search} />
+  <Input placeholder="Search torrents" bind:value={getSearch, setSearch} />
 </div>
 
 <style>

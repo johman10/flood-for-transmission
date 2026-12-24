@@ -1,288 +1,40 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
-  import {
-    TextRenderer,
-    ProgressRenderer,
-    DateRenderer,
-    SizeRenderer,
-    ConnectionRenderer,
-    ArrivalRenderer,
-    BooleanRenderer,
-    LabelRenderer,
-  } from '~components/TorrentList/Renderers';
-  import { TorrentDetail } from '~components/Modal';
-  import { session, uiColumns, modals } from '~helpers/stores';
-  import { STATUSES } from '~helpers/constants/statuses';
-  import {
-    UI_COLUMN,
-    TRANSMISSION_COLUMN,
-    SESSION_COLUMN_UNITS,
-  } from '~helpers/constants/columns';
-  import { generateTorrentStatusClass } from '~helpers/classHelper';
-  import { getProgress } from '~helpers/progressHelper';
-  import { trackerStripper } from '~helpers/trackerHelper';
+<script lang="ts">
+  import type { MouseEventHandler } from 'svelte/elements';
+  import { CELLS } from '~components/TorrentList/Renderers/columns';
   import { longPress } from '~helpers/attachments';
+  import { generateTorrentStatusClass } from '~helpers/classHelper';
+  import type { UiColumn } from '~helpers/configSchemas';
+  import { SESSION_COLUMN_UNITS } from '~helpers/constants/columns';
+  import { session } from '~helpers/stores';
+  import type { Torrent } from '~types/transmission';
 
-  const dispatch = createEventDispatcher();
-
-  export let torrent = {};
-  export let selected = false;
-
-  const activeColumns = uiColumns.active;
-
-  const getModifierKey = (event) => {
-    if (event.shiftKey) {
-      return 'shift';
-    }
-
-    if (event.ctrlKey) {
-      return 'ctrl';
-    }
+  type Props = {
+    torrent: Torrent;
+    columns: UiColumn[];
+    selected: boolean;
+    onclick: MouseEventHandler<HTMLTableRowElement>;
+    oncontextmenu: MouseEventHandler<HTMLTableRowElement>;
   };
 
-  const dispatchClick = (event) => {
-    dispatch('click', { torrent, modifierKey: getModifierKey(event) });
-  };
+  let { torrent, columns, selected, onclick, oncontextmenu }: Props = $props();
 
-  const dispatchContextmenu = (event) => {
-    event.preventDefault();
-    dispatch('contextmenu', {
-      torrent,
-      pageX: event.pageX,
-      pageY: event.pageY,
-      element: event.target,
-      modifierKey: getModifierKey(event),
-    });
-  };
-
-  let lastClick = 0;
-  const handleClick = () => {
-    const currentTime = new Date().getTime();
-    const clickLength = currentTime - lastClick;
-    if (clickLength > 0 && clickLength < 500) {
-      modals.open({
-        component: TorrentDetail,
-        large: true,
-        props: { torrentId: torrent.id },
-      });
-    }
-    lastClick = currentTime;
-  };
-
-  // TODO: Move to constants/columns, pass torrent and session as arg to props;
-  $: rendererMap = {
-    [UI_COLUMN.NAME.id]: {
-      id: UI_COLUMN.NAME.id,
-      component: TextRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.NAME], size: 'big' }),
-    },
-    [UI_COLUMN.PROGRESS_BAR.id]: {
-      id: UI_COLUMN.PROGRESS_BAR.id,
-      component: ProgressRenderer,
-      props: () => ({ torrent }),
-    },
-    [UI_COLUMN.DOWNLOADED.id]: {
-      id: UI_COLUMN.DOWNLOADED.id,
-      component: SizeRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.DOWNLOADED],
-        units: $session[SESSION_COLUMN_UNITS],
-      }),
-    },
-    [UI_COLUMN.DOWNLOAD_SPEED.id]: {
-      id: UI_COLUMN.DOWNLOAD_SPEED.id,
-      component: SizeRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.DOWNLOAD_RATE],
-        isSpeed: true,
-        units: $session[SESSION_COLUMN_UNITS],
-      }),
-    },
-    [UI_COLUMN.UPLOADED.id]: {
-      id: UI_COLUMN.UPLOADED.id,
-      component: SizeRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.UPLOADED],
-        units: $session[SESSION_COLUMN_UNITS],
-      }),
-    },
-    [UI_COLUMN.UPLOAD_SPEED.id]: {
-      id: UI_COLUMN.UPLOAD_SPEED.id,
-      component: SizeRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.UPLOAD_RATE],
-        isSpeed: true,
-        isUpload: true,
-        units: $session[SESSION_COLUMN_UNITS],
-      }),
-    },
-    [UI_COLUMN.ETA.id]: {
-      id: UI_COLUMN.ETA.id,
-      component: ArrivalRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.ETA] }),
-    },
-    [UI_COLUMN.RATIO.id]: {
-      id: UI_COLUMN.RATIO.id,
-      component: TextRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.RATIO]?.toFixed(2) }),
-    },
-    [UI_COLUMN.FILE_SIZE.id]: {
-      id: UI_COLUMN.FILE_SIZE.id,
-      component: SizeRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.SIZE],
-        units: $session[SESSION_COLUMN_UNITS],
-      }),
-    },
-    [UI_COLUMN.ADDED.id]: {
-      id: UI_COLUMN.ADDED.id,
-      component: DateRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.ADDED] }),
-    },
-    [UI_COLUMN.CREATION_DATE.id]: {
-      id: UI_COLUMN.CREATION_DATE.id,
-      component: DateRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.CREATED] }),
-    },
-    [UI_COLUMN.SEEDS.id]: {
-      id: UI_COLUMN.SEEDS.id,
-      component: ConnectionRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.SEEDING_TO],
-        connected: torrent[TRANSMISSION_COLUMN.PEERS_CONNECTED],
-      }),
-    },
-    [UI_COLUMN.PEERS.id]: {
-      id: UI_COLUMN.PEERS.id,
-      component: ConnectionRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.DOWNLOADING_FROM],
-        connected: torrent[TRANSMISSION_COLUMN.PEERS_CONNECTED],
-      }),
-    },
-    [UI_COLUMN.BASE_PATH.id]: {
-      id: UI_COLUMN.BASE_PATH.id,
-      component: TextRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.DOWNLOAD_DIR] }),
-    },
-    [UI_COLUMN.HASH.id]: {
-      id: UI_COLUMN.HASH.id,
-      component: TextRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.HASH] }),
-    },
-    [UI_COLUMN.COMMENT.id]: {
-      id: UI_COLUMN.COMMENT.id,
-      component: TextRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.COMMENT] }),
-    },
-    [UI_COLUMN.LABELS.id]: {
-      id: UI_COLUMN.LABELS.id,
-      component: LabelRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.LABELS] }),
-    },
-    [UI_COLUMN.ERROR.id]: {
-      id: UI_COLUMN.ERROR.id,
-      component: TextRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.ERROR_STRING] }),
-    },
-    [UI_COLUMN.PRIVATE.id]: {
-      id: UI_COLUMN.PRIVATE.id,
-      component: BooleanRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.PRIVATE] }),
-    },
-    [UI_COLUMN.TRACKERS.id]: {
-      id: UI_COLUMN.TRACKERS.id,
-      component: TextRenderer,
-      props: () => {
-        const value = torrent[TRANSMISSION_COLUMN.TRACKERS]
-          .map((tracker) => trackerStripper(tracker.announce))
-          .filter(Boolean)
-          .sort()
-          .join(', ');
-        return { value };
-      },
-    },
-    [UI_COLUMN.DONE.id]: {
-      id: UI_COLUMN.DONE.id,
-      component: DateRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.DONE] }),
-    },
-    [UI_COLUMN.STATUS.id]: {
-      id: UI_COLUMN.STATUS.id,
-      component: TextRenderer,
-      props: () => ({ value: STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]] }),
-    },
-    [UI_COLUMN.QUEUE_POSITION.id]: {
-      id: UI_COLUMN.QUEUE_POSITION.id,
-      component: TextRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.QUEUE_POSITION],
-      }),
-    },
-    [UI_COLUMN.TOTAL_LEECHERS.id]: {
-      id: UI_COLUMN.TOTAL_LEECHERS.id,
-      component: TextRenderer,
-      props: () => {
-        const trackerStats = torrent[TRANSMISSION_COLUMN.TRACKER_STATS] || [];
-        const leecherCounts = trackerStats.map(
-          ({ leecherCount }) => leecherCount
-        );
-        const filteredLeecherCounts = leecherCounts.filter(
-          (count) => count !== -1
-        );
-        const value = filteredLeecherCounts.length
-          ? Math.max(...filteredLeecherCounts)
-          : '-';
-
-        return { value };
-      },
-    },
-    [UI_COLUMN.TOTAL_SEEDERS.id]: {
-      id: UI_COLUMN.TOTAL_SEEDERS.id,
-      component: TextRenderer,
-      props: () => {
-        const trackerStats = torrent[TRANSMISSION_COLUMN.TRACKER_STATS] || [];
-        const seederCounts = trackerStats.map(({ seederCount }) => seederCount);
-        const filteredSeederCounts = seederCounts.filter(
-          (count) => count !== -1
-        );
-        const value = filteredSeederCounts.length
-          ? Math.max(...filteredSeederCounts)
-          : '-';
-
-        return { value };
-      },
-    },
-    [UI_COLUMN.ACTIVITY.id]: {
-      id: UI_COLUMN.ACTIVITY.id,
-      component: DateRenderer,
-      props: () => ({ value: torrent[TRANSMISSION_COLUMN.ACTIVITY_DATE] }),
-    },
-    [UI_COLUMN.PERCENT_COMPLETE.id]: {
-      id: UI_COLUMN.PERCENT_COMPLETE.id,
-      component: TextRenderer,
-      props: () => ({
-        value: `${Math.round(getProgress(torrent) * 10_000) / 100}%`,
-      }),
-    },
-  };
+  const torrentStatusClass = $derived(
+    generateTorrentStatusClass(torrent, selected)
+  );
+  const units = $derived(session.value?.[SESSION_COLUMN_UNITS]);
 </script>
 
 <tr
-  class={generateTorrentStatusClass(torrent, selected)}
+  class={torrentStatusClass}
+  onclick={onclick}
+  oncontextmenu={oncontextmenu}
   {@attach longPress}
-  on:contextmenu={dispatchContextmenu}
-  on:click={dispatchClick}
-  on:click={handleClick}
 >
-  {#each $activeColumns
-    .map((column) => rendererMap[column.id])
-    .filter(Boolean) as { id, component, props } (id)}
+  {#each columns as column (column.id)}
+    {@const cell = CELLS[column.id]}
     <td>
-      <svelte:component
-        this={component}
-        torrentStatusClass={generateTorrentStatusClass(torrent, selected)}
-        {...props()}
+      <cell.component
+        {...cell.getProps({ torrent, torrentStatusClass, units })}
       />
     </td>
   {/each}

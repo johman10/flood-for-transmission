@@ -23,7 +23,8 @@ import { alerts } from '~helpers/stores/alerts.svelte';
 import { columns } from '~helpers/stores/columns.svelte';
 import { filters } from '~helpers/stores/filters.svelte';
 import { sorting } from '~helpers/stores/sorting.svelte';
-import { trackerStripper } from '~helpers/trackerHelper';
+import { getHighestPeerCount, trackerStripper } from '~helpers/trackerHelper';
+import { RATIO_INFINITE } from '~helpers/ratioHelper';
 import type {
   AddTorrentArguments,
   JsonRpcSuccessResponse,
@@ -32,7 +33,6 @@ import type {
   TorrentAddResponse,
   TorrentId,
   TorrentSetData,
-  TorrentTrackerStats,
 } from '~types/transmission';
 
 const TORRENT_REQUEST_INTERVAL = 1000;
@@ -51,15 +51,6 @@ type SortValue = string | number | undefined;
 const sortColumns: Record<number, readonly (keyof Torrent)[] | undefined> =
   COLUMN_MAP;
 
-function getHighestCount(
-  torrent: Torrent,
-  key: 'seeder_count' | 'leecher_count'
-): number {
-  const trackerStats: TorrentTrackerStats[] =
-    torrent[TRANSMISSION_COLUMN.TRACKER_STATS] ?? [];
-  return Math.max(...trackerStats.map((stats) => stats[key]));
-}
-
 function getSortValue(
   torrent: Torrent,
   column: keyof Torrent,
@@ -67,11 +58,21 @@ function getSortValue(
 ): SortValue {
   // TODO: consider some way of setting a sorting value/key per column so that this can be abstracted
   if (sortingId === UI_COLUMN.TOTAL_SEEDERS.id) {
-    return getHighestCount(torrent, 'seeder_count');
+    return (
+      getHighestPeerCount(
+        torrent[TRANSMISSION_COLUMN.TRACKER_STATS],
+        'seeder_count'
+      ) ?? -1
+    );
   }
 
   if (sortingId === UI_COLUMN.TOTAL_LEECHERS.id) {
-    return getHighestCount(torrent, 'leecher_count');
+    return (
+      getHighestPeerCount(
+        torrent[TRANSMISSION_COLUMN.TRACKER_STATS],
+        'leecher_count'
+      ) ?? -1
+    );
   }
 
   const value = torrent[column];
@@ -80,6 +81,10 @@ function getSortValue(
   // Transmission ETA less than 0 is unknown/infinity so mimic that behaviour.
   // Reference: https://github.com/transmission/transmission/blob/3.00/libtransmission/transmission.h#L1748-L1749
   if (column === TRANSMISSION_COLUMN.ETA && Number(value) < 0) {
+    return Number.MAX_SAFE_INTEGER;
+  }
+
+  if (column === TRANSMISSION_COLUMN.RATIO && value === RATIO_INFINITE) {
     return Number.MAX_SAFE_INTEGER;
   }
 

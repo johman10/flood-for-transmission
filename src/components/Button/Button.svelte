@@ -7,6 +7,7 @@
     priority?: 'primary' | 'secondary' | 'tertiary' | 'quaternary';
     type?: 'button' | 'submit';
     loading?: boolean;
+    disabled?: boolean;
     onclick?: MouseEventHandler<HTMLButtonElement>;
     children: Snippet;
   };
@@ -15,6 +16,7 @@
     priority = 'primary',
     type = 'button',
     loading = false,
+    disabled = false,
     onclick,
     children,
   }: Props = $props();
@@ -23,14 +25,15 @@
 <!-- Disabled while loading, so that a form can't be submitted twice -->
 <button
   type={type}
-  class={['button', priority]}
-  disabled={loading}
+  class={['button', priority, { disabled }]}
+  disabled={disabled || loading}
   onclick={onclick}
 >
+  <!-- Keeps its space while loading. Otherwise the buttons next to it move, and
+  the second click of a double click ends up on one of those. -->
+  <span class={['label', { hidden: loading }]}>{@render children()}</span>
   {#if loading}
-    <Icon name="SpinnerIcon" />
-  {:else}
-    {@render children()}
+    <span class="spinner"><Icon name="SpinnerIcon" /></span>
   {/if}
 </button>
 
@@ -49,6 +52,31 @@
     user-select: none;
     fill: currentColor;
     white-space: nowrap;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  button.disabled {
+    opacity: 0.5;
+  }
+
+  /* Lets other components lay out the contents, like Select */
+  .label {
+    display: contents;
+  }
+
+  .hidden {
+    visibility: hidden;
+  }
+
+  .spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   button :global(.icon) {

@@ -1,234 +1,130 @@
-<script>
-  import Header from './Header.svelte';
+<script lang="ts">
+  import Button from '~components/Button';
   import Checkbox from '~components/Checkbox';
   import Input from '~components/Input';
-  import Icon from '~components/Icon';
-  import Button from '~components/Button';
   import Select from '~components/Select';
-  import { session, modals, alerts } from '~helpers/stores';
-  import {
-    SESSION_COLUMN_BLOCKLIST_ENABLED,
-    SESSION_COLUMN_BLOCKLIST_SIZE,
-    SESSION_COLUMN_BLOCKLIST_URL,
-    SESSION_COLUMN_DHT_ENABLED,
-    SESSION_COLUMN_ENCRYPTION,
-    SESSION_COLUMN_LPD_ENABLED,
-    SESSION_COLUMN_PEER_LIMIT_GLOBAL,
-    SESSION_COLUMN_PEER_LIMIT_PER_TORRENT,
-    SESSION_COLUMN_PEX_ENABLED,
-  } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
+  import { MAX_PEER_LIMIT } from '~helpers/constants/limits';
+  import { alerts, session } from '~helpers/stores';
+  import Header from './Header.svelte';
+  import SettingsForm from './SettingsForm.svelte';
 
-  let loadingInitial = true;
-  let submitLoading = false;
-  let blocklistUpdateLoading = false;
+  const COLUMNS = [
+    SESSION_COLUMN.PEER_LIMIT_PER_TORRENT,
+    SESSION_COLUMN.PEER_LIMIT_GLOBAL,
+    SESSION_COLUMN.PEX_ENABLED,
+    SESSION_COLUMN.DHT_ENABLED,
+    SESSION_COLUMN.LPD_ENABLED,
+    SESSION_COLUMN.ENCRYPTION,
+    SESSION_COLUMN.BLOCKLIST_ENABLED,
+    SESSION_COLUMN.BLOCKLIST_URL,
+  ] as const;
+  const READONLY_COLUMNS = [SESSION_COLUMN.BLOCKLIST_SIZE] as const;
 
-  let maxPeersPerTorrent = null;
-  let maxPeersOverall = null;
-  let pexEnabled = null;
-  let dhtEnabled = null;
-  let lpdEnabled = null;
-  let blocklistUrl = null;
-  let blocklistEnabled = null;
-  let blocklistSize = 0;
-  let encryption = null;
-
-  const numberFormatter = new Intl.NumberFormat();
-  const encryptionOptions = [
+  const ENCRYPTION_OPTIONS = [
     { label: 'Required', value: 'required' },
     { label: 'Preferred', value: 'preferred' },
     { label: 'Allowed', value: 'allowed' },
-  ];
+  ] as const;
 
-  session
-    .addColumns([
-      SESSION_COLUMN_BLOCKLIST_ENABLED,
-      SESSION_COLUMN_BLOCKLIST_SIZE,
-      SESSION_COLUMN_BLOCKLIST_URL,
-      SESSION_COLUMN_DHT_ENABLED,
-      SESSION_COLUMN_ENCRYPTION,
-      SESSION_COLUMN_LPD_ENABLED,
-      SESSION_COLUMN_PEER_LIMIT_GLOBAL,
-      SESSION_COLUMN_PEER_LIMIT_PER_TORRENT,
-      SESSION_COLUMN_PEX_ENABLED,
-    ])
-    .then(($session) => {
-      maxPeersPerTorrent = $session[SESSION_COLUMN_PEER_LIMIT_PER_TORRENT];
-      maxPeersOverall = $session[SESSION_COLUMN_PEER_LIMIT_GLOBAL];
-      pexEnabled = $session[SESSION_COLUMN_PEX_ENABLED];
-      dhtEnabled = $session[SESSION_COLUMN_DHT_ENABLED];
-      lpdEnabled = $session[SESSION_COLUMN_LPD_ENABLED];
-      blocklistUrl = $session[SESSION_COLUMN_BLOCKLIST_URL];
-      blocklistEnabled = $session[SESSION_COLUMN_BLOCKLIST_ENABLED];
-      blocklistSize = $session[SESSION_COLUMN_BLOCKLIST_SIZE];
-      encryption = $session[SESSION_COLUMN_ENCRYPTION];
-      loadingInitial = false;
-    })
-    .catch(() => {
+  const numberFormatter = new Intl.NumberFormat();
+
+  const blocklistSize = $derived(
+    session.value?.[SESSION_COLUMN.BLOCKLIST_SIZE] ?? 0
+  );
+
+  let blocklistInput = $state<HTMLInputElement>();
+  let updatingBlocklist = $state(false);
+
+  // Transmission downloads the blocklist from the saved URL
+  const updateBlocklist = async (saveUrl: () => Promise<void>) => {
+    if (!blocklistInput?.reportValidity()) return;
+
+    updatingBlocklist = true;
+    try {
+      await saveUrl();
+      await session.updateBlocklist();
+      alerts.add('Successfully updated your blocklist');
+    } catch (error) {
+      console.error(error);
       alerts.add(
-        'Unable to fetch the data for that action right now. Try again later.',
+        'Failed updating your blocklist, please try again',
         'negative'
       );
-    });
-
-  const updateBlocklist = () => {
-    blocklistUpdateLoading = true;
-
-    session
-      .update({
-        [SESSION_COLUMN_BLOCKLIST_URL]: blocklistUrl,
-      })
-      .then(session.updateBlocklist)
-      .then((newBlocklistSize) => {
-        blocklistSize = newBlocklistSize;
-        alerts.add('Succesfully updated your blocklist');
-      })
-      .catch(() => {
-        alerts.add(
-          'Failed updating your blocklist, please try again',
-          'negative'
-        );
-      })
-      .finally(() => {
-        blocklistUpdateLoading = false;
-      });
-  };
-
-  const handleSubmit = () => {
-    submitLoading = true;
-
-    session
-      .update({
-        [SESSION_COLUMN_PEER_LIMIT_PER_TORRENT]: maxPeersPerTorrent,
-        [SESSION_COLUMN_PEER_LIMIT_GLOBAL]: maxPeersOverall,
-        [SESSION_COLUMN_PEX_ENABLED]: pexEnabled,
-        [SESSION_COLUMN_DHT_ENABLED]: dhtEnabled,
-        [SESSION_COLUMN_LPD_ENABLED]: lpdEnabled,
-        [SESSION_COLUMN_BLOCKLIST_URL]: blocklistUrl,
-        [SESSION_COLUMN_BLOCKLIST_ENABLED]: blocklistEnabled,
-        [SESSION_COLUMN_ENCRYPTION]: encryption,
-      })
-      .then(() => {
-        alerts.add('Succesfully saved peers settings');
-      })
-      .catch(() => {
-        alerts.add(
-          'Failed saving peers settings, please try again',
-          'negative'
-        );
-      })
-      .finally(() => {
-        submitLoading = false;
-      });
+    } finally {
+      updatingBlocklist = false;
+    }
   };
 </script>
 
-<div class="wrapper" class:loading-initial={loadingInitial}>
-  <Icon name="SpinnerIcon" />
-  <form on:submit|preventDefault={handleSubmit}>
+<SettingsForm name="peers" columns={COLUMNS} readonlyColumns={READONLY_COLUMNS}>
+  {#snippet children(values, save)}
     <Header text="Connections" />
     <Input
-      bind:value={maxPeersPerTorrent}
+      bind:value={values[SESSION_COLUMN.PEER_LIMIT_PER_TORRENT]}
       label="Max peers per torrent"
       type="number"
+      max={MAX_PEER_LIMIT}
+      required
     />
     <Input
-      bind:value={maxPeersOverall}
+      bind:value={values[SESSION_COLUMN.PEER_LIMIT_GLOBAL]}
       label="Max peers overall"
       type="number"
+      max={MAX_PEER_LIMIT}
+      required
     />
 
     <Header text="Options" />
-    <Checkbox bind:checked={pexEnabled} label="Use PEX to find more peers" />
-    <Checkbox bind:checked={dhtEnabled} label="Use DHT to find more peers" />
-    <Checkbox bind:checked={lpdEnabled} label="Use LPD to find more peers" />
+    <Checkbox
+      bind:checked={values[SESSION_COLUMN.PEX_ENABLED]}
+      label="Use PEX to find more peers"
+    />
+    <Checkbox
+      bind:checked={values[SESSION_COLUMN.DHT_ENABLED]}
+      label="Use DHT to find more peers"
+    />
+    <Checkbox
+      bind:checked={values[SESSION_COLUMN.LPD_ENABLED]}
+      label="Use LPD to find more peers"
+    />
 
     <Header text="Privacy" />
     <Select
-      options={encryptionOptions}
-      bind:value={encryption}
+      options={ENCRYPTION_OPTIONS}
+      bind:value={values[SESSION_COLUMN.ENCRYPTION]}
       direction="below"
       label="Encryption"
     />
 
     <Header text="Blocklist" />
-    <Checkbox bind:checked={blocklistEnabled} label="Enable blocklist" />
+    <Checkbox
+      bind:checked={values[SESSION_COLUMN.BLOCKLIST_ENABLED]}
+      label="Enable blocklist"
+    />
     <Input
-      bind:value={blocklistUrl}
+      bind:value={values[SESSION_COLUMN.BLOCKLIST_URL]}
+      bind:input={blocklistInput}
       type="url"
       hint="Blocklist has {numberFormatter.format(blocklistSize)} rules"
+      required={values[SESSION_COLUMN.BLOCKLIST_ENABLED]}
     />
     <div class="update-wrapper">
       <Button
-        type="button"
         priority="tertiary"
-        onclick={updateBlocklist}
-        loading={blocklistUpdateLoading}>Update blocklist</Button
+        onclick={() =>
+          updateBlocklist(() => save([SESSION_COLUMN.BLOCKLIST_URL]))}
+        disabled={!values[SESSION_COLUMN.BLOCKLIST_URL]}
+        loading={updatingBlocklist}
       >
-    </div>
-
-    <div class="buttons">
-      <Button type="button" priority="tertiary" onclick={modals.close}>
-        Cancel
-      </Button>
-      <Button type="submit" priority="primary" loading={submitLoading}>
-        Save settings
+        Update blocklist
       </Button>
     </div>
-  </form>
-</div>
+  {/snippet}
+</SettingsForm>
 
 <style>
-  .wrapper {
-    min-height: 100%;
-    display: flex;
-  }
-
-  .wrapper.loading-initial {
-    align-items: center;
-    justify-content: center;
-    fill: var(--color-modal-loading);
-  }
-
-  .wrapper > :global(.icon) {
-    position: absolute;
-    height: 30px;
-    width: 30px;
-    display: none;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .wrapper.loading-initial > :global(.icon) {
-    display: inherit;
-  }
-
-  .wrapper.loading-initial form {
-    visibility: hidden;
-  }
-
-  form {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    line-height: 1;
-    color: var(--color-modal-text);
-  }
-
-  form :global(.checkbox),
-  form :global(.select) {
-    margin-bottom: 15px;
-  }
-
   .update-wrapper {
     margin-bottom: 15px;
-  }
-
-  .buttons {
-    flex-grow: 1;
-    align-items: flex-end;
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
   }
 </style>

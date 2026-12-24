@@ -1,160 +1,73 @@
-<script>
-  import Header from './Header.svelte';
-  import Input from '~components/Input';
+<script lang="ts">
   import Checkbox from '~components/Checkbox';
-  import Button from '~components/Button';
-  import Icon from '~components/Icon';
-  import { session, modals, alerts } from '~helpers/stores';
-  import {
-    SESSION_COLUMN_PEER_PORT,
-    SESSION_COLUMN_PEER_PORT_RANDOM_ON_START,
-    SESSION_COLUMN_PORT_FORWARDING_ENABLED,
-    SESSION_COLUMN_UTP_ENABLED,
-  } from '~helpers/constants/columns';
+  import Input from '~components/Input';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
+  import { MAX_PORT } from '~helpers/constants/limits';
+  import { session } from '~helpers/stores';
+  import type { SessionUpdate } from '~types/transmission';
+  import Header from './Header.svelte';
+  import SettingsForm from './SettingsForm.svelte';
 
-  let loadingInitial = true;
-  let submitLoading = false;
+  const COLUMNS = [
+    SESSION_COLUMN.PEER_PORT,
+    SESSION_COLUMN.PEER_PORT_RANDOM_ON_START,
+    SESSION_COLUMN.PORT_FORWARDING_ENABLED,
+    SESSION_COLUMN.UTP_ENABLED,
+  ] as const;
 
-  let peerPort = null;
-  let randomizePeerPort = null;
-  let portForwardingEnabled = null;
-  let utpEnabled = null;
+  const PORT_STATUSES = {
+    checking: 'Checking if the port is open…',
+    open: 'Port is open',
+    closed: 'Port is closed',
+    failed: "Couldn't check the port",
+  } as const;
 
-  let portOpen = false;
+  let portStatus = $state<keyof typeof PORT_STATUSES>('checking');
+  let lastTest = 0;
 
-  session.getPortTest().then((isPortOpen) => {
-    portOpen = isPortOpen;
-  });
+  const testPort = async () => {
+    // An earlier test can still be running, for the previous port
+    const test = ++lastTest;
+    portStatus = 'checking';
 
-  session
-    .addColumns([
-      SESSION_COLUMN_PEER_PORT,
-      SESSION_COLUMN_PEER_PORT_RANDOM_ON_START,
-      SESSION_COLUMN_PORT_FORWARDING_ENABLED,
-      SESSION_COLUMN_UTP_ENABLED,
-    ])
-    .then(($session) => {
-      peerPort = $session[SESSION_COLUMN_PEER_PORT];
-      randomizePeerPort = $session[SESSION_COLUMN_PEER_PORT_RANDOM_ON_START];
-      portForwardingEnabled = $session[SESSION_COLUMN_PORT_FORWARDING_ENABLED];
-      utpEnabled = $session[SESSION_COLUMN_UTP_ENABLED];
-      loadingInitial = false;
-    })
-    .catch(() => {
-      alerts.add(
-        'Unable to fetch the data for that action right now. Try again later.',
-        'negative'
-      );
-    });
+    const status = await session.getPortTest().then(
+      (isOpen) => (isOpen ? 'open' : 'closed'),
+      () => 'failed' as const
+    );
+    if (test === lastTest) portStatus = status;
+  };
+  void testPort();
 
-  const handleSubmit = () => {
-    submitLoading = true;
-
-    session
-      .update({
-        [SESSION_COLUMN_PEER_PORT]: peerPort,
-        [SESSION_COLUMN_PEER_PORT_RANDOM_ON_START]: randomizePeerPort,
-        [SESSION_COLUMN_PORT_FORWARDING_ENABLED]: portForwardingEnabled,
-        [SESSION_COLUMN_UTP_ENABLED]: utpEnabled,
-      })
-      .then(() => {
-        alerts.add('Succesfully saved network settings');
-      })
-      .catch(() => {
-        alerts.add(
-          'Failed saving network settings, please try again',
-          'negative'
-        );
-      })
-      .finally(() => {
-        submitLoading = false;
-      });
+  const handleSave = (changes: SessionUpdate) => {
+    if (SESSION_COLUMN.PEER_PORT in changes) void testPort();
   };
 </script>
 
-<div class="wrapper" class:loading-initial={loadingInitial}>
-  <Icon name="SpinnerIcon" />
-  <form on:submit|preventDefault={handleSubmit}>
+<SettingsForm name="network" columns={COLUMNS} onsave={handleSave}>
+  {#snippet children(values)}
     <Header text="Listening port" />
     <Input
       label="Peer listening port"
-      bind:value={peerPort}
+      bind:value={values[SESSION_COLUMN.PEER_PORT]}
       type="number"
-      hint="Port is {portOpen ? 'open' : 'closed'}"
+      min={1}
+      max={MAX_PORT}
+      hint={PORT_STATUSES[portStatus]}
+      required
     />
     <Checkbox
       label="Randomize port on launch"
-      bind:checked={randomizePeerPort}
+      bind:checked={values[SESSION_COLUMN.PEER_PORT_RANDOM_ON_START]}
     />
     <Checkbox
       label="Use port forwarding from my router"
-      bind:checked={portForwardingEnabled}
+      bind:checked={values[SESSION_COLUMN.PORT_FORWARDING_ENABLED]}
     />
 
     <Header text="Options" />
     <Checkbox
       label="Enable uTP for peer communication"
-      bind:checked={utpEnabled}
+      bind:checked={values[SESSION_COLUMN.UTP_ENABLED]}
     />
-
-    <div class="buttons">
-      <Button type="button" priority="tertiary" onclick={modals.close}>
-        Cancel
-      </Button>
-      <Button type="submit" priority="primary" loading={submitLoading}>
-        Save settings
-      </Button>
-    </div>
-  </form>
-</div>
-
-<style>
-  .wrapper {
-    min-height: 100%;
-    display: flex;
-  }
-
-  .wrapper.loading-initial {
-    align-items: center;
-    justify-content: center;
-    fill: var(--color-modal-loading);
-  }
-
-  .wrapper > :global(.icon) {
-    position: absolute;
-    height: 30px;
-    width: 30px;
-    display: none;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .wrapper.loading-initial > :global(.icon) {
-    display: inherit;
-  }
-
-  .wrapper.loading-initial form {
-    visibility: hidden;
-  }
-
-  form {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    line-height: 1;
-    color: var(--color-modal-text);
-  }
-
-  form :global(.checkbox) {
-    margin-bottom: 15px;
-  }
-
-  .buttons {
-    flex-grow: 1;
-    align-items: flex-end;
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-</style>
+  {/snippet}
+</SettingsForm>

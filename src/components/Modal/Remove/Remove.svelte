@@ -1,6 +1,6 @@
 <script lang="ts">
   import Checkbox from '~components/Checkbox';
-  import ModalForm from '~components/Modal/ModalForm.svelte';
+  import ActionForm from '~components/Modal/ActionForm.svelte';
   import { alerts, torrents } from '~helpers/stores';
   import { countTorrents } from '~helpers/torrentHelper';
   import type { TorrentId } from '~types/transmission';
@@ -21,7 +21,7 @@
   };
 </script>
 
-<ModalForm
+<ActionForm
   title="Remove torrents"
   submitLabel="Remove torrents"
   errorMessage="Failed to remove {countTorrents(ids.length)}"
@@ -29,7 +29,7 @@
 >
   <p>Are you sure you want to remove {countTorrents(ids.length)}?</p>
   <Checkbox label="Delete local data" bind:checked={deleteData} />
-</ModalForm>
+</ActionForm>
 
 <style>
   p {

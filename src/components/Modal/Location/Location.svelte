@@ -1,9 +1,8 @@
 <script lang="ts">
   import Checkbox from '~components/Checkbox';
   import InputPath from '~components/InputPath';
-  import ModalForm from '~components/Modal/ModalForm.svelte';
+  import ActionForm from '~components/Modal/ActionForm.svelte';
   import { SESSION_COLUMN_DOWNLOAD_DIR } from '~helpers/constants/columns';
-  import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
   import { alerts, session, torrents } from '~helpers/stores';
   import type { TorrentId } from '~types/transmission';
 
@@ -36,7 +35,7 @@
   };
 </script>
 
-<ModalForm
+<ActionForm
   title="Set torrent location"
   submitLabel="Set torrent location"
   errorMessage="Failed to set location"
@@ -47,11 +46,9 @@
     bind:value={location}
     placeholder="Destination"
     label="Torrent location"
-    pattern={PATH_VALIDATION_REGEX}
-    validationMessage="Destination must be an absolute path."
     required
   />
   {#snippet options()}
     <Checkbox label="Move data" bind:checked={moveData} />
   {/snippet}
-</ModalForm>
+</ActionForm>

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Header from './Header.svelte';
 </script>
 
@@ -12,8 +12,8 @@
 <p>
   Flood for Transmission is a clone of
   <a href="https://github.com/Flood-UI/flood" target="_blank">Flood</a>, which
-  is originally build for rTorrent. All design and feature credit goes out to
-  the creators of that. The code however is not a copy at all, it's been build
+  is originally built for rTorrent. All design and feature credit goes out to
+  the creators of that. The code however is not a copy at all, it's been built
   from the ground up to make it work with Transmission.
 </p>
 

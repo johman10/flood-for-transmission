@@ -1,6 +1,6 @@
 <script lang="ts">
   import Input from '~components/Input';
-  import ModalForm from '~components/Modal/ModalForm.svelte';
+  import ActionForm from '~components/Modal/ActionForm.svelte';
   import { TRANSMISSION_COLUMN_LABELS } from '~helpers/constants/columns';
   import { alerts, torrents } from '~helpers/stores';
   import type { TorrentId } from '~types/transmission';
@@ -34,7 +34,7 @@
   };
 </script>
 
-<ModalForm
+<ActionForm
   title="Set labels"
   submitLabel="Set labels"
   errorMessage="Failed to set labels"
@@ -46,4 +46,4 @@
     placeholder="Enter labels"
     label="Labels (comma separated)"
   />
-</ModalForm>
+</ActionForm>

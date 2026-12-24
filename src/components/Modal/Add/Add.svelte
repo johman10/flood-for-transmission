@@ -3,12 +3,11 @@
   import InputFile from '~components/InputFile';
   import InputMultiple from '~components/InputMultiple';
   import InputPath from '~components/InputPath';
-  import ModalForm from '~components/Modal/ModalForm.svelte';
+  import ActionForm from '~components/Modal/ActionForm.svelte';
   import {
     SESSION_COLUMN_DOWNLOAD_DIR,
     SESSION_COLUMN_START_ADDED,
   } from '~helpers/constants/columns';
-  import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
   import { addTorrents, getFileAddBody } from '~helpers/fileHelper';
   import { alerts, session } from '~helpers/stores';
   import { getTorrentUrl } from '~helpers/urlHelper';
@@ -74,7 +73,7 @@
   };
 </script>
 
-<ModalForm
+<ActionForm
   title="Add Torrents"
   submitLabel="Add Torrent"
   errorMessage="Failed to add some torrent, please try again"
@@ -113,15 +112,13 @@
     label="Destination"
     placeholder="Destination"
     bind:value={destination}
-    pattern={PATH_VALIDATION_REGEX}
-    validationMessage="Destination must be an absolute path."
     required
   />
 
   {#snippet options()}
     <Checkbox label="Start Torrent" bind:checked={start} />
   {/snippet}
-</ModalForm>
+</ActionForm>
 
 <style>
   ul {

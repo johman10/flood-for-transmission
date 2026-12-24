@@ -117,12 +117,14 @@ class SessionStore {
     return transmission.getPortTest();
   }
 
-  updateBlocklist(): Promise<number> {
-    return transmission.updateBlocklist();
+  async updateBlocklist(): Promise<void> {
+    const size = await transmission.updateBlocklist();
+    this.#state = { ...this.#state, [SESSION_COLUMN.BLOCKLIST_SIZE]: size };
   }
 
-  update(data: SessionUpdate) {
-    return transmission.setSession(data);
+  async update(data: SessionUpdate): Promise<void> {
+    await transmission.setSession(data);
+    this.#state = { ...this.#state, ...data };
   }
 
   private updateSession = (): void => {

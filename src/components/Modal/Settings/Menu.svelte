@@ -1,20 +1,20 @@
-<script>
-  export let activePageId;
-  export let pages;
+<script lang="ts" generics="Id extends string">
+  type Props = {
+    items: { id: Id; name: string }[];
+    activeId: Id;
+    onselect: (id: Id) => void;
+  };
+
+  let { items, activeId, onselect }: Props = $props();
 </script>
 
 <div class="menu">
   <h1>Settings</h1>
 
   <ul class="items">
-    {#each pages as page (page.id)}
-      <li
-        class:active={page.id === activePageId}
-        on:click={() => {
-          activePageId = page.id;
-        }}
-      >
-        {page.name}
+    {#each items as { id, name } (id)}
+      <li class={{ active: id === activeId }} onclick={() => onselect(id)}>
+        {name}
       </li>
     {/each}
   </ul>

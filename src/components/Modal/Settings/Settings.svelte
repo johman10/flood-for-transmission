@@ -1,91 +1,47 @@
-<script>
+<script lang="ts">
+  import About from './About.svelte';
   import Menu from './Menu.svelte';
+  import Network from './Network.svelte';
+  import Peers from './Peers.svelte';
+  import Speed from './Speed.svelte';
+  import Torrents from './Torrents.svelte';
+  // @ts-expect-error UserInterface isn't migrated to TypeScript yet
+  import UserInterface from './UserInterface.svelte';
 
-  export let activePageId = 'torrents';
+  // The disk cache size and the units can't be changed here
+  const PAGES = {
+    'torrents': { name: 'Torrents', component: Torrents },
+    'speed': { name: 'Speed', component: Speed },
+    'peers': { name: 'Peers', component: Peers },
+    'network': { name: 'Network', component: Network },
+    'user-interface': { name: 'User Interface', component: UserInterface },
+    'about': { name: 'About', component: About },
+  } as const;
 
-  let torrentsComponent;
-  let speedComponent;
-  let peersComponent;
-  let networkComponent;
-  let userInterfaceComponent;
-  let aboutComponent;
+  type PageId = keyof typeof PAGES;
 
-  // Not taken care of
-  // "cache-size-mb"                  | number     | maximum size of the disk cache (MB)
-  // "units"                          | object     | see below
+  type Props = {
+    // The page to start with
+    activePageId?: PageId;
+  };
 
-  const pages = [
-    {
-      id: 'torrents',
-      component: () =>
-        torrentsComponent ||
-        import('./Torrents.svelte').then((res) => {
-          torrentsComponent = res.default;
-          return res.default;
-        }),
-      name: 'Torrents',
-    },
-    {
-      id: 'speed',
-      component: () =>
-        speedComponent ||
-        import('./Speed.svelte').then((res) => {
-          speedComponent = res.default;
-          return res.default;
-        }),
-      name: 'Speed',
-    },
-    {
-      id: 'peers',
-      component: () =>
-        peersComponent ||
-        import('./Peers.svelte').then((res) => {
-          peersComponent = res.default;
-          return res.default;
-        }),
-      name: 'Peers',
-    },
-    {
-      id: 'network',
-      component: () =>
-        networkComponent ||
-        import('./Network.svelte').then((res) => {
-          networkComponent = res.default;
-          return res.default;
-        }),
-      name: 'Network',
-    },
-    {
-      id: 'user-interface',
-      component: () =>
-        userInterfaceComponent ||
-        import('./UserInterface.svelte').then((res) => {
-          userInterfaceComponent = res.default;
-          return res.default;
-        }),
-      name: 'User Interface',
-    },
-    {
-      id: 'about',
-      component: () =>
-        aboutComponent ||
-        import('./About.svelte').then((res) => {
-          aboutComponent = res.default;
-          return res.default;
-        }),
-      name: 'About',
-    },
-  ];
+  let { activePageId = 'torrents' }: Props = $props();
+
+  const menuItems = (Object.keys(PAGES) as PageId[]).map((id) => ({
+    id,
+    name: PAGES[id].name,
+  }));
+  const Page = $derived(PAGES[activePageId].component);
 </script>
 
 <div class="wrapper">
-  <Menu bind:activePageId={activePageId} pages={pages} />
+  <Menu
+    items={menuItems}
+    activeId={activePageId}
+    onselect={(id) => (activePageId = id)}
+  />
   <div class="content">
-    {#await pages
-      .find((page) => page.id === activePageId)
-      .component() then component}
-      <svelte:component this={component} />
-    {/await}
+    <Page />
   </div>
 </div>
 

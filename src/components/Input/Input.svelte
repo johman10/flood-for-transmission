@@ -32,7 +32,8 @@
   });
 
   const handleInvalid: FormEventHandler<HTMLInputElement> = (event) => {
-    if (!validationMessage) return;
+    const { patternMismatch } = event.currentTarget.validity;
+    if (!validationMessage || !patternMismatch) return;
     event.currentTarget.setCustomValidity(validationMessage);
   };
 </script>
@@ -40,7 +41,9 @@
 <div class="input-container">
   {#if label}<label class="label" for={id}>{label}</label>{/if}
   <div class="input-wrapper" style="--addon-count: {addons.length};">
+    <!-- Transmission doesn't have any negative settings -->
     <input
+      min={type === 'number' ? 0 : undefined}
       {...rest}
       class={['input', className]}
       id={id}

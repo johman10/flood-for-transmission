@@ -34,13 +34,31 @@ export function relativeTime(timestamp: number): string {
   return `${text} ago`;
 }
 
+const pad = (value: number): string => value.toString().padStart(2, '0');
+
+// Formats a timestamp in seconds, as used by Transmission
+export function formatDate(timestamp: number, notation24h: boolean): string {
+  const date = new Date(timestamp * MS_PER_SECOND);
+  const hours = date.getHours();
+  const day = [
+    date.getFullYear(),
+    pad(date.getMonth() + 1),
+    pad(date.getDate()),
+  ].join('-');
+  const minutes = pad(date.getMinutes());
+
+  if (notation24h) return `${day} ${pad(hours)}:${minutes}`;
+
+  // Both midnight and noon are 12
+  const period = hours < 12 ? 'a.m.' : 'p.m.';
+  return `${day} ${pad(hours % 12 || 12)}:${minutes} ${period}`;
+}
+
 // Converts minutes after midnight to HH:MM
 export function minutesToTime(minutes: number): string {
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
 
-  return [hours, minutes % MINUTES_PER_HOUR]
-    .map((part) => part.toString().padStart(2, '0'))
-    .join(':');
+  return [hours, minutes % MINUTES_PER_HOUR].map(pad).join(':');
 }
 
 // Converts HH:MM to minutes after midnight

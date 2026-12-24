@@ -184,11 +184,8 @@
     </ul>
   </div>
   <ProgressRenderer
-    value={$torrentDetails[TRANSMISSION_COLUMN.DOWNLOAD_PROGRESS]}
-    torrentStatus={STATUSES[$torrentDetails[TRANSMISSION_COLUMN.STATUS]]}
+    torrent={$torrentDetails}
     torrentStatusClass={generateTorrentStatusClass($torrentDetails)}
-    metadataProgress={$torrentDetails[TRANSMISSION_COLUMN.METADATA_PROGRESS]}
-    checkingProgress={$torrentDetails[TRANSMISSION_COLUMN.RECHECK_PROGRESS]}
   />
 </div>
 

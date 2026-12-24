@@ -154,11 +154,13 @@ class TorrentsStore {
   });
 
   readonly trackers: string[] = $derived.by(() => {
-    const trackers = this.#state.flatMap((torrent) =>
-      torrent[TRANSMISSION_COLUMN.TRACKERS].map(({ announce }) =>
-        trackerStripper(announce)
+    const trackers = this.#state
+      .flatMap((torrent) =>
+        torrent[TRANSMISSION_COLUMN.TRACKERS].map(({ announce }) =>
+          trackerStripper(announce)
+        )
       )
-    );
+      .filter((tracker) => tracker !== null);
     return [...new Set(trackers)].sort();
   });
 

@@ -1,41 +1,40 @@
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
+  import ProgressBar from '~components/ProgressBar';
+  import type { TorrentStatusClass } from '~helpers/classHelper';
   import {
+    STATUSES,
     STATUS_STOPPED,
     STATUS_DOWNLOADING,
     STATUS_SEEDING,
   } from '~helpers/constants/statuses';
-  import ProgressBar from '../../ProgressBar/ProgressBar.svelte';
+  import { TRANSMISSION_COLUMN_STATUS } from '~helpers/constants/columns';
+  import { getProgress, type TorrentProgress } from '~helpers/progressHelper';
+  import type { IconName } from '~types/icons';
 
-  const STATUS_ICON_MAP = {
-    [STATUS_STOPPED]: 'StopIcon',
-    [STATUS_DOWNLOADING]: 'StartIcon',
-    [STATUS_SEEDING]: 'StartIcon',
+  type Props = {
+    torrent: TorrentProgress;
+    torrentStatusClass: TorrentStatusClass;
   };
 
-  export let value;
-  export let torrentStatus;
-  export let torrentStatusClass;
-  export let metadataProgress;
-  export let checkingProgress;
-  export const column = null;
+  let { torrent, torrentStatusClass }: Props = $props();
 
-  let progress = 0;
-  $: {
-    if (!Object.keys(STATUS_ICON_MAP).includes(torrentStatus)) {
-      progress = checkingProgress * 100;
-    } else if (metadataProgress < 1) {
-      progress = metadataProgress * 100;
-    } else {
-      progress = value * 100;
+  const iconName: IconName = $derived.by(() => {
+    switch (STATUSES[torrent[TRANSMISSION_COLUMN_STATUS]]) {
+      case STATUS_STOPPED:
+        return 'StopIcon';
+      case STATUS_DOWNLOADING:
+      case STATUS_SEEDING:
+        return 'StartIcon';
+      default:
+        return 'SpinnerIcon';
     }
-  }
-  $: iconName = STATUS_ICON_MAP[torrentStatus] || 'SpinnerIcon';
+  });
 </script>
 
-<div class="progress-renderer {torrentStatusClass}">
+<div class={['progress-renderer', torrentStatusClass]}>
   <Icon name={iconName} />
-  <ProgressBar progress={progress} />
+  <ProgressBar progress={getProgress(torrent) * 100} />
 </div>
 
 <style>

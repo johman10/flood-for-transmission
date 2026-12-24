@@ -1,21 +1,33 @@
-<script>
+<script lang="ts">
+  import type { TorrentStatusClass } from '~helpers/classHelper';
   import { getSize, getSpeed } from '~helpers/sizeHelper';
+  import type { SessionUnits } from '~types/transmission';
 
-  export let value;
-  export let torrentStatusClass = null;
-  export let isSpeed = false;
-  export let isUpload = false;
-  export let units;
+  type Props = {
+    // Undefined for a moment after its column is enabled
+    value: number | undefined;
+    units: SessionUnits | undefined;
+    torrentStatusClass: TorrentStatusClass;
+    isSpeed?: boolean;
+    isUpload?: boolean;
+  };
 
-  // The value is missing for a moment after its column is enabled
-  $: converted = (isSpeed ? getSpeed : getSize)(value ?? 0, units);
+  let {
+    value = 0,
+    units,
+    torrentStatusClass,
+    isSpeed = false,
+    isUpload = false,
+  }: Props = $props();
+
+  const converted = $derived((isSpeed ? getSpeed : getSize)(value, units));
 </script>
 
 <span
-  class:speed={isSpeed}
-  class:active={converted.value > 0}
-  class:upload={isUpload}
-  class={torrentStatusClass}
+  class={[
+    torrentStatusClass,
+    { speed: isSpeed, upload: isUpload, transferring: value > 0 },
+  ]}
 >
   {converted.value}
   <em>{converted.size}</em>
@@ -29,16 +41,16 @@
     opacity: 0.8;
   }
 
-  .speed.active {
+  .speed.transferring {
     font-weight: 500;
     color: var(--color-download);
   }
 
-  .speed.active.upload {
+  .speed.transferring.upload {
     color: var(--color-upload);
   }
 
-  .selected.speed.active {
+  .selected.speed.transferring {
     color: var(--color-size-text-selected);
   }
 </style>

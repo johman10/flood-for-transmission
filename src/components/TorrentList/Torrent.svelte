@@ -19,6 +19,7 @@
     SESSION_COLUMN_UNITS,
   } from '~helpers/constants/columns';
   import { generateTorrentStatusClass } from '~helpers/classHelper';
+  import { getProgress } from '~helpers/progressHelper';
   import { trackerStripper } from '~helpers/trackerHelper';
   import { contextmenu } from '~helpers/actions';
 
@@ -78,12 +79,7 @@
     [UI_COLUMN.PROGRESS_BAR.id]: {
       id: UI_COLUMN.PROGRESS_BAR.id,
       component: ProgressRenderer,
-      props: () => ({
-        value: torrent[TRANSMISSION_COLUMN.DOWNLOAD_PROGRESS],
-        metadataProgress: torrent[TRANSMISSION_COLUMN.METADATA_PROGRESS],
-        checkingProgress: torrent[TRANSMISSION_COLUMN.RECHECK_PROGRESS],
-        torrentStatus: STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]],
-      }),
+      props: () => ({ torrent }),
     },
     [UI_COLUMN.DOWNLOADED.id]: {
       id: UI_COLUMN.DOWNLOADED.id,
@@ -200,6 +196,7 @@
       props: () => {
         const value = torrent[TRANSMISSION_COLUMN.TRACKERS]
           .map((tracker) => trackerStripper(tracker.announce))
+          .filter(Boolean)
           .sort()
           .join(', ');
         return { value };
@@ -264,25 +261,9 @@
     [UI_COLUMN.PERCENT_COMPLETE.id]: {
       id: UI_COLUMN.PERCENT_COMPLETE.id,
       component: TextRenderer,
-      props: () => {
-        let number = torrent[TRANSMISSION_COLUMN.DOWNLOAD_PROGRESS];
-
-        if (
-          torrent[TRANSMISSION_COLUMN.RECHECK_PROGRESS] > 0 &&
-          torrent[TRANSMISSION_COLUMN.RECHECK_PROGRESS] < 1
-        ) {
-          number = torrent[TRANSMISSION_COLUMN.RECHECK_PROGRESS];
-        }
-
-        if (
-          torrent[TRANSMISSION_COLUMN.METADATA_PROGRESS] > 0 &&
-          torrent[TRANSMISSION_COLUMN.METADATA_PROGRESS] < 1
-        ) {
-          number = torrent[TRANSMISSION_COLUMN.METADATA_PROGRESS];
-        }
-
-        return { value: `${Math.round(number * 10_000) / 100}%` };
-      },
+      props: () => ({
+        value: `${Math.round(getProgress(torrent) * 10_000) / 100}%`,
+      }),
     },
   };
 </script>

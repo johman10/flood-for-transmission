@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Graph from '~components/Graph';
   import Actions from '~components/Panel/Actions.svelte';
   import Search from '~components/Search';

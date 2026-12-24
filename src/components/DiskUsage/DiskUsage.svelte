@@ -1,55 +1,83 @@
-<script>
+<script lang="ts">
   import { paths, diskUsage, session } from '~helpers/stores';
   import Transmission from '~helpers/Transmission';
-  import ProgressBar from '../ProgressBar/ProgressBar.svelte';
+  import ProgressBar from '~components/ProgressBar';
   import { SESSION_COLUMN_RPC_VERSION } from '~helpers/constants/columns';
 
+  type PathUsage = {
+    path: string;
+    // Null when the usage couldn't be determined
+    percentage: number | null;
+  };
+
+  const UPDATE_INTERVAL = 5 * 60 * 1000;
   const transmission = new Transmission();
 
-  let data = $derived(
-    Promise.all(
-      $paths.map((path) => {
-        return transmission.getFreeSpace(path).then((result) => {
-          return result.arguments;
-        });
-      })
-    ).then((results) => {
-      return results.reduce((acc, curr) => {
-        acc[curr.path] = getProgress(curr);
-        return acc;
-      }, {});
-    })
+  let usages = $state.raw<PathUsage[]>([]);
+
+  const enabled = $derived(
+    diskUsage.value && (session.value?.[SESSION_COLUMN_RPC_VERSION] ?? 0) >= 15
   );
 
-  const getProgress = (pathSpace) => {
-    const freeSpace = pathSpace?.['size-bytes'];
-    const totalSpace = pathSpace?.total_size;
-    const usedSpace = totalSpace - freeSpace;
-    return Math.round((usedSpace / totalSpace) * 100);
+  const getUsage = async (path: string): Promise<PathUsage> => {
+    try {
+      const space = await transmission.getFreeSpace(path);
+      if (!(space.total_size > 0)) {
+        throw new Error(`Transmission returned no total size for ${path}`);
+      }
+
+      const usedSpace = space.total_size - space.size_bytes;
+      return {
+        path,
+        percentage: Math.round((usedSpace / space.total_size) * 100),
+      };
+    } catch (error) {
+      console.error(error);
+      return { path, percentage: null };
+    }
   };
+
+  $effect(() => {
+    if (!enabled) return;
+
+    const uniquePaths = [...new Set(paths.value)];
+    let active = true;
+
+    const update = async () => {
+      const newUsages = await Promise.all(uniquePaths.map(getUsage));
+      // The paths can be changed in the meantime
+      if (active) usages = newUsages;
+    };
+
+    void update();
+    const interval = setInterval(update, UPDATE_INTERVAL);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  });
 </script>
 
-{#if $diskUsage && $session[SESSION_COLUMN_RPC_VERSION] >= 15}
-  {#await data then pathSpaces}
-    <div class="wrapper">
-      <h2>Disk usage</h2>
-      <ul>
-        {#each Object.entries(pathSpaces) as [path, progress] (path)}
-          <li class="path-item">
-            <div class="path-details">
-              <span>
-                {path}
-              </span>
-              <span>
-                {progress}%
-              </span>
-            </div>
-            <ProgressBar progress={progress} />
-          </li>
-        {/each}
-      </ul>
-    </div>
-  {/await}
+{#if enabled && usages.length}
+  <div class="wrapper">
+    <h2>Disk usage</h2>
+    <ul>
+      {#each usages as { path, percentage } (path)}
+        <li class={['path-item', { error: percentage === null }]}>
+          <div class="path-details">
+            <span>
+              {path}
+            </span>
+            <span>
+              {percentage === null ? 'Error' : `${percentage}%`}
+            </span>
+          </div>
+          <ProgressBar progress={percentage ?? 100} />
+        </li>
+      {/each}
+    </ul>
+  </div>
 {/if}
 
 <style>
@@ -84,6 +112,11 @@
       fill 0.25s,
       color 0.25s;
     font-size: 13px;
+  }
+
+  .path-item.error {
+    --progress-color: var(--color-progress-bar-error);
+    --background-color: var(--color-progress-bar-error-background);
   }
 
   .path-details {

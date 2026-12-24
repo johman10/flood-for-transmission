@@ -10,11 +10,10 @@ import type {
   SessionData,
   SessionUpdate,
 } from '~types/transmission';
+import type { SpeedDirection } from '~types/speed';
 
 const transmission = new Transmission();
 const SESSION_REQUEST_INTERVAL = 2000;
-
-type SpeedDirection = 'upload' | 'download';
 
 type SessionState = Pick<Session, SessionBaseColumn> &
   Partial<Omit<Session, SessionBaseColumn>>;
@@ -74,13 +73,11 @@ class SessionStore {
     return null;
   }
 
-  updateSpeedLimit(
-    direction: SpeedDirection,
-    enabled: boolean,
-    limit: number | null,
-    altSpeed: boolean
-  ): void {
+  // Changes the alternative speeds while those are enabled. A limit of null means
+  // unlimited, for which the limit itself is left as it is.
+  updateSpeedLimit(direction: SpeedDirection, limit: number | null): void {
     const state = this.#state;
+    const altSpeed = state[SESSION_COLUMN.ALT_SPEED_ENABLED];
     const enabledKey = altSpeed
       ? SESSION_COLUMN.ALT_SPEED_ENABLED
       : direction === 'upload'
@@ -93,10 +90,10 @@ class SessionStore {
       : direction === 'upload'
         ? SESSION_COLUMN.SPEED_LIMIT_UP
         : SESSION_COLUMN.SPEED_LIMIT_DOWN;
-    const data: SessionUpdate = {
-      [enabledKey]: enabled,
-      [limitKey]: limit,
-    };
+    const data: SessionUpdate =
+      limit === null
+        ? { [enabledKey]: false }
+        : { [enabledKey]: true, [limitKey]: limit };
 
     this.#state = { ...state, ...data };
     transmission.setSession(data).catch(() => {

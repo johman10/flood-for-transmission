@@ -1,7 +1,8 @@
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
   import Dropdown from '~components/Dropdown';
   import Switch from '~components/Switch';
+  // @ts-expect-error Modal isn't migrated to TypeScript yet
   import { Settings } from '~components/Modal';
   import { getSpeed, getSpeedPerSize } from '~helpers/sizeHelper';
   import { session, modals } from '~helpers/stores';
@@ -9,16 +10,19 @@
     SESSION_COLUMN_UNITS,
     SESSION_COLUMN_ALT_SPEED_ENABLED,
   } from '~helpers/constants/columns';
+  import type { SpeedDirection } from '~types/speed';
 
-  const LIST_NAMES = ['download', 'upload'];
-  const downloadSpeedLimit = session.speedLimit('download');
-  const uploadSpeedLimit = session.speedLimit('upload');
-  let altSpeedEnabled = $session[SESSION_COLUMN_ALT_SPEED_ENABLED] || false;
+  type SpeedLimitOption = {
+    name: string;
+    // In kB/s, null means unlimited
+    value: number | null;
+    direction: SpeedDirection;
+    selected: boolean;
+  };
 
-  $: speedLimitLists = LIST_NAMES.reduce((acc, listName) => {
-    const currentLimit =
-      listName === 'upload' ? $uploadSpeedLimit : $downloadSpeedLimit;
-    const units = $session[SESSION_COLUMN_UNITS];
+  const getOptions = (direction: SpeedDirection): SpeedLimitOption[] => {
+    const currentLimit = session.speedLimit(direction);
+    const units = session.value?.[SESSION_COLUMN_UNITS];
     const perSize = getSpeedPerSize(units);
     const speedLimits = [
       1,
@@ -31,45 +35,44 @@
       10 * perSize,
     ];
 
-    acc[listName] = [];
+    return [
+      ...speedLimits.map((speedLimit) => {
+        const { value, size } = getSpeed(speedLimit, units, 'kB');
 
-    speedLimits.forEach((speedLimit) => {
-      const { value, size } = getSpeed(speedLimit, units, 'kB');
+        return {
+          name: `${value}${size}`,
+          value: speedLimit,
+          direction,
+          selected: currentLimit === speedLimit,
+        };
+      }),
+      {
+        name: 'Unlimited',
+        value: null,
+        direction,
+        selected: currentLimit === null,
+      },
+    ];
+  };
 
-      acc[listName].push({
-        name: `${value}${size}`,
-        value: speedLimit,
-        list: listName,
-        selected: currentLimit === speedLimit,
-      });
-    });
-
-    acc[listName].push({
-      name: 'Unlimited',
-      value: null,
-      list: listName,
-      selected: currentLimit === null,
-    });
-
-    return acc;
-  }, {});
+  const speedLimitLists = $derived({
+    download: getOptions('download'),
+    upload: getOptions('upload'),
+  });
+  const altSpeedEnabled = $derived(
+    session.value?.[SESSION_COLUMN_ALT_SPEED_ENABLED] ?? false
+  );
 
   const openSettings = () => {
     modals.open({ component: Settings, large: true });
   };
 
-  const handleSelect = (option) => {
-    const enabled = !!option.value;
-    session.updateSpeedLimit(
-      option.list,
-      enabled,
-      option.value,
-      altSpeedEnabled
-    );
+  const handleSelect = ({ direction, value }: SpeedLimitOption) => {
+    session.updateSpeedLimit(direction, value);
   };
 
-  const toggleAltSpeedEnabled = (newAltSpeedEnabled) => {
-    session.toggleAltSpeeds(newAltSpeedEnabled);
+  const toggleAltSpeeds = (enabled: boolean) => {
+    session.toggleAltSpeeds(enabled);
   };
 </script>
 
@@ -87,14 +90,11 @@
     {#snippet bottom()}
       <div class="alt-speed-row">
         Alternative speeds
-        <Switch
-          bind:checked={altSpeedEnabled}
-          onchange={toggleAltSpeedEnabled}
-        />
+        <Switch checked={altSpeedEnabled} onchange={toggleAltSpeeds} />
       </div>
     {/snippet}
   </Dropdown>
-  <Icon name="SettingsIcon" on:click={openSettings} />
+  <Icon name="SettingsIcon" onclick={openSettings} />
 </div>
 
 <style>

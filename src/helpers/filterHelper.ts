@@ -19,10 +19,15 @@ import {
   TRANSMISSION_COLUMN_UPLOAD_RATE,
   TRANSMISSION_COLUMN_PRIORITY,
 } from '~helpers/constants/columns';
+import { UNLABELED } from '~helpers/constants/filters';
 import { trackerStripper } from '~helpers/trackerHelper';
+import type { LabelFilter, StatusFilter } from '~types/filters';
 import type { Priority, Torrent } from '~types/transmission';
 
-export function statusFilter(status: string | null, torrent: Torrent): boolean {
+export function statusFilter(
+  status: StatusFilter | null,
+  torrent: Torrent
+): boolean {
   const torrentStatus = torrent[TRANSMISSION_COLUMN_STATUS];
   const isDownloading = torrent[TRANSMISSION_COLUMN_DOWNLOAD_RATE] > 0;
   const isUploading = torrent[TRANSMISSION_COLUMN_UPLOAD_RATE] > 0;
@@ -70,10 +75,13 @@ export function searchFilter(query: string | null, torrent: Torrent): boolean {
   return value.includes(searchValue);
 }
 
-export function labelFilter(label: string | null, torrent: Torrent): boolean {
+export function labelFilter(
+  label: LabelFilter | null,
+  torrent: Torrent
+): boolean {
   if (!label) return true;
 
-  if (label === 'unlabeled') {
+  if (label === UNLABELED) {
     return !torrent[TRANSMISSION_COLUMN_LABELS].length;
   }
 

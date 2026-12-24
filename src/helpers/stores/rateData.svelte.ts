@@ -22,7 +22,8 @@ function createInitialRateData(): RateData {
 }
 
 class RateDataStore {
-  #state = $state<RateData>(createInitialRateData());
+  // Always replaced as a whole and never mutated, so deep reactivity is not needed.
+  #state = $state.raw<RateData>(createInitialRateData());
 
   constructor() {
     setInterval(this.#addSample, SAMPLE_INTERVAL);

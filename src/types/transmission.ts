@@ -397,9 +397,8 @@ export type RemoveTorrentArguments = {
   deleteLocalData?: boolean;
 };
 
-export type FreeSpaceArguments = {
-  'path': string;
-  'size-bytes'?: number;
-  'size_bytes'?: number;
-  'total_size': number;
+export type FreeSpace = {
+  path: string;
+  size_bytes: number;
+  total_size: number;
 };

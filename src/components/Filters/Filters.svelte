@@ -1,6 +1,4 @@
-<script>
-  import { slide } from 'svelte/transition';
-  import { afterUpdate } from 'svelte';
+<script lang="ts">
   import { torrents, filters, selectedTorrents } from '~helpers/stores';
   import {
     labelFilter,
@@ -8,293 +6,131 @@
     trackerFilter,
     priorityFilter,
   } from '~helpers/filterHelper';
-  import Icon from '~components/Icon';
-  import Badge from '~components/Badge';
+  import { UNLABELED } from '~helpers/constants/filters';
+  import FilterList from '~components/Filters/FilterList.svelte';
+  import type { FilterOption, LabelFilter, StatusFilter } from '~types/filters';
+  import type { Priority, Torrent } from '~types/transmission';
 
-  const { labels, trackers } = torrents;
+  // Including "All" and "Unlabeled"
+  const LABELS_LIMIT = 5;
+  // Including "All"
+  const TRACKERS_LIMIT = 5;
 
-  const limitedLabelsCount = 3;
-  const limitedTrackersCount = 4;
-  let limitTrackers = true;
-  let limitLabels = true;
-  let previousLabelFiltersLength = 0;
-  let previousTrackerFiltersLength = 0;
-
-  $: statusFilters = [
-    {
-      label: 'All',
-      value: null,
-      iconName: 'All',
-      count: $torrents.length,
-    },
-    {
-      label: 'Active',
-      value: 'active',
-      iconName: 'Active',
-      count: $torrents.filter(statusFilter.bind(null, 'active')).length,
-    },
-    {
-      label: 'Downloading',
-      value: 'downloading',
-      iconName: 'DownloadSmall',
-      count: $torrents.filter(statusFilter.bind(null, 'downloading')).length,
-    },
-    {
-      label: 'Complete',
-      value: 'complete',
-      iconName: 'Completed',
-      count: $torrents.filter(statusFilter.bind(null, 'complete')).length,
-    },
-    {
-      label: 'Stopped',
-      value: 'stopped',
-      iconName: 'StopIcon',
-      count: $torrents.filter(statusFilter.bind(null, 'stopped')).length,
-    },
-    {
-      label: 'Checking',
-      value: 'checking',
-      iconName: 'InformationIcon',
-      count: $torrents.filter(statusFilter.bind(null, 'checking')).length,
-    },
-    {
-      label: 'Seeding',
-      value: 'seeding',
-      iconName: 'SeedsIcon',
-      count: $torrents.filter(statusFilter.bind(null, 'seeding')).length,
-    },
-    {
-      label: 'Error',
-      value: 'error',
-      iconName: 'ErrorIcon',
-      count: $torrents.filter(statusFilter.bind(null, 'error')).length,
-    },
-  ];
-
-  $: priorityFilters = [
-    {
-      label: 'All',
-      value: null,
-      count: $torrents.length,
-    },
-    {
-      label: 'High',
-      value: 1,
-      count: $torrents.filter(priorityFilter.bind(null, 1)).length,
-    },
-    {
-      label: 'Normal',
-      value: 0,
-      count: $torrents.filter(priorityFilter.bind(null, 0)).length,
-    },
-    {
-      label: 'Low',
-      value: -1,
-      count: $torrents.filter(priorityFilter.bind(null, -1)).length,
-    },
-  ];
-
-  $: labelFilters = [
-    {
-      label: 'All',
-      value: null,
-      count: $torrents.length,
-    },
-    {
-      label: 'Unlabeled',
-      value: 'unlabeled',
-      count: $torrents.filter(labelFilter.bind(null, 'unlabeled')).length,
-    },
-    ...$labels
-      .map((label) => ({
-        label,
-        value: label,
-        count: $torrents.filter(labelFilter.bind(null, label)).length,
-      }))
-      .slice(0, limitLabels ? limitedLabelsCount : $labels.length),
-    $filters.label && {
-      label: $filters.label,
-      value: $filters.label,
-      count: $torrents.filter(trackerFilter.bind(null, $filters.label)).length,
-    },
-  ]
-    .filter(Boolean)
-    .filter(
-      (item, index, list) =>
-        list.map((i) => i.value).indexOf(item.value) === index
-    );
-
-  $: trackerFilters = [
-    {
-      label: 'All',
-      value: null,
-      count: $torrents.length,
-    },
-    ...$trackers
-      .map((tracker) => ({
-        label: tracker,
-        value: tracker,
-        count: $torrents.filter(trackerFilter.bind(null, tracker)).length,
-      }))
-      .slice(0, limitTrackers ? limitedTrackersCount : $trackers.length),
-    $filters.tracker && {
-      label: $filters.tracker,
-      value: $filters.tracker,
-      count: $torrents.filter(trackerFilter.bind(null, $filters.tracker))
-        .length,
-    },
-  ]
-    .filter(Boolean)
-    .filter(
-      (item, index, list) =>
-        list.map((i) => i.value).indexOf(item.value) === index
-    );
-
-  const setStatusFilter = (filter) => {
-    selectedTorrents.clear();
-    $filters.status = filter;
-  };
-
-  const setLabelFilter = (filter) => {
-    selectedTorrents.clear();
-    $filters.label = filter;
-  };
-
-  const setTrackerFilter = (filter) => {
-    selectedTorrents.clear();
-    $filters.tracker = filter;
-  };
-
-  const setPriorityFilter = (filter) => {
-    selectedTorrents.clear();
-    $filters.priority = filter;
-  };
-
-  afterUpdate(() => {
-    previousLabelFiltersLength = labelFilters.length;
-    previousTrackerFiltersLength = trackerFilters.length;
+  const allOption = $derived({
+    label: 'All',
+    value: null,
+    count: torrents.value.length,
   });
 
-  const getTransitionConfig = (
-    direction,
-    previousListLength,
-    listLength,
-    index
-  ) => {
-    const totalDuration = 250;
-    let duration;
-    let delay;
+  const statusOptions: FilterOption<StatusFilter>[] = $derived([
+    { ...allOption, icon: 'All' },
+    { label: 'Active', icon: 'Active', ...getStatus('active') },
+    {
+      label: 'Downloading',
+      icon: 'DownloadSmall',
+      ...getStatus('downloading'),
+    },
+    { label: 'Complete', icon: 'Completed', ...getStatus('complete') },
+    { label: 'Stopped', icon: 'StopIcon', ...getStatus('stopped') },
+    { label: 'Checking', icon: 'InformationIcon', ...getStatus('checking') },
+    { label: 'Seeding', icon: 'SeedsIcon', ...getStatus('seeding') },
+    { label: 'Error', icon: 'ErrorIcon', ...getStatus('error') },
+  ]);
 
-    if (direction === 'in') {
-      const items_to_transition = listLength - previousListLength;
-      duration = totalDuration / items_to_transition;
-      delay = index * duration - previousListLength * duration;
-    } else {
-      const items_to_transition = previousListLength - listLength;
-      duration = totalDuration / items_to_transition;
-      delay =
-        (items_to_transition - 1 - index) * duration + listLength * duration;
+  const priorityOptions: FilterOption<Priority>[] = $derived([
+    allOption,
+    { label: 'High', ...getPriority(1) },
+    { label: 'Normal', ...getPriority(0) },
+    { label: 'Low', ...getPriority(-1) },
+  ]);
+
+  const labelOptions: FilterOption<LabelFilter>[] = $derived([
+    allOption,
+    { label: 'Unlabeled', ...getLabel(UNLABELED) },
+    ...includeSelected(torrents.labels, filters.value.label).map((label) => ({
+      label,
+      ...getLabel(label),
+    })),
+  ]);
+
+  const trackerOptions: FilterOption<string>[] = $derived([
+    allOption,
+    ...includeSelected(torrents.trackers, filters.value.tracker).map(
+      (tracker) => ({ label: tracker, ...getTracker(tracker) })
+    ),
+  ]);
+
+  function getOption<Value>(
+    value: Value,
+    filter: (value: Value, torrent: Torrent) => boolean
+  ) {
+    const matches = torrents.value.filter((torrent) => filter(value, torrent));
+    return { value, count: matches.length };
+  }
+
+  function getStatus(status: StatusFilter) {
+    return getOption(status, statusFilter);
+  }
+
+  function getPriority(priority: Priority) {
+    return getOption(priority, priorityFilter);
+  }
+
+  function getLabel(label: LabelFilter) {
+    return getOption(label, labelFilter);
+  }
+
+  function getTracker(tracker: string) {
+    return getOption(tracker, trackerFilter);
+  }
+
+  // The selected value can be gone from the torrents, but should still be shown
+  function includeSelected(
+    values: string[],
+    selected: LabelFilter | null
+  ): string[] {
+    if (typeof selected !== 'string' || values.includes(selected)) {
+      return values;
     }
+    return [...values, selected];
+  }
 
-    return { delay, duration };
+  const setFilter = <Key extends keyof typeof filters.value>(
+    key: Key,
+    value: (typeof filters.value)[Key]
+  ) => {
+    selectedTorrents.clear();
+    filters.value[key] = value;
   };
 </script>
 
 <div class="wrapper">
-  <h2>Filter by status</h2>
-  <ul>
-    {#each statusFilters as filter (filter.label)}
-      <li
-        class:active={$filters.status === filter.value}
-        on:click={setStatusFilter.bind(null, filter.value)}
-      >
-        <Icon name={filter.iconName} />
-        {filter.label}
-        <Badge>{filter.count || 0}</Badge>
-      </li>
-    {/each}
-  </ul>
-
-  <h2>Filter by priority</h2>
-  <ul>
-    {#each priorityFilters as filter (filter.label)}
-      <li
-        class:active={$filters.priority === filter.value}
-        on:click={setPriorityFilter.bind(null, filter.value)}
-      >
-        {filter.label}
-        <Badge>{filter.count || 0}</Badge>
-      </li>
-    {/each}
-  </ul>
-
-  <h2>Filter by label</h2>
-  <ul>
-    {#each labelFilters as filter, index (filter.label)}
-      <li
-        class:active={$filters.label === filter.value}
-        on:click={setLabelFilter.bind(null, filter.value)}
-        in:slide={getTransitionConfig(
-          'in',
-          previousLabelFiltersLength,
-          labelFilters.length,
-          index
-        )}
-        out:slide={getTransitionConfig(
-          'out',
-          previousLabelFiltersLength,
-          labelFilters.length,
-          index
-        )}
-      >
-        {filter.label}
-        <Badge>{filter.count || 0}</Badge>
-      </li>
-    {/each}
-    {#if labelFilters.length > limitedLabelsCount}
-      <li
-        on:click={() => {
-          limitLabels = !limitLabels;
-        }}
-      >
-        {#if limitLabels}Show all...{:else}Hide some...{/if}
-      </li>
-    {/if}
-  </ul>
-
-  <h2>Filter by tracker</h2>
-  <ul>
-    {#each trackerFilters as filter, index (filter.label)}
-      <li
-        class:active={$filters.tracker === filter.value}
-        on:click={setTrackerFilter.bind(null, filter.value)}
-        in:slide={getTransitionConfig(
-          'in',
-          previousTrackerFiltersLength,
-          trackerFilters.length,
-          index
-        )}
-        out:slide={getTransitionConfig(
-          'out',
-          previousTrackerFiltersLength,
-          trackerFilters.length,
-          index
-        )}
-      >
-        {filter.label}
-        <Badge>{filter.count || 0}</Badge>
-      </li>
-    {/each}
-    {#if trackerFilters.length > limitedTrackersCount}
-      <li
-        on:click={() => {
-          limitTrackers = !limitTrackers;
-        }}
-      >
-        {#if limitTrackers}Show all...{:else}Hide some...{/if}
-      </li>
-    {/if}
-  </ul>
+  <FilterList
+    title="Filter by status"
+    options={statusOptions}
+    selected={filters.value.status}
+    onselect={(status) => setFilter('status', status)}
+  />
+  <FilterList
+    title="Filter by priority"
+    options={priorityOptions}
+    selected={filters.value.priority}
+    onselect={(priority) => setFilter('priority', priority)}
+  />
+  <FilterList
+    title="Filter by label"
+    options={labelOptions}
+    selected={filters.value.label}
+    onselect={(label) => setFilter('label', label)}
+    limit={LABELS_LIMIT}
+  />
+  <FilterList
+    title="Filter by tracker"
+    options={trackerOptions}
+    selected={filters.value.tracker}
+    onselect={(tracker) => setFilter('tracker', tracker)}
+    limit={TRACKERS_LIMIT}
+  />
 </div>
 
 <style>
@@ -302,51 +138,5 @@
     margin: 30px 20px 0;
     color: var(--color-panel-text);
     fill: currentColor;
-  }
-
-  h2 {
-    font-size: 11px;
-    font-weight: 500;
-    text-transform: uppercase;
-    color: var(--color-panel-header);
-  }
-
-  ul {
-    list-style: none;
-    margin-bottom: 30px;
-  }
-
-  li {
-    cursor: pointer;
-    font-weight: 400;
-    padding: 3px 0;
-    display: flex;
-    align-items: center;
-    transition:
-      fill 0.25s,
-      color 0.25s;
-    font-size: 13px;
-  }
-
-  li:hover {
-    color: var(--color-panel-hover);
-  }
-
-  li:hover > :global(.badge) {
-    background-color: var(--color-panel-hover);
-  }
-
-  li.active {
-    color: var(--color-panel-active);
-    font-weight: 700;
-  }
-
-  li > :global(.icon) {
-    height: 14px;
-    margin-right: 7px;
-  }
-
-  li.active > :global(.badge) {
-    background-color: var(--color-panel-active);
   }
 </style>

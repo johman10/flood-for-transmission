@@ -1,6 +1,6 @@
 import type {
   AddTorrentArguments,
-  FreeSpaceArguments,
+  FreeSpace,
   JsonRpcRequest,
   JsonRpcResponse,
   JsonRpcSuccessResponse,
@@ -402,18 +402,16 @@ export default class Transmission {
     );
   }
 
-  getFreeSpace<TJsonRpc extends boolean = false>(
-    path: string,
-    jsonRpc?: TJsonRpc
-  ): Promise<ProtocolRpcResponse<FreeSpaceArguments, TJsonRpc>> {
+  async getFreeSpace(path: string): Promise<FreeSpace> {
     if (!path) {
       throw new Error('Path is required.');
     }
 
-    return this.rpcCall<FreeSpaceArguments, TJsonRpc>(
-      'free-space',
+    const response = await this.rpcCall<FreeSpace, true>(
+      'free_space',
       { path },
-      jsonRpc
+      true
     );
+    return getResponseArguments(response, true);
   }
 }

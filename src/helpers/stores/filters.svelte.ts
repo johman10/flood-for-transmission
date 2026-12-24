@@ -1,9 +1,10 @@
+import type { LabelFilter, StatusFilter } from '~types/filters';
 import type { Priority } from '~types/transmission';
 
 type FilterState = {
   search: string | null;
-  status: string | null;
-  label: string | null;
+  status: StatusFilter | null;
+  label: LabelFilter | null;
   tracker: string | null;
   priority: Priority | null;
 };

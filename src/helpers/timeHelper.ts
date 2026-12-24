@@ -13,25 +13,47 @@ const UNITS = [
   { name: 'second', duration: MS_PER_SECOND },
 ] as const;
 
-export function relativeTime(timestamp: number): string {
-  let timeLeft = Date.now() - timestamp;
+// The largest units of a duration in milliseconds, undefined for less than a second
+function getDurationText(
+  duration: number,
+  unitCount: number
+): string | undefined {
+  let timeLeft = duration;
 
-  const parts = UNITS.map(({ name, duration }) => {
-    const count = Math.floor(timeLeft / duration);
-    timeLeft %= duration;
+  const parts = UNITS.map(({ name, duration: unitDuration }) => {
+    const count = Math.floor(timeLeft / unitDuration);
+    timeLeft %= unitDuration;
     return { count, text: `${count} ${name}${count === 1 ? '' : 's'}` };
   });
 
-  // Nothing is found for times in the future, since those counts are negative
+  // Nothing is found for negative durations, since those counts are negative
   const largestIndex = parts.findIndex(({ count }) => count > 0);
-  if (largestIndex === -1) return 'now';
+  if (largestIndex === -1) return undefined;
 
-  const text = parts
-    .slice(largestIndex, largestIndex + 2)
+  return parts
+    .slice(largestIndex, largestIndex + unitCount)
     .filter(({ count }) => count > 0)
     .map((part) => part.text)
     .join(' and ');
-  return `${text} ago`;
+}
+
+export function relativeTime(timestamp: number, unitCount = 2): string {
+  const text = getDurationText(Date.now() - timestamp, unitCount);
+  return text ? `${text} ago` : 'now';
+}
+
+// Formats a duration in seconds, as used by Transmission
+export function formatDuration(seconds: number): string {
+  return getDurationText(seconds * MS_PER_SECOND, 2) ?? '-';
+}
+
+// Formats a timestamp in seconds that is still to come
+export function timeUntil(timestamp: number, unitCount = 2): string {
+  const text = getDurationText(
+    timestamp * MS_PER_SECOND - Date.now(),
+    unitCount
+  );
+  return text ? `in ${text}` : 'now';
 }
 
 const pad = (value: number): string => value.toString().padStart(2, '0');

@@ -1,9 +1,9 @@
 <script lang="ts">
   import Checkbox from '~components/Checkbox';
+  import DayPicker from '~components/DayPicker';
   import Input from '~components/Input';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { minutesToTime, timeToMinutes } from '~helpers/timeHelper';
-  import DayPicker from '~components/Modal/Settings/DayPicker.svelte';
   import Header from '~components/Modal/Settings/Header.svelte';
   import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
 

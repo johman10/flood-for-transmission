@@ -10,7 +10,8 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
 - `src` - This is the general source
   - `components` - Contains all the Svelte components that make up the general UI
   - `helpers` - Any business logic is stored in these files
-    - `actions` - Any Svelte actions
+    - `actions` - Any Svelte actions, being replaced by attachments
+    - `attachments` - Any Svelte attachments
     - `constants` - A reference of strings that are hardcoded to help with maintaining
     - `stores` - All Svelte stores
   - `main.js` - The entry point for the Svelte code

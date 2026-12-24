@@ -39,9 +39,10 @@ class ModalsStore {
     this.set({ component, props, large });
   }
 
-  close(): void {
+  // An arrow function, because it's passed around as a callback
+  close = (): void => {
     this.set();
-  }
+  };
 }
 
 export const modals = new ModalsStore();

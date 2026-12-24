@@ -51,9 +51,10 @@ class ContextMenuStore {
     this.set({ component, props, coordinates, matchElementWidth, element });
   }
 
-  close(): void {
+  // An arrow function, because it's passed around as a callback
+  close = (): void => {
     this.set();
-  }
+  };
 }
 
 export const contextMenu = new ContextMenuStore();

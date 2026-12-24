@@ -57,6 +57,11 @@ export default [
         parser: typescriptParser,
       },
     },
+
+    // Parameter names in types are reported as unused otherwise
+    rules: {
+      'no-unused-vars': ['error', { args: 'none' }],
+    },
   },
   {
     files: ['**/*.svelte.js'],

@@ -217,8 +217,7 @@
     <div class="input-group">
       <Select
         options={seedModeOptions}
-        on:change={(event) => (seedIdleMode = event.detail)}
-        value={seedIdleMode}
+        bind:value={seedIdleMode}
         direction="below"
         label="Seed idle mode"
       />
@@ -233,8 +232,7 @@
     <div class="input-group">
       <Select
         options={seedModeOptions}
-        on:change={(event) => (seedRatioMode = event.detail)}
-        value={seedRatioMode}
+        bind:value={seedRatioMode}
         direction="below"
         label="Seed ratio mode"
       />

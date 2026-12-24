@@ -62,8 +62,7 @@
   <div class="list">
     <Select
       options={darkModeOptions}
-      on:change={(event) => (newDarkMode = event.detail)}
-      value={newDarkMode}
+      bind:value={newDarkMode}
       direction="below"
       label="Dark mode"
     />

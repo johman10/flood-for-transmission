@@ -24,8 +24,8 @@
   $: files = $torrentDetails[TRANSMISSION_COLUMN_FILES] ?? [];
   $: structure = getFolderStructure(files);
 
-  const handleSelectedFilePrioChange = (event) => {
-    torrentDetails.setPriority($torrentDetails, selectedFiles, event.detail);
+  const handleSelectedFilePrioChange = (priority) => {
+    torrentDetails.setPriority($torrentDetails, selectedFiles, priority);
   };
 
   const handleSingleFilePrioChange = (fileIndex, event) => {
@@ -58,7 +58,7 @@
       <Select
         options={prioOptions}
         placeholder="Set priority"
-        on:change={handleSelectedFilePrioChange}
+        onchange={handleSelectedFilePrioChange}
       />
     </div>
   </ActionBarView>

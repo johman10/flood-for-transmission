@@ -58,7 +58,7 @@
     modals.open({ component: Settings, large: true });
   };
 
-  const handleSelect = ({ detail: option }) => {
+  const handleSelect = (option) => {
     const enabled = !!option.value;
     session.updateSpeedLimit(
       option.list,
@@ -76,19 +76,23 @@
 <div class="actions">
   <Dropdown
     header="Speed Limits"
-    on:select={handleSelect}
+    onselect={handleSelect}
     lists={speedLimitLists}
   >
-    <div slot="trigger" class="trigger">
-      <Icon name="Limits" />
-    </div>
-    <div slot="bottom" class="alt-speed-row" on:click|stopPropagation>
-      Alternative speeds
-      <Switch
-        bind:checked={altSpeedEnabled}
-        on:change={toggleAltSpeedEnabled}
-      />
-    </div>
+    {#snippet trigger()}
+      <div class="trigger">
+        <Icon name="Limits" />
+      </div>
+    {/snippet}
+    {#snippet bottom()}
+      <div class="alt-speed-row">
+        Alternative speeds
+        <Switch
+          bind:checked={altSpeedEnabled}
+          on:change={toggleAltSpeedEnabled}
+        />
+      </div>
+    {/snippet}
   </Dropdown>
   <Icon name="SettingsIcon" on:click={openSettings} />
 </div>

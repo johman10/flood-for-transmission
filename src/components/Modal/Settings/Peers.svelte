@@ -36,7 +36,7 @@
   const encryptionOptions = [
     { label: 'Required', value: 'required' },
     { label: 'Preferred', value: 'preferred' },
-    { label: 'Tolerated', value: 'tolerated' },
+    { label: 'Allowed', value: 'allowed' },
   ];
 
   session
@@ -145,8 +145,7 @@
     <Header text="Privacy" />
     <Select
       options={encryptionOptions}
-      on:change={(event) => (encryption = event.detail)}
-      value={encryption}
+      bind:value={encryption}
       direction="below"
       label="Encryption"
     />

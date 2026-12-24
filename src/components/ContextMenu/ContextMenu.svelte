@@ -1,7 +1,7 @@
 <script>
   import { fly } from 'svelte/transition';
   import { contextMenu } from '~helpers/stores';
-  import clickOutside from '~helpers/actions/clickOutside';
+  import { clickOutside } from '~helpers/attachments';
 
   const SPACE_AROUND = 10;
   const VERTICAL_OFFSET = 5;
@@ -111,7 +111,7 @@
     ].join(' ')}
     bind:offsetHeight={menuHeight}
     bind:offsetWidth={menuWidth}
-    use:clickOutside={contextMenu.close}
+    {@attach clickOutside(contextMenu.close)}
     transition:fly={{ duration: 125, y: -20 }}
   >
     <svelte:component

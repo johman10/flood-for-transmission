@@ -116,8 +116,7 @@
     });
   };
 
-  const changePrio = (event) => {
-    const newPrio = event.detail;
+  const changePrio = (newPrio) => {
     torrents.setTorrents($selectedTorrents, {
       [TRANSMISSION_COLUMN_PRIORITY]: newPrio,
     });

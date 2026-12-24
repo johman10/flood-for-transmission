@@ -35,8 +35,7 @@
     $session[SESSION_COLUMN_UNITS]
   );
 
-  const updatePriority = (event) => {
-    const newPrio = event.detail;
+  const updatePriority = (newPrio) => {
     torrents.setTorrents([torrentId], {
       [TRANSMISSION_COLUMN.PRIORITY]: newPrio,
     });
@@ -163,7 +162,7 @@
         <PriorityIndicator
           value={$torrentDetails[TRANSMISSION_COLUMN.PRIORITY]}
           showLabel
-          on:click={updatePriority}
+          onchange={updatePriority}
         />
       </li>
       <li

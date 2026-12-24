@@ -1,17 +1,18 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
+<script lang="ts">
+  type Props = {
+    checked: boolean;
+    onchange?: (checked: boolean) => void;
+  };
 
-  const dispatch = createEventDispatcher();
-
-  export let checked;
+  let { checked = $bindable(), onchange }: Props = $props();
 
   const handleClick = () => {
     checked = !checked;
-    dispatch('change', checked);
+    onchange?.(checked);
   };
 </script>
 
-<div class:checked={checked} on:click={handleClick}></div>
+<div class={{ checked }} onclick={handleClick}></div>
 
 <style>
   div {

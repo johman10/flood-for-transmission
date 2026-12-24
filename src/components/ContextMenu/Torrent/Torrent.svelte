@@ -1,5 +1,6 @@
 <script>
   import PriorityIndicator from '~components/PriorityIndicator';
+  import { getNextPriority } from '~helpers/priorityHelper';
 
   export let onItemClick;
   export let prio;
@@ -14,10 +15,9 @@
   export let onLocation;
   export let onPrio;
 
-  let priorityIndicator;
-
-  const clickOnPriorityIndicator = () => {
-    priorityIndicator.$capture_state().element.click();
+  const raisePriority = () => {
+    prio = getNextPriority(prio);
+    onItemClick(onPrio, [prio], { shouldClose: false });
   };
 </script>
 
@@ -36,14 +36,7 @@
 <li on:click={(...args) => onItemClick(onLabels, args)}>Set labels</li>
 <li on:click={(...args) => onItemClick(onLocation, args)}>Set location</li>
 <hr />
-<li on:click={clickOnPriorityIndicator}>
+<li on:click={raisePriority}>
   Priority
-  <PriorityIndicator
-    bind:this={priorityIndicator}
-    value={prio}
-    on:click={(event, ...args) => {
-      onItemClick(onPrio, [event, ...args], { shouldClose: false });
-      prio = event.detail;
-    }}
-  />
+  <PriorityIndicator value={prio} />
 </li>

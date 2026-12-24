@@ -1,24 +1,36 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import type { MouseEventHandler } from 'svelte/elements';
   import Icon from '~components/Icon';
 
-  const dispatch = createEventDispatcher();
-
-  export let priority = 'primary';
-  export let type = 'button';
-  export let loading = false;
-
-  const handleClick = (event) => {
-    if (loading) return;
-    dispatch('click', event);
+  type Props = {
+    priority?: 'primary' | 'secondary' | 'tertiary' | 'quaternary';
+    type?: 'button' | 'submit';
+    loading?: boolean;
+    onclick?: MouseEventHandler<HTMLButtonElement>;
+    children: Snippet;
   };
+
+  let {
+    priority = 'primary',
+    type = 'button',
+    loading = false,
+    onclick,
+    children,
+  }: Props = $props();
 </script>
 
-<button type={type} class="button {priority}" on:click={handleClick}>
+<!-- Disabled while loading, so that a form can't be submitted twice -->
+<button
+  type={type}
+  class={['button', priority]}
+  disabled={loading}
+  onclick={onclick}
+>
   {#if loading}
     <Icon name="SpinnerIcon" />
   {:else}
-    <slot />
+    {@render children()}
   {/if}
 </button>
 

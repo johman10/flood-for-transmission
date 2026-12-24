@@ -65,7 +65,7 @@
     />
     <div class="button-group">
       <Checkbox label="Move data" bind:checked={moveData} />
-      <Button priority="tertiary" on:click={modals.close}>Cancel</Button>
+      <Button priority="tertiary" onclick={modals.close}>Cancel</Button>
       <Button priority="primary" loading={loadingSubmit} type="submit">
         Set torrent location
       </Button>

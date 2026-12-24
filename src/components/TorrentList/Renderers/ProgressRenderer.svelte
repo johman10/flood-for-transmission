@@ -40,14 +40,14 @@
 
 <style>
   .progress-renderer {
-    --progess-color: var(--color-progress-bar-download);
+    --progress-color: var(--color-progress-bar-download);
     --background-color: var(--color-progress-bar-download-background);
 
     align-items: center;
     display: flex;
     width: 100%;
     z-index: 1;
-    fill: var(--progess-color);
+    fill: var(--progress-color);
   }
 
   .progress-renderer :global(.icon) {
@@ -70,36 +70,36 @@
   */
 
   .completed {
-    --progess-color: var(--color-progress-bar-upload);
+    --progress-color: var(--color-progress-bar-upload);
     --background-color: var(--color-progress-bar-upload-background);
   }
 
   .stopped {
-    --progess-color: var(--color-progress-bar-stopped);
+    --progress-color: var(--color-progress-bar-stopped);
     --background-color: var(--color-progress-bar-stopped-background);
   }
 
   .error {
-    --progess-color: var(--color-progress-bar-error);
+    --progress-color: var(--color-progress-bar-error);
     --background-color: var(--color-progress-bar-error-background);
   }
 
   .checking,
   .metadata {
-    --progess-color: var(--color-progress-bar-metadata);
+    --progress-color: var(--color-progress-bar-metadata);
     --background-color: var(--color-progress-bar-metadata-background);
   }
 
   .selected.active,
   .selected.metadata,
   .selected.checking {
-    --progess-color: var(--color-progress-bar-selected-active);
+    --progress-color: var(--color-progress-bar-selected-active);
     --background-color: var(--color-progress-bar-selected-active-background);
   }
 
   .selected.error,
   .selected.stopped {
-    --progess-color: var(--color-progress-bar-selected-inactive);
+    --progress-color: var(--color-progress-bar-selected-inactive);
     --background-color: var(--color-progress-bar-selected-inactive-background);
   }
 </style>

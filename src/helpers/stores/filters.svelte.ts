@@ -1,9 +1,11 @@
+import type { Priority } from '~types/transmission';
+
 type FilterState = {
   search: string | null;
   status: string | null;
   label: string | null;
   tracker: string | null;
-  priority: number | null;
+  priority: Priority | null;
 };
 
 class FiltersStore {

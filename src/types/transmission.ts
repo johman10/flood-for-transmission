@@ -147,6 +147,9 @@ export type ProtocolRpcResponse<
 export type TorrentId = number | string;
 export type TorrentIds = TorrentId | TorrentId[];
 
+// Low, normal and high
+export type Priority = -1 | 0 | 1;
+
 export type TorrentFile = {
   begin_piece: number;
   bytes_completed: number;
@@ -157,7 +160,7 @@ export type TorrentFile = {
 
 export type TorrentFileStats = {
   bytes_completed: number;
-  priority: number;
+  priority: Priority;
   wanted: boolean;
 };
 
@@ -246,7 +249,7 @@ export type Torrent = {
   activity_date?: number;
   added_date?: number;
   availability?: number[];
-  bandwidth_priority: number;
+  bandwidth_priority: Priority;
   bytes_completed?: number[];
   comment?: string;
   corrupt_ever?: number;
@@ -293,7 +296,7 @@ export type Torrent = {
   pieces?: string;
   piece_count?: number;
   piece_size?: number;
-  priorities?: number[];
+  priorities?: Priority[];
   primary_mime_type?: string;
   queue_position?: number;
   rate_download: number;
@@ -331,7 +334,7 @@ export type TorrentGetResponse = {
 };
 
 export type TorrentSetData = {
-  bandwidth_priority?: number;
+  bandwidth_priority?: Priority;
   download_limit?: number;
   download_limited?: boolean;
   files_unwanted?: number[];
@@ -366,7 +369,7 @@ type AddTorrentSource =
   | { filename?: never; metainfo: string };
 
 export type AddTorrentArguments = AddTorrentSource & {
-  bandwidth_priority?: number;
+  bandwidth_priority?: Priority;
   cookies?: string;
   download_dir?: string;
   files_unwanted?: number[];

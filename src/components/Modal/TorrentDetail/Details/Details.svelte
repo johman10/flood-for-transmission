@@ -279,7 +279,7 @@
   </div>
 
   <div class="buttons">
-    <Button type="button" priority="tertiary" on:click={setServerValues}>
+    <Button type="button" priority="tertiary" onclick={setServerValues}>
       Reset
     </Button>
     <Button type="submit" priority="primary" loading={loadingSubmit}>

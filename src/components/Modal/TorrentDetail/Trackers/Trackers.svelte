@@ -11,22 +11,20 @@
   let selectedTrackers = [];
   let newTracker = null;
 
-  const toggleSelectedTracker = (event) => {
-    if (!selectedTrackers.includes(event.target.value)) {
-      selectedTrackers = [...selectedTrackers, event.target.value];
+  const toggleSelectedTracker = (trackerId) => {
+    if (!selectedTrackers.includes(trackerId)) {
+      selectedTrackers = [...selectedTrackers, trackerId];
       return;
     }
 
-    selectedTrackers = selectedTrackers.filter((t) => t !== event.target.value);
+    selectedTrackers = selectedTrackers.filter((id) => id !== trackerId);
   };
 
   const removeTrackers = () => {
     let newTrackers = structuredClone(
       $torrentDetails[TRANSMISSION_COLUMN_TRACKERS]
     );
-    newTrackers = newTrackers.filter(
-      (t) => !selectedTrackers.includes(t.id.toString())
-    );
+    newTrackers = newTrackers.filter((t) => !selectedTrackers.includes(t.id));
     newTrackers = newTrackers.map((tracker) => tracker.announce).join('\n\n');
     torrentDetails.setTrackers($torrentDetails, newTrackers);
     selectedTrackers = [];
@@ -66,9 +64,8 @@
           <tr>
             <td class="tracker-name">
               <Checkbox
-                on:change={toggleSelectedTracker}
-                group={selectedTrackers}
-                value={tracker.id.toString()}
+                onchange={() => toggleSelectedTracker(tracker.id)}
+                checked={selectedTrackers.includes(tracker.id)}
               />
               {tracker.announce}
             </td>
@@ -90,7 +87,7 @@
     </form>
 
     <div slot="actions">
-      <Button priority="tertiary" on:click={removeTrackers}>
+      <Button priority="tertiary" onclick={removeTrackers}>
         Remove selected
       </Button>
     </div>

@@ -20,7 +20,7 @@ import {
   TRANSMISSION_COLUMN_PRIORITY,
 } from '~helpers/constants/columns';
 import { trackerStripper } from '~helpers/trackerHelper';
-import type { Torrent } from '~types/transmission';
+import type { Priority, Torrent } from '~types/transmission';
 
 export function statusFilter(status: string | null, torrent: Torrent): boolean {
   const torrentStatus = torrent[TRANSMISSION_COLUMN_STATUS];
@@ -92,7 +92,7 @@ export function trackerFilter(
 }
 
 export function priorityFilter(
-  priority: number | null,
+  priority: Priority | null,
   torrent: Torrent
 ): boolean {
   if (priority === null) return true;

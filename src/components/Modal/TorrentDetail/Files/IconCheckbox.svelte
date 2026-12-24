@@ -3,13 +3,12 @@
   import Checkbox from '~components/Checkbox';
 
   export let checked = false;
-  export let group = null;
-  export let value = null;
   export let iconName;
+  export let onchange;
 </script>
 
-<div class="icon-checkbox" class:selected={group?.includes(value) || checked}>
-  <Checkbox on:change group={group} value={value} bind:checked={checked} />
+<div class="icon-checkbox" class:selected={checked}>
+  <Checkbox checked={checked} onchange={onchange} />
   <Icon name={iconName} />
 </div>
 

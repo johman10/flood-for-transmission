@@ -72,7 +72,7 @@
   }
 
   .path-item {
-    --progess-color: var(--color-progress-bar-stopped);
+    --progress-color: var(--color-progress-bar-stopped);
     --background-color: var(--color-progress-bar-stopped-background);
 
     font-weight: 400;

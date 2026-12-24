@@ -2,6 +2,7 @@
   import { torrentDetails, session } from '~helpers/stores';
   import { getSize } from '~helpers/sizeHelper';
   import { getAllFiles } from '~helpers/folderStructureHelper';
+  import { getFilePriority } from '~helpers/priorityHelper';
   import {
     SESSION_COLUMN_UNITS,
     TRANSMISSION_COLUMN_FILE_STATS,
@@ -34,20 +35,13 @@
     return Math.round((file.bytes_completed / file.length) * 100);
   };
 
-  const getFilePriority = (fileStats) => {
-    if (!fileStats.wanted) {
-      return -2;
-    }
-    return fileStats.priority;
-  };
-
   const selectFile = (fileIndex) =>
     (selectedFiles = [...selectedFiles, fileIndex]);
   const unselectFile = (fileIndex) =>
     (selectedFiles = selectedFiles.filter((index) => index !== fileIndex));
 
-  const handleFileCheckbox = (fileIndex, event) => {
-    if (event.target.checked) {
+  const handleFileCheckbox = (fileIndex, checked) => {
+    if (checked) {
       selectFile(fileIndex);
       return;
     }
@@ -55,10 +49,10 @@
     unselectFile(fileIndex);
   };
 
-  const selectFolder = (event) => {
+  const selectFolder = (checked) => {
     const folderFileIndices = getAllFiles(structure).map((file) => file.index);
 
-    if (event.target.checked) {
+    if (checked) {
       selectedFiles = [...selectedFiles, ...folderFileIndices];
       return;
     }
@@ -77,7 +71,7 @@
 >
   <IconCheckbox
     checked={allChecked}
-    on:change={selectFolder}
+    onchange={selectFolder}
     iconName={iconName ?? (open ? 'FolderOpen' : 'FolderClosed')}
   />
   <div
@@ -105,9 +99,8 @@
       title={file.fileName}
     >
       <IconCheckbox
-        on:change={(event) => handleFileCheckbox(file.index, event)}
-        group={selectedFiles}
-        value={file.index}
+        onchange={(checked) => handleFileCheckbox(file.index, checked)}
+        checked={selectedFiles.includes(file.index)}
         iconName="File"
       />
       <div
@@ -126,8 +119,8 @@
           value={getFilePriority(
             $torrentDetails[TRANSMISSION_COLUMN_FILE_STATS][file.index]
           )}
-          allowDisabled={true}
-          on:click={onSingleFilePrioChange.bind(this, file.index)}
+          allowUnwanted={true}
+          onchange={(priority) => onSingleFilePrioChange(file.index, priority)}
         />
       </div>
     </div>

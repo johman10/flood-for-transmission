@@ -2,7 +2,6 @@
   import { fly } from 'svelte/transition';
   import { clickOutside, escapeKey } from '~helpers/attachments';
   import Icon from '~components/Icon';
-  // @ts-expect-error Button isn't migrated to TypeScript yet
   import Button from '~components/Button';
 
   type Option = {
@@ -69,7 +68,7 @@
     <div class="label" onclick={toggle}>{label}</div>
   {/if}
 
-  <Button on:click={toggle} priority="quaternary">
+  <Button onclick={toggle} priority="quaternary">
     <div class="content">
       {selectedLabel ?? placeholder}
     </div>

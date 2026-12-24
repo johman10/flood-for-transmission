@@ -68,7 +68,7 @@
     );
   };
 
-  const toggleAltSpeedEnabled = ({ detail: newAltSpeedEnabled }) => {
+  const toggleAltSpeedEnabled = (newAltSpeedEnabled) => {
     session.toggleAltSpeeds(newAltSpeedEnabled);
   };
 </script>
@@ -89,7 +89,7 @@
         Alternative speeds
         <Switch
           bind:checked={altSpeedEnabled}
-          on:change={toggleAltSpeedEnabled}
+          onchange={toggleAltSpeedEnabled}
         />
       </div>
     {/snippet}

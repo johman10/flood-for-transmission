@@ -3,7 +3,9 @@ import Transmission from '~helpers/Transmission';
 import type { Updater } from 'svelte/store';
 import type {
   JsonRpcSuccessResponse,
+  Priority,
   Torrent,
+  TorrentFileStats,
   TorrentId,
   TorrentSetData,
   TorrentSetResponse,
@@ -12,7 +14,11 @@ import type {
 const TORRENT_REQUEST_INTERVAL = 1000;
 const transmission = new Transmission();
 
-type TorrentPriority = -2 | -1 | 0 | 1;
+const PRIORITY_FIELDS = {
+  [-1]: 'priority_low',
+  0: 'priority_normal',
+  1: 'priority_high',
+} as const satisfies Record<Priority, keyof TorrentSetData>;
 
 class TorrentDetailsStore {
   // Empty until the first response comes in.
@@ -41,44 +47,27 @@ class TorrentDetailsStore {
     this.#state = {};
   }
 
-  setPriority(
+  setFilePriority(
     torrent: Torrent,
     fileIndices: number[],
-    priority: TorrentPriority
+    priority: Priority
   ): void {
-    const params: TorrentSetData = {};
+    // Setting a priority also makes unwanted files wanted again
+    this.#updateFiles(
+      torrent,
+      fileIndices,
+      { [PRIORITY_FIELDS[priority]]: fileIndices, files_wanted: fileIndices },
+      { priority, wanted: true }
+    );
+  }
 
-    switch (priority) {
-      case -2:
-        params.files_unwanted = fileIndices;
-        break;
-      case -1:
-        params.priority_low = fileIndices;
-        params.files_wanted = fileIndices;
-        break;
-      case 0:
-        params.priority_normal = fileIndices;
-        params.files_wanted = fileIndices;
-        break;
-      case 1:
-        params.priority_high = fileIndices;
-        params.files_wanted = fileIndices;
-        break;
-    }
-
-    transmission.setTorrents([torrent.id], params).catch(() => {
-      this.#state = torrent;
-    });
-
-    const newTorrent = structuredClone(torrent);
-    fileIndices.forEach((fileIndex) => {
-      const fileStat = newTorrent.file_stats?.[fileIndex];
-      if (!fileStat) return;
-
-      fileStat.priority = priority;
-      fileStat.wanted = priority !== -2;
-    });
-    this.#state = newTorrent;
+  setFilesUnwanted(torrent: Torrent, fileIndices: number[]): void {
+    this.#updateFiles(
+      torrent,
+      fileIndices,
+      { files_unwanted: fileIndices },
+      { wanted: false }
+    );
   }
 
   setTrackers(torrent: Torrent, trackerList: string): void {
@@ -104,6 +93,26 @@ class TorrentDetailsStore {
     };
 
     return promise;
+  }
+
+  #updateFiles(
+    torrent: Torrent,
+    fileIndices: number[],
+    params: TorrentSetData,
+    fileStats: Partial<TorrentFileStats>
+  ): void {
+    transmission.setTorrents([torrent.id], params).catch(() => {
+      this.#state = torrent;
+    });
+
+    this.#state = {
+      ...torrent,
+      file_stats: torrent.file_stats?.map((currentStats, index) =>
+        fileIndices.includes(index)
+          ? { ...currentStats, ...fileStats }
+          : currentStats
+      ),
+    };
   }
 
   #clearPollingTimeout(): void {

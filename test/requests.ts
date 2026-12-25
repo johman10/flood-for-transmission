@@ -10,6 +10,8 @@ type RpcRequest = JsonRpcRequest &
     headers: Headers;
   };
 
+type FakeRpcResponse = (request: RpcRequest) => ReturnType<FakeResponse>;
+
 const missingConfig: FakeResponse = () => new Response(null, { status: 404 });
 
 // What Transmission answers when it has no torrents
@@ -21,7 +23,7 @@ const getInitialState = () => ({
   configResponse: missingConfig,
   rpcUrl: RPC_URL,
   rpcRequests: [] as RpcRequest[],
-  rpcResponses: {} as Record<string, FakeResponse>,
+  rpcResponses: {} as Record<string, FakeRpcResponse>,
   rpcResults: EMPTY_RESULTS,
   sessionToken: 'token',
   unexpectedRequests: [] as string[],
@@ -53,7 +55,10 @@ export function setRpcResult(method: string, result: unknown): void {
 
 // For anything but a normal answer. The method is empty when the app asks for a
 // session token.
-export function setRpcResponse(method: string, response: FakeResponse): void {
+export function setRpcResponse(
+  method: string,
+  response: FakeRpcResponse
+): void {
   state.rpcResponses[method] = response;
 }
 
@@ -82,10 +87,11 @@ export const getUnexpectedRequests = (): string[] => state.unexpectedRequests;
 function answerRpc(init: RequestInit): Response | Promise<Response> {
   const body = JSON.parse(String(init.body)) as JsonRpcRequest;
   const headers = new Headers(init.headers);
-  state.rpcRequests.push({ ...body, headers, credentials: init.credentials });
+  const request = { ...body, headers, credentials: init.credentials };
+  state.rpcRequests.push(request);
 
   const response = state.rpcResponses[body.method];
-  if (response) return response();
+  if (response) return response(request);
 
   if (headers.get(SESSION_TOKEN_HEADER) !== state.sessionToken) {
     return new Response(null, {

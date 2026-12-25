@@ -14,7 +14,7 @@
 </script>
 
 <div class="checkbox">
-  <label for={id} tabindex="0">
+  <label for={id}>
     <input
       type="checkbox"
       id={id}
@@ -41,8 +41,9 @@
     transition: color 0.25s ease-in-out;
   }
 
+  /* Invisible instead of hidden, because it still has to get the focus */
   input {
-    visibility: hidden;
+    opacity: 0;
     position: absolute;
   }
 
@@ -75,13 +76,12 @@
     opacity: 1;
   }
 
-  .checkbox:focus,
   .checkbox:active {
     color: var(--color-checkbox-text-active);
   }
 
   .checkbox:active .indicator,
-  .checkbox:focus .indicator {
+  input:focus-visible + .indicator {
     background-color: var(--color-checkbox-background-active);
     border-color: var(--color-checkbox-border-active);
     fill: var(--color-checkbox-mark-active);

@@ -19,11 +19,13 @@
 
 <style>
   .icon-checkbox:hover > :global(.icon),
+  .icon-checkbox:has(:global(:focus-visible)) > :global(.icon),
   .icon-checkbox.selected > :global(.icon) {
     opacity: 0;
   }
 
   .icon-checkbox:hover > :global(.checkbox),
+  .icon-checkbox:has(:global(:focus-visible)) > :global(.checkbox),
   .icon-checkbox.selected > :global(.checkbox) {
     opacity: 1;
   }

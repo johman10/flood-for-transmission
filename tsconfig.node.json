@@ -6,5 +6,5 @@
     // Node runs these files by only removing the types
     "erasableSyntaxOnly": true
   },
-  "include": ["*.config.mts", "*.config.cts", "workbox-config.cts"]
+  "include": ["*.config.mts", "*.config.cts"]
 }

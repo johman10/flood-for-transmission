@@ -81,6 +81,14 @@ const config: RollupOptions = {
           dest: 'public',
           rename: 'config.json.defaults',
         },
+        {
+          src: 'src/index.html',
+          dest: 'public',
+          // Transmission lets browsers cache every file for a day. With a new
+          // version in the links, a refresh is enough to get the new files.
+          transform: (contents) =>
+            contents.toString().replaceAll('__VERSION__', String(Date.now())),
+        },
       ],
     }),
 

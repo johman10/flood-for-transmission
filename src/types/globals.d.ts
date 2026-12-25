@@ -7,3 +7,6 @@ declare const __TRANSMISSION_PATH__: string | undefined;
 declare const __TRANSMISSION_PASSWORD__: string | undefined;
 declare const __TRANSMISSION_SSL__: boolean;
 declare const __ENV__: 'production' | 'development';
+
+// Handled by rollup-plugin-css-only
+declare module '*.css';

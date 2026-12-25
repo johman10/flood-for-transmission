@@ -61,7 +61,7 @@
 <svelte:window onresize={close} onscrollcapture={close} />
 
 <div
-  class="select"
+  class={['select', { open }]}
   bind:this={selectElement}
   {@attach clickOutside(close)}
   {@attach open && escapeKey(close)}
@@ -117,6 +117,18 @@
     align-items: center;
     padding: 0;
     width: 100%;
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+  }
+
+  /* Looks like an input that has the focus */
+  .select.open > :global(.button),
+  .select > :global(.button:focus-visible) {
+    background-color: var(--color-input-background-active);
+    border-color: var(--color-input-border-active);
+    color: var(--color-input-text-active);
+    outline: none;
   }
 
   .label {

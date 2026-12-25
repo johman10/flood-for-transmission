@@ -1,9 +1,9 @@
 {
   "name": "svelte-app",
   "scripts": {
-    "build": "rm -rf public/build && rollup -c rollup.config.mts --silent",
-    "start": "rollup -c rollup.config.mts -w",
-    "serve": "sirv public",
+    "build": "vite build",
+    "start": "vite",
+    "preview": "vite preview",
     "lint": "eslint \"./{src,test}/**/*.{js,svelte,ts}\"",
     "lint:fix": "npm run lint -- --fix",
     "test": "vitest run",
@@ -12,24 +12,13 @@
     "prettier:check": "prettier --check \"./{src,test}/**/*.{js,svelte,ts}\""
   },
   "devDependencies": {
-    "@babel/core": "8.1.9",
-    "@babel/preset-env": "8.1.5",
-    "@babel/preset-typescript": "8.1.8",
     "@eslint/js": "10.0.1",
-    "@rollup/plugin-alias": "6.1.0",
-    "@rollup/plugin-babel": "7.2.1",
-    "@rollup/plugin-commonjs": "29.1.2",
-    "@rollup/plugin-json": "6.2.0",
-    "@rollup/plugin-node-resolve": "16.1.0",
-    "@rollup/plugin-replace": "6.1.0",
-    "@rollup/plugin-terser": "1.1.0",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@types/d3-array": "3.2.2",
     "@types/d3-scale": "4.0.9",
     "@types/d3-shape": "3.2.0",
     "@types/node": "26.6.12",
     "@typescript-eslint/parser": "8.77.0",
-    "dotenv": "18.0.10",
     "eslint": "10.17.0",
     "eslint-plugin-svelte": "3.24.1",
     "git-cliff": "2.14.2",
@@ -37,11 +26,6 @@
     "jsdom": "31.3.0",
     "prettier": "3.10.3",
     "prettier-plugin-svelte": "4.2.0",
-    "rollup": "5.2.1",
-    "rollup-plugin-copy": "3.5.0",
-    "rollup-plugin-css-only": "4.5.5",
-    "rollup-plugin-livereload": "2.0.5",
-    "rollup-plugin-svelte": "7.2.3",
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",
     "svelte-eslint-parser": "1.13.0",
@@ -52,15 +36,6 @@
   "dependencies": {
     "d3-array": "^3.2.5",
     "d3-scale": "^4.0.3",
-    "d3-shape": "^3.2.1",
-    "sirv-cli": "^3.0.1"
-  },
-  "overrides": {
-    "@rollup/plugin-babel": {
-      "@babel/core": "$@babel/core"
-    },
-    "rollup-plugin-css-only": {
-      "rollup": "$rollup"
-    }
+    "d3-shape": "^3.2.1"
   }
 }

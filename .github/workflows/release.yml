@@ -62,13 +62,16 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Run tests
+        run: npm test
+
       - name: Build
         run: npm run build
 
       # The README and other projects depend on these names
       - name: Pack the files
         run: |
-          cp -r public flood-for-transmission
+          cp -r dist flood-for-transmission
           zip -qr flood-for-transmission.zip flood-for-transmission
           tar -czf flood-for-transmission.tar.gz flood-for-transmission
 

@@ -1,12 +1,11 @@
 /node_modules/
-/public/build/
-/public/index.html
+/dist/
 /public/config.json
-/public/config.json.defaults
 
 .DS_Store
 
 .env
+*.local
 
 public.zip
 

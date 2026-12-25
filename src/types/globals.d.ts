@@ -1,13 +1,18 @@
 /// <reference types="svelte" />
+/// <reference types="vite/client" />
 
-declare const __TRANSMISSION_HOST__: string | undefined;
-declare const __TRANSMISSION_PORT__: string | undefined;
-declare const __TRANSMISSION_USERNAME__: string | undefined;
-declare const __TRANSMISSION_PATH__: string | undefined;
-declare const __TRANSMISSION_PASSWORD__: string | undefined;
-declare const __TRANSMISSION_SSL__: boolean;
-declare const __ENV__: 'production' | 'development';
-declare const __VERSION__: string | undefined;
+interface ViteTypeOptions {
+  // Makes a typo in the name of a variable an error
+  strictImportMetaEnv: unknown;
+}
 
-// Handled by rollup-plugin-css-only
-declare module '*.css';
+interface ImportMetaEnv {
+  readonly TRANSMISSION_HOST?: string;
+  readonly TRANSMISSION_PORT?: string;
+  readonly TRANSMISSION_USERNAME?: string;
+  readonly TRANSMISSION_PATH?: string;
+  readonly TRANSMISSION_PASSWORD?: string;
+  readonly TRANSMISSION_SSL?: string;
+  // Only set by the release workflow, for example v2.0.0
+  readonly VERSION?: string;
+}

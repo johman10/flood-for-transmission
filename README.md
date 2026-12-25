@@ -100,9 +100,25 @@ To update follow the following steps (feel free to write a cron job script for t
 1. Run `npm start`.
 1. Access the UI in your browser. Defaults to `localhost:8080`.
 
-Before you open a pull request, check your changes with `npm run typecheck` and `npm run lint`.
+Before you open a pull request, format your code with `npm run prettier`, and check your changes with `npm run typecheck` and `npm run lint`.
 
 Do you want to add an option? See [Adding an option](docs/adding-an-option.md).
+
+#### Pull request titles
+
+The title and description of a pull request become one commit. The version number and the release notes are based on that commit, so the title has to follow [Conventional Commits](https://www.conventionalcommits.org). For example: `fix: keep the list when a tracker URL is broken`.
+
+| Title starts with | Use it for | Heading in the release notes |
+| --- | --- | --- |
+| `feat:` | Something new | New |
+| `fix:` | A bug that is solved | Fixed |
+| `perf:` | Something that got faster | Faster |
+| `chore(deps):` | Updated dependencies | Dependencies |
+| `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `revert:`, `style:`, `test:` | Everything else | Other changes |
+
+Does someone have to do something after updating, or do they lose something they had? Then it's a [breaking change](GLOSSARY.md). Add a `!` before the colon, for example `feat!: require Transmission 4.1.0`. If the title doesn't say what people have to do, add a separate paragraph to the description that starts with `BREAKING CHANGE: `. It ends up in the release notes.
+
+You can name the commits in your branch however you like.
 
 If you're running Transmission on a different machine behind Nginx or similar you may have to allow for CORS request. You can do this by adding the code below to your Transmission location block.
 

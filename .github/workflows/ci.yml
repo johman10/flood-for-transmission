@@ -6,6 +6,9 @@ on:
     types: [opened, synchronize]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   # Set the job key. The key is displayed as the job name
   # when a job name is not provided
@@ -18,7 +21,7 @@ jobs:
     steps:
       # Checks out a copy of your repository on the ubuntu-latest machine
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         with:
           # Use head SHA for forked PRs, otherwise use head_ref for internal PRs
           ref: ${{ github.event.pull_request.head.sha || github.head_ref }}
@@ -52,9 +55,9 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Prettify code
-        uses: creyD/prettier_action@v3.1
-        with:
-          prettier_options: --write ./src/**/*.{js,svelte,ts}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check formatting
+        run: |
+          if ! npm run prettier:check; then
+            echo "::error::Run 'npm run prettier' to fix the formatting."
+            exit 1
+          fi

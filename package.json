@@ -1,6 +1,5 @@
 {
   "name": "svelte-app",
-  "version": "1.0.0",
   "scripts": {
     "build": "rm -rf public/build && rollup -c rollup.config.mts --silent",
     "start": "rollup -c rollup.config.mts -w",
@@ -8,7 +7,8 @@
     "lint": "eslint \"./src/**/*.{js,svelte,ts}\"",
     "lint:fix": "npm run lint -- --fix",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --project ./tsconfig.node.json",
-    "prettier": "prettier --write \"./src/**/*.{js,svelte,ts}\""
+    "prettier": "prettier --write \"./src/**/*.{js,svelte,ts}\"",
+    "prettier:check": "prettier --check \"./src/**/*.{js,svelte,ts}\""
   },
   "devDependencies": {
     "@babel/core": "^8.1.9",
@@ -30,6 +30,7 @@
     "dotenv": "^18.0.10",
     "eslint": "^10.17.0",
     "eslint-plugin-svelte": "^3.24.1",
+    "git-cliff": "^2.14.2",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",

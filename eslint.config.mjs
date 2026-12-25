@@ -18,6 +18,7 @@ export default [
         __TRANSMISSION_PASSWORD__: 'readonly',
         __TRANSMISSION_SSL__: 'readonly',
         __ENV__: 'readonly',
+        __VERSION__: 'readonly',
       },
       ecmaVersion: 2021,
       sourceType: 'module',

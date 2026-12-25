@@ -84,10 +84,12 @@ const config: RollupOptions = {
         {
           src: 'src/index.html',
           dest: 'public',
-          // Transmission lets browsers cache every file for a day. With a new
-          // version in the links, a refresh is enough to get the new files.
+          // Transmission lets browsers cache every file for a day. With the time
+          // of the build in the links, a refresh is enough to get the new files.
           transform: (contents) =>
-            contents.toString().replaceAll('__VERSION__', String(Date.now())),
+            contents
+              .toString()
+              .replaceAll('__BUILD_TIME__', String(Date.now())),
         },
       ],
     }),
@@ -145,6 +147,10 @@ const config: RollupOptions = {
         : undefined,
       __TRANSMISSION_SSL__: process.env.TRANSMISSION_SSL === 'true',
       __ENV__: production ? '"production"' : '"development"',
+      // Only set by the release workflow, for example v2.0.0
+      __VERSION__: process.env.VERSION
+        ? `"${process.env.VERSION}"`
+        : undefined,
     }),
 
     // In dev mode, call `npm run start` once

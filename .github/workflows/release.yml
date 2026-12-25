@@ -1,66 +1,94 @@
-name: 'Release'
+name: Release
 
+# Makes a draft, see docs/releasing.md
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: Only for the first release with this workflow, for example v2.0.0. Leave it empty to work it out from the commits.
+        required: false
+
+permissions:
+  contents: write
+
+concurrency: release
 
 jobs:
   release:
-    name: 'Release'
-    runs-on: 'ubuntu-latest'
+    name: Release
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Set tag var
+      - name: Only release from master
+        if: github.ref != 'refs/heads/master'
         run: |
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-          echo "tag_name=$TAG_NAME" >> $GITHUB_ENV
-      # Checks out a copy of your repository on the ubuntu-latest machine
+          echo "::error::Start this workflow from master."
+          exit 1
+
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         with:
-          # Make sure the actual branch is checked out when running on pull requests
-          ref: ${{ github.head_ref }}
+          # The version and the notes need all commits and tags
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .tool-versions
-
-      - name: Cache node modules
-        uses: actions/cache@v4
-        env:
-          cache-name: cache-node-modules
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-build-${{ env.cache-name }}-
-            ${{ runner.os }}-build-
-            ${{ runner.os }}-
 
       - name: Install modules
         run: npm ci
 
+      # Every later step can use $VERSION, including the build
+      - name: Work out the version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version="${INPUT_VERSION:-$(npx git-cliff --offline --unreleased --bumped-version)}"
+          if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$version' is not a version like v2.0.0."
+            exit 1
+          fi
+          if git rev-parse --quiet --verify "refs/tags/$version" > /dev/null; then
+            echo "::error::$version already exists, so there is nothing new to release."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run ESLint
+        run: npm run lint
+
       - name: Build
         run: npm run build
 
-      - name: Copy public
-        run: cp -r public flood-for-transmission
+      # The README and other projects depend on these names
+      - name: Pack the files
+        run: |
+          cp -r public flood-for-transmission
+          zip -qr flood-for-transmission.zip flood-for-transmission
+          tar -czf flood-for-transmission.tar.gz flood-for-transmission
 
-      - name: Zip release
-        run: zip -r flood-for-transmission.zip flood-for-transmission
+      - name: Write the notes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npx git-cliff --unreleased --tag "$VERSION" --output notes.md
 
-      - name: Tar release
-        run: tar -czvf flood-for-transmission.tar.gz flood-for-transmission
-
-      - name: Release
-        uses: 'marvinpinto/action-automatic-releases@latest'
-        with:
-          repo_token: '${{ secrets.GITHUB_TOKEN }}'
-          prerelease: false
-          title: '${{ env.tag_name }}'
-          files: |
-            flood-for-transmission.zip
-            flood-for-transmission.tar.gz
+      - name: Replace the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft) | .id' > drafts.txt
+          while read -r id; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done < drafts.txt
+          gh release create "$VERSION" \
+            flood-for-transmission.zip \
+            flood-for-transmission.tar.gz \
+            --draft \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes-file notes.md

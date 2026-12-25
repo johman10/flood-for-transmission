@@ -21,6 +21,17 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
 
 Every option must be available in both `config.json` and the UI. Follow `docs/adding-an-option.md`.
 
+## Pull requests and releases
+
+The version and the release notes are made from the commits on `master`. Pull requests are squashed, so their title and description become that commit.
+
+- Titles follow Conventional Commits, for example `fix: keep the list when a tracker URL is broken`. Use `chore(deps)` for dependencies. Write the title for the people who use the app.
+- A breaking change, as defined in `GLOSSARY.md`, gets a `!` before the colon. If the title doesn't say what people have to do, add a paragraph to the description that starts with `BREAKING CHANGE: `, with an empty line above and below it.
+- Commits inside a branch don't need this format.
+- The version only exists as a git tag. Don't add it to `package.json`.
+
+See "Pull request titles" in `README.md` for the headings, and `docs/releasing.md` for making a release.
+
 ## Agent skills
 
 ### Issue tracker

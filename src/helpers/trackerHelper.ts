@@ -21,6 +21,15 @@ export function trackerStripper(trackerUrl: string): string | null {
   return hostname.split('.').slice(-2).join('.');
 }
 
+// The domain of every tracker once. Transmission returns the trackers by
+// priority, so the most important one is first.
+export function getTrackerDomains(trackers: TorrentTracker[]): string[] {
+  const domains = trackers
+    .map(({ announce }) => trackerStripper(announce))
+    .filter((domain) => domain !== null);
+  return [...new Set(domains)];
+}
+
 // The highest count of all trackers, or undefined when none of them knows it
 export function getHighestPeerCount(
   trackerStats: TorrentTrackerStats[] | undefined,

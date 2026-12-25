@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   getHighestPeerCount,
   getNewTrackerError,
+  getTrackerDomains,
   getTrackerList,
   getTrackerListError,
   getTrackerStatus,
@@ -27,6 +28,18 @@ describe('trackerStripper', () => {
   ])('"%s" is %s', (url, domain) => {
     expect(trackerStripper(url)).toBe(domain);
   });
+});
+
+test('getTrackerDomains keeps the order, without duplicates and invalid URLs', () => {
+  const trackers = [
+    'https://b.com/announce',
+    'invalid',
+    'https://tracker.a.com/announce',
+    'udp://tracker.b.com/announce',
+  ].map((announce) => createTracker({ announce }));
+
+  expect(getTrackerDomains(trackers)).toEqual(['b.com', 'a.com']);
+  expect(getTrackerDomains([])).toEqual([]);
 });
 
 describe('getHighestPeerCount', () => {

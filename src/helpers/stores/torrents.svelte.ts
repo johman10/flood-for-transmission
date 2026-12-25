@@ -24,7 +24,7 @@ import { alerts } from '~helpers/stores/alerts.svelte';
 import { columns } from '~helpers/stores/columns.svelte';
 import { filters } from '~helpers/stores/filters.svelte';
 import { sorting } from '~helpers/stores/sorting.svelte';
-import { getHighestPeerCount, trackerStripper } from '~helpers/trackerHelper';
+import { getHighestPeerCount, getTrackerDomains } from '~helpers/trackerHelper';
 import { RATIO_INFINITE } from '~helpers/ratioHelper';
 import type {
   AddTorrentArguments,
@@ -76,7 +76,10 @@ function getSortValue(
     );
   }
 
-  const value = torrent[column];
+  const value =
+    column === TRANSMISSION_COLUMN.TRACKERS
+      ? getTrackerDomains(torrent[column])
+      : torrent[column];
   if (value === undefined || value === null) return undefined;
 
   // Transmission ETA less than 0 is unknown/infinity so mimic that behaviour.
@@ -89,8 +92,9 @@ function getSortValue(
     return Number.MAX_SAFE_INTEGER;
   }
 
-  if (typeof value === 'string') return value.toLowerCase();
-  if (typeof value === 'object') return String(value);
+  if (typeof value === 'string' || typeof value === 'object') {
+    return String(value).toLowerCase();
+  }
   return Number(value);
 }
 
@@ -167,13 +171,9 @@ class TorrentsStore {
   });
 
   readonly trackers: string[] = $derived.by(() => {
-    const trackers = this.#state
-      .flatMap((torrent) =>
-        torrent[TRANSMISSION_COLUMN.TRACKERS].map(({ announce }) =>
-          trackerStripper(announce)
-        )
-      )
-      .filter((tracker) => tracker !== null);
+    const trackers = this.#state.flatMap((torrent) =>
+      getTrackerDomains(torrent[TRANSMISSION_COLUMN.TRACKERS])
+    );
     return [...new Set(trackers)].sort();
   });
 

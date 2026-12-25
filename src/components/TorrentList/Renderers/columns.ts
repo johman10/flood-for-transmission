@@ -18,7 +18,7 @@ import {
 import { STATUSES } from '~helpers/constants/statuses';
 import { getProgress } from '~helpers/progressHelper';
 import { formatRatio } from '~helpers/ratioHelper';
-import { getHighestPeerCount, trackerStripper } from '~helpers/trackerHelper';
+import { getHighestPeerCount, getTrackerDomains } from '~helpers/trackerHelper';
 import type { SessionUnits, Torrent } from '~types/transmission';
 
 type CellContext = {
@@ -61,13 +61,6 @@ const sizeCell = (
 
 const dateCell = (getValue: (torrent: Torrent) => number | undefined): Cell =>
   cell(DateRenderer, ({ torrent }) => ({ value: getValue(torrent) }));
-
-const getTrackers = (torrent: Torrent): string => {
-  const trackers = torrent[TRANSMISSION_COLUMN.TRACKERS]
-    .map(({ announce }) => trackerStripper(announce))
-    .filter((tracker) => tracker !== null);
-  return [...new Set(trackers)].sort().join(', ');
-};
 
 const getRatio = (torrent: Torrent): string | undefined => {
   const ratio = torrent[TRANSMISSION_COLUMN.RATIO];
@@ -158,7 +151,9 @@ export const CELLS: Record<UiColumnId, Cell> = {
         'seeder_count'
       ) ?? '-'
   ),
-  [UI_COLUMN.TRACKERS.id]: textCell(getTrackers),
+  [UI_COLUMN.TRACKERS.id]: textCell((torrent) =>
+    getTrackerDomains(torrent[TRANSMISSION_COLUMN.TRACKERS]).join(', ')
+  ),
   [UI_COLUMN.UPLOAD_SPEED.id]: sizeCell(
     (torrent) => torrent[TRANSMISSION_COLUMN.UPLOAD_RATE],
     { isSpeed: true, isUpload: true }

@@ -18,7 +18,7 @@ const convert = (value: number, perSize: number, startUnit: SizeUnit): Size => {
   let sizeIndex = SIZES.indexOf(startUnit);
   let sizeValue = value;
 
-  while (sizeValue >= perSize && sizeIndex < SIZES.length - 1) {
+  while (roundSize(sizeValue) >= perSize && sizeIndex < SIZES.length - 1) {
     sizeIndex += 1;
     sizeValue /= perSize;
   }

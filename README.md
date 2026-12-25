@@ -112,13 +112,13 @@ Do you want to add an option? See [Adding an option](docs/adding-an-option.md).
 
 The title and description of a pull request become one commit. The version number and the release notes are based on that commit, so the title has to follow [Conventional Commits](https://www.conventionalcommits.org). For example: `fix: keep the list when a tracker URL is broken`.
 
-| Title starts with | Use it for | Heading in the release notes |
-| --- | --- | --- |
-| `feat:` | Something new | New |
-| `fix:` | A bug that is solved | Fixed |
-| `perf:` | Something that got faster | Faster |
-| `chore(deps):` | Updated dependencies | Dependencies |
-| `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `revert:`, `style:`, `test:` | Everything else | Other changes |
+| Title starts with                                                             | Use it for                | Heading in the release notes |
+| ----------------------------------------------------------------------------- | ------------------------- | ---------------------------- |
+| `feat:`                                                                       | Something new             | New                          |
+| `fix:`                                                                        | A bug that is solved      | Fixed                        |
+| `perf:`                                                                       | Something that got faster | Faster                       |
+| `chore(deps):`                                                                | Updated dependencies      | Dependencies                 |
+| `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `revert:`, `style:`, `test:` | Everything else           | Other changes                |
 
 Does someone who installs or packages the app have to do something after updating, or do they lose something they had? Then it's a [breaking change](GLOSSARY.md). Add a `!` before the colon, for example `feat!: require Transmission 4.1.0`. If the title doesn't say what people have to do, add a separate paragraph to the description that starts with `BREAKING CHANGE: `. It ends up in the release notes.
 

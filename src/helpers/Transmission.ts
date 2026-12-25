@@ -24,18 +24,19 @@ const SESSION_TOKEN_HEADER = 'X-Transmission-Session-Id';
 // Thrown when Transmission is older than 4.1.0, which doesn't know JSON-RPC
 export class UnsupportedVersionError extends Error {}
 
-let transmission: Transmission | undefined;
 let requestId = 0;
 
 export default class Transmission {
+  static #instance: Transmission | undefined;
+
   #authorizationHeader: string | null = null;
   #sessionToken: string | null = null;
   #tokenRequest: Promise<void> | undefined;
   #url = '../rpc';
 
   constructor() {
-    if (transmission) {
-      return transmission;
+    if (Transmission.#instance) {
+      return Transmission.#instance;
     }
 
     // Only set for development, the released app is served by Transmission itself
@@ -53,7 +54,7 @@ export default class Transmission {
       )}`;
     }
 
-    transmission = this;
+    Transmission.#instance = this;
   }
 
   #request(

@@ -109,26 +109,26 @@
     title="Filter by status"
     options={statusOptions}
     selected={filters.value.status}
-    onselect={(status) => setFilter('status', status)}
+    onselect={(status: StatusFilter | null) => setFilter('status', status)}
   />
   <FilterList
     title="Filter by priority"
     options={priorityOptions}
     selected={filters.value.priority}
-    onselect={(priority) => setFilter('priority', priority)}
+    onselect={(priority: Priority | null) => setFilter('priority', priority)}
   />
   <FilterList
     title="Filter by label"
     options={labelOptions}
     selected={filters.value.label}
-    onselect={(label) => setFilter('label', label)}
+    onselect={(label: LabelFilter | null) => setFilter('label', label)}
     limit={LABELS_LIMIT}
   />
   <FilterList
     title="Filter by tracker"
     options={trackerOptions}
     selected={filters.value.tracker}
-    onselect={(tracker) => setFilter('tracker', tracker)}
+    onselect={(tracker: string | null) => setFilter('tracker', tracker)}
     limit={TRACKERS_LIMIT}
   />
 </div>

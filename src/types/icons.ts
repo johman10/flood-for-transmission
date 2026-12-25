@@ -1,10 +1,42 @@
-import type { ComponentProps } from 'svelte';
 import type { MouseEventHandler } from 'svelte/elements';
-import type Icon from '~components/Icon';
 
 export type IconProps = {
   viewBox: string;
   onclick?: MouseEventHandler<SVGSVGElement>;
 };
 
-export type IconName = ComponentProps<typeof Icon>['name'];
+export type IconName =
+  | 'Active'
+  | 'Add'
+  | 'All'
+  | 'CheckAllIcon'
+  | 'CheckboxCheckmark'
+  | 'Checkmark'
+  | 'Chevron'
+  | 'CircleCheckmarkIcon'
+  | 'CircleExclamationIcon'
+  | 'Close'
+  | 'Completed'
+  | 'Disk'
+  | 'Download'
+  | 'DownloadSmall'
+  | 'DragHandle'
+  | 'ErrorIcon'
+  | 'ETA'
+  | 'File'
+  | 'Files'
+  | 'FolderClosed'
+  | 'FolderOpen'
+  | 'InfinityIcon'
+  | 'InformationIcon'
+  | 'Limits'
+  | 'MenuIcon'
+  | 'RatioIcon'
+  | 'Remove'
+  | 'Search'
+  | 'SeedsIcon'
+  | 'SettingsIcon'
+  | 'SpinnerIcon'
+  | 'StartIcon'
+  | 'StopIcon'
+  | 'Upload';

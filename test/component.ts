@@ -6,7 +6,7 @@ import type EffectComponent from '~test/Component.svelte';
 // Like `() => import('~components/Input')`. Imported again for every test,
 // because the stores of every test have their own copy of Svelte.
 type LoadComponent<Props extends object> = () => Promise<{
-  default: Component<Props, any, any>;
+  default: Component<Props>;
 }>;
 
 // Returns the functions of Testing Library to find elements on the page, a user

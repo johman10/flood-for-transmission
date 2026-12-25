@@ -9,7 +9,8 @@ const toBase64 = (file: File): Promise<string> => {
     reader.readAsDataURL(file);
     // The result is always a string when reading as data URL.
     reader.onload = () => resolve((reader.result as string).split(',')[1]);
-    reader.onerror = (error) => reject(error);
+    reader.onerror = () =>
+      reject(new Error(`Failed to read ${file.name}`, { cause: reader.error }));
   });
 };
 

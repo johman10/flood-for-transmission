@@ -42,7 +42,8 @@ export class LocalStorageStore<T> {
 
     window.localStorage.setItem(this.#storageKey, serializedValue);
     // A copy, because a form can keep changing the value it passed
-    this.#state = $state.snapshot(value) as T;
+    const copy: unknown = $state.snapshot(value);
+    this.#state = copy as T;
   }
 
   update(updater: (value: T) => T): void {

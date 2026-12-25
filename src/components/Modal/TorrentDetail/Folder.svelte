@@ -66,7 +66,7 @@
 >
   <IconCheckbox
     checked={allSelected}
-    onchange={(checked) => onselect(fileIndices, checked)}
+    onchange={(checked: boolean) => onselect(fileIndices, checked)}
     iconName={iconName}
   />
   <div
@@ -98,7 +98,7 @@
       title={file.fileName}
     >
       <IconCheckbox
-        onchange={(checked) => onselect([file.index], checked)}
+        onchange={(checked: boolean) => onselect([file.index], checked)}
         checked={selected}
         iconName="File"
       />
@@ -111,7 +111,8 @@
         <PriorityIndicator
           value={getFilePriority(fileStats[file.index])}
           allowUnwanted
-          onchange={(priority) => onprioritychange(file.index, priority)}
+          onchange={(priority: FilePriority) =>
+            onprioritychange(file.index, priority)}
         />
       </div>
     </div>

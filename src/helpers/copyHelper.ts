@@ -14,7 +14,12 @@ export function copyToClipboard(textToCopy: string): Promise<void> {
     document.body.appendChild(textArea);
     textArea.focus();
     textArea.select();
-    document.execCommand('copy') ? resolve() : reject();
+    const isCopied = document.execCommand('copy');
     textArea.remove();
+    if (isCopied) {
+      resolve();
+    } else {
+      reject(new Error("The browser didn't copy the text"));
+    }
   });
 }

@@ -87,7 +87,7 @@
       style:left="{position.left}px"
       style:top="{position.top}px"
       style:width="{position.width}px"
-      {@attach (node) => node.showPopover()}
+      {@attach (node: HTMLElement) => node.showPopover()}
       transition:fly={{ duration: 125, y: -20 }}
     >
       {#each options as option (option.value)}

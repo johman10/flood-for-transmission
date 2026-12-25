@@ -85,7 +85,7 @@ export const getUnexpectedRequests = (): string[] => state.unexpectedRequests;
 // Follows the rules of Transmission: a request without the right session token
 // is refused, and the answer has the token to use
 function answerRpc(init: RequestInit): Response | Promise<Response> {
-  const body = JSON.parse(String(init.body)) as JsonRpcRequest;
+  const body = JSON.parse(init.body as string) as JsonRpcRequest;
   const headers = new Headers(init.headers);
   const request = { ...body, headers, credentials: init.credentials };
   state.rpcRequests.push(request);

@@ -4,6 +4,7 @@
   import Input from '~components/Input';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { minutesToTime, timeToMinutes } from '~helpers/timeHelper';
+  import type { SettingsValues } from '~types/settings';
   import Header from '~components/Modal/Settings/Header.svelte';
   import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
 
@@ -20,6 +21,7 @@
     SESSION_COLUMN.ALT_SPEED_TIME_END,
     SESSION_COLUMN.ALT_SPEED_TIME_DAY,
   ] as const;
+  type Column = (typeof COLUMNS)[number];
 
   const toTime = (minutes: number | null) =>
     minutes === null ? null : minutesToTime(minutes);
@@ -28,7 +30,7 @@
 </script>
 
 <TransmissionSettingsForm name="speed" columns={COLUMNS}>
-  {#snippet children(values)}
+  {#snippet children(values: SettingsValues<Column>)}
     <Header text="Speed Limits" />
     <Checkbox
       bind:checked={values[SESSION_COLUMN.SPEED_LIMIT_UP_ENABLED]}
@@ -81,7 +83,7 @@
     <Input
       bind:value={
         () => toTime(values[SESSION_COLUMN.ALT_SPEED_TIME_BEGIN]),
-        (time) =>
+        (time: string | null) =>
           (values[SESSION_COLUMN.ALT_SPEED_TIME_BEGIN] = toMinutes(time))
       }
       label="From"
@@ -91,7 +93,8 @@
     <Input
       bind:value={
         () => toTime(values[SESSION_COLUMN.ALT_SPEED_TIME_END]),
-        (time) => (values[SESSION_COLUMN.ALT_SPEED_TIME_END] = toMinutes(time))
+        (time: string | null) =>
+          (values[SESSION_COLUMN.ALT_SPEED_TIME_END] = toMinutes(time))
       }
       label="To"
       type="time"

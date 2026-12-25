@@ -13,6 +13,7 @@
   import { formatRatio } from '~helpers/ratioHelper';
   import { getSize, getSpeed } from '~helpers/sizeHelper';
   import { alerts, getTorrentDetails, session } from '~helpers/stores';
+  import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
   import { getNameError } from '~helpers/torrentHelper';
   import type { Priority } from '~types/transmission';
   import TorrentData from './TorrentData.svelte';
@@ -34,6 +35,7 @@
     TRANSMISSION_COLUMN.RECHECK_PROGRESS,
     TRANSMISSION_COLUMN.ERROR,
   ] as const;
+  type Column = (typeof COLUMNS)[number];
 
   // Undefined when the name isn't being edited
   let newName = $state<string>();
@@ -83,7 +85,7 @@
 
 <div class="header">
   <TorrentData columns={COLUMNS}>
-    {#snippet children(torrent)}
+    {#snippet children(torrent: LoadedTorrent<Column>)}
       {const name = $derived(torrent[TRANSMISSION_COLUMN.NAME])}
       {const isStopped = $derived(
         STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]] === STATUS_STOPPED

@@ -13,9 +13,9 @@ function createInitialRateData(): RateData {
   const currentTimestamp = Date.now();
 
   return {
-    upload: new Array(DATA_POINTS).fill(0),
-    download: new Array(DATA_POINTS).fill(0),
-    timestamps: new Array(DATA_POINTS)
+    upload: new Array<number>(DATA_POINTS).fill(0),
+    download: new Array<number>(DATA_POINTS).fill(0),
+    timestamps: new Array<number>(DATA_POINTS)
       .fill(currentTimestamp)
       .map((value, index) => value - (DATA_POINTS - index) * SAMPLE_INTERVAL),
   };

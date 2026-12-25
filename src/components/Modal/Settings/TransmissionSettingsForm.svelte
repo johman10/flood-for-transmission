@@ -3,13 +3,11 @@
   import Button from '~components/Button';
   import Icon from '~components/Icon';
   import { session } from '~helpers/stores';
-  import type { SettingsValues } from '~types/settings';
+  import type { SaveSettings, SettingsValues } from '~types/settings';
   import type { SessionColumn, SessionUpdate } from '~types/transmission';
   import SettingsForm from './SettingsForm.svelte';
 
   type Values = SettingsValues<Column>;
-  // Saves the given settings, as far as those changed
-  type Save = (columns: readonly Column[]) => Promise<void>;
 
   type Props = {
     // Used in the messages, for example "speed"
@@ -18,7 +16,7 @@
     // Also loaded into the session, but can't be changed
     readonlyColumns?: readonly SessionColumn[];
     onsave?: (changes: SessionUpdate) => void;
-    children: Snippet<[Values, Save]>;
+    children: Snippet<[Values, SaveSettings<Column>]>;
   };
 
   let {
@@ -54,7 +52,7 @@
   const isEqual = (a: unknown, b: unknown) =>
     JSON.stringify(a) === JSON.stringify(b);
 
-  const save: Save = async (columnsToSave) => {
+  const save: SaveSettings<Column> = async (columnsToSave) => {
     if (!values || !savedValues) return;
 
     // The props are gone when another page is opened in the meantime
@@ -65,7 +63,8 @@
       if (values[column] === null) values[column] = savedValues[column];
       // Unchanged settings could be changed somewhere else in the meantime
       if (!isEqual(values[column], savedValues[column])) {
-        changes[column] = $state.snapshot(values[column]) as Values[Column];
+        const value: unknown = $state.snapshot(values[column]);
+        changes[column] = value as Values[Column];
       }
     }
     if (!Object.keys(changes).length) return;

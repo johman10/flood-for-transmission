@@ -1,4 +1,11 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+  type MockInstance,
+} from 'vitest';
 import {
   addTorrents,
   areAllFilesValid,
@@ -36,15 +43,15 @@ describe('getFileAddBody', () => {
   test('fails when a file cannot be read', async () => {
     vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(
       function (this: FileReader) {
-        queueMicrotask(() =>
-          this.onerror?.(new ProgressEvent('error') as never)
-        );
+        queueMicrotask(() => {
+          this.onerror?.(new ProgressEvent('error') as never);
+        });
       }
     );
 
     await expect(
       getFileAddBody([createFile('a.torrent')], true, '/')
-    ).rejects.toBeDefined();
+    ).rejects.toThrow('Failed to read a.torrent');
   });
 });
 
@@ -60,8 +67,10 @@ describe('addTorrents', () => {
   };
   type Outcome = keyof typeof RESPONSES;
 
+  let addAlert: MockInstance<typeof alerts.add>;
+
   beforeEach(() => {
-    vi.spyOn(alerts, 'add').mockImplementation(() => {});
+    addAlert = vi.spyOn(alerts, 'add').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -81,7 +90,7 @@ describe('addTorrents', () => {
   ])('%j', async (outcomes, message) => {
     await add(outcomes);
 
-    expect(alerts.add).toHaveBeenCalledExactlyOnceWith(message);
+    expect(addAlert).toHaveBeenCalledExactlyOnceWith(message);
   });
 
   test.each<[Outcome[], string]>([
@@ -101,7 +110,7 @@ describe('addTorrents', () => {
   ])('%j', async (outcomes, message) => {
     await add(outcomes);
 
-    expect(alerts.add).toHaveBeenCalledExactlyOnceWith(message, 'negative');
+    expect(addAlert).toHaveBeenCalledExactlyOnceWith(message, 'negative');
   });
 
   test('adds the other torrents when one file is empty', async () => {
@@ -111,7 +120,7 @@ describe('addTorrents', () => {
 
     await expect(addTorrents(items)).resolves.toEqual([true, false, true]);
     expect(add).toHaveBeenCalledTimes(3);
-    expect(alerts.add).toHaveBeenCalledExactlyOnceWith(
+    expect(addAlert).toHaveBeenCalledExactlyOnceWith(
       'Added 2 torrents, 1 failed',
       'negative'
     );

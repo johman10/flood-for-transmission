@@ -6,6 +6,7 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_IDLE_MINUTES } from '~helpers/constants/limits';
   import { getTrackerListError } from '~helpers/trackerHelper';
+  import type { SettingsValues } from '~types/settings';
   import Header from '~components/Modal/Settings/Header.svelte';
   import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
 
@@ -35,10 +36,11 @@
     SESSION_COLUMN.QUEUE_STALLED_ENABLED,
     SESSION_COLUMN.QUEUE_STALLED_MINUTES,
   ] as const;
+  type Column = (typeof COLUMNS)[number];
 </script>
 
 <TransmissionSettingsForm name="torrent" columns={COLUMNS}>
-  {#snippet children(values)}
+  {#snippet children(values: SettingsValues<Column>)}
     <Header text="Downloading" />
     <InputPath
       label="Download to"

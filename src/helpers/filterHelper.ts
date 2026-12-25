@@ -55,8 +55,7 @@ export function statusFilter(
 export function searchFilter(query: string | null, torrent: Torrent): boolean {
   if (!query) return true;
 
-  // eslint-disable-next-line no-useless-escape
-  const replaceRegex = /[ \[\]\.·_-]/g;
+  const replaceRegex = /[ [\].·_-]/g;
   const searchValue = query.toLowerCase().replace(replaceRegex, '');
   const value = torrent[TRANSMISSION_COLUMN.NAME]
     .toLowerCase()

@@ -5,6 +5,7 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_PORT } from '~helpers/constants/limits';
   import { session } from '~helpers/stores';
+  import type { SettingsValues } from '~types/settings';
   import type { Session, SessionUpdate } from '~types/transmission';
   import Header from '~components/Modal/Settings/Header.svelte';
   import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
@@ -17,6 +18,7 @@
     SESSION_COLUMN.ANTI_BRUTE_FORCE_ENABLED,
     SESSION_COLUMN.ANTI_BRUTE_FORCE_THRESHOLD,
   ] as const;
+  type Column = (typeof COLUMNS)[number];
 
   // In order of preference, a protocol that isn't in the list is disabled
   const TRANSPORT_OPTIONS = [
@@ -55,7 +57,7 @@
 </script>
 
 <TransmissionSettingsForm name="network" columns={COLUMNS} onsave={handleSave}>
-  {#snippet children(values)}
+  {#snippet children(values: SettingsValues<Column>)}
     <Header text="Listening port" />
     <Input
       label="Peer listening port"
@@ -81,7 +83,7 @@
       options={TRANSPORT_OPTIONS}
       bind:value={
         () => values[SESSION_COLUMN.PREFERRED_TRANSPORTS].join(','),
-        (transports) =>
+        (transports: string) =>
           (values[SESSION_COLUMN.PREFERRED_TRANSPORTS] = transports.split(
             ','
           ) as Session['preferred_transports'])

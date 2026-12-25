@@ -78,9 +78,9 @@
     <Input
       {...rest}
       id="{id}-{index}"
-      bind:value={() => row, (value) => setRow(index, value)}
+      bind:value={() => row, (value: string | null) => setRow(index, value)}
       addons={getAddons(index)}
-      onpaste={(event) => handlePaste(index, event)}
+      onpaste={(event: ClipboardEvent) => handlePaste(index, event)}
     />
   {/each}
 </div>

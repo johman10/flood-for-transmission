@@ -6,12 +6,12 @@ import {
   setRpcResult,
 } from '~test/requests';
 import { loadStores, passTime } from '~test/stores';
+import { setSession } from '~test/transmission';
 
 const POLL_INTERVAL = 2000;
 
 const SESSION = {
   alt_speed_enabled: false,
-  download_dir: '/old',
   speed_limit_up: 100,
   speed_limit_up_enabled: false,
 };
@@ -44,7 +44,7 @@ describe('an answer from before a change', () => {
     await passTime();
     expect(session.value?.alt_speed_enabled).toBe(true);
 
-    setRpcResult('session_get', { ...SESSION, speed_limit_up: 200 });
+    setSession({ ...SESSION, speed_limit_up: 200 });
     await passTime(POLL_INTERVAL);
     expect(session.value).toEqual({ ...SESSION, speed_limit_up: 200 });
   });
@@ -72,7 +72,7 @@ describe('an answer from before a change', () => {
     expect(session.value).toBeUndefined();
 
     await passTime(POLL_INTERVAL);
-    expect(session.value).toEqual(SESSION);
+    expect(session.value).toEqual({ ...SESSION, speed_limit_up: 50 });
   });
 
   test('is ignored after saving', async () => {

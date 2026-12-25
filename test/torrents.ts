@@ -22,6 +22,52 @@ export const createTorrent = (data: Partial<Torrent> = {}): Torrent => ({
   ...data,
 });
 
+// Also has everything that the first page of the details window shows
+export const createDetailedTorrent = (data: Partial<Torrent> = {}): Torrent =>
+  createTorrent({
+    activity_date: 0,
+    added_date: 0,
+    comment: '',
+    corrupt_ever: 0,
+    creator: '',
+    date_created: 0,
+    desired_available: 0,
+    done_date: 0,
+    download_dir: '/downloads',
+    download_limit: 100,
+    download_limited: false,
+    downloaded_ever: 0,
+    error_string: '',
+    eta: -1,
+    file_count: 1,
+    hash_string: '1',
+    honors_session_limits: true,
+    is_private: false,
+    left_until_done: 0,
+    peer_limit: 50,
+    peers_connected: 0,
+    peers_getting_from_us: 0,
+    peers_sending_to_us: 0,
+    piece_count: 1,
+    piece_size: 1,
+    queue_position: 0,
+    recheck_progress: 0,
+    seconds_downloading: 0,
+    seconds_seeding: 0,
+    seed_idle_limit: 30,
+    seed_idle_mode: 0,
+    seed_ratio_limit: 2,
+    seed_ratio_mode: 0,
+    sequential_download: false,
+    size_when_done: 1,
+    total_size: 1,
+    upload_limit: 100,
+    upload_limited: false,
+    upload_ratio: 0,
+    uploaded_ever: 0,
+    ...data,
+  });
+
 export const createTorrentFile = (
   data: Partial<TorrentFile> = {}
 ): TorrentFile => ({

@@ -357,11 +357,17 @@ describe('a change', () => {
 
 describe('sorted', () => {
   const sortBy = async (id: UiColumnId, data: Partial<Torrent>[]) => {
-    const { torrents, sorting } = await loadStores({
+    const { columns, torrents, sorting } = await loadStores({
       torrents: data.map((values, index) =>
         createTorrent({ id: index + 1, ...values })
       ),
     });
+    // Only the values of visible columns are requested
+    columns.update((value) =>
+      value.map((column) => ({ ...column, enabled: true }))
+    );
+    await passTime(POLL_INTERVAL);
+
     sorting.set({ id, direction: 'asc' });
     const ascending = getIds(torrents.sorted);
     sorting.set({ id, direction: 'desc' });

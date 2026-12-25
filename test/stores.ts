@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import type { SessionData, Torrent } from '~types/transmission';
-import { setRpcResult } from '~test/requests';
+import { setSession, setTorrents } from '~test/transmission';
 
 type Data = { torrents?: Torrent[]; session?: SessionData };
 
@@ -14,8 +14,8 @@ export async function passTime(milliseconds = 0): Promise<void> {
 
 // New stores that received this data from Transmission
 export async function loadStores({ torrents = [], session = {} }: Data = {}) {
-  setRpcResult('torrent_get', { torrents, removed: [] });
-  setRpcResult('session_get', session);
+  setTorrents(torrents);
+  setSession(session);
 
   const stores = await import('~helpers/stores');
   await passTime();

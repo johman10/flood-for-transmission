@@ -15,9 +15,10 @@
     "paths": {
       "~components/*": ["./src/components/*"],
       "~helpers/*": ["./src/helpers/*"],
-      "~types/*": ["./src/types/*"]
+      "~types/*": ["./src/types/*"],
+      "~test/*": ["./test/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.svelte"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.svelte", "test/**/*.ts"],
   "exclude": ["node_modules", "public"]
 }

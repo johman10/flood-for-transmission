@@ -1,0 +1,117 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import { UI_COLUMN } from '~helpers/constants/columns';
+import { setConfigResponse } from '~test/requests';
+
+beforeEach(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'info').mockImplementation(() => {});
+});
+
+// The config is read on import, and every test imports it again
+const loadConfig = async () => (await import('~helpers/configHelper')).default;
+
+const loadWith = (config: unknown) => {
+  setConfigResponse(() => Response.json(config));
+  return loadConfig();
+};
+
+const DEFAULTS = {
+  DARK_MODE: 'auto',
+  SWITCH_COLORS: false,
+  NOTATION_24H: true,
+  WRAP_HEADER: false,
+  COMMON_PATH: [],
+  SORTING: { id: UI_COLUMN.PROGRESS_BAR.id, direction: 'desc' },
+  SHOW_DISK_USAGE: true,
+};
+
+test('uses the options from config.json', async () => {
+  const config = await loadWith({
+    DARK_MODE: 'enabled',
+    SWITCH_COLORS: true,
+    NOTATION_24H: false,
+    WRAP_HEADER: true,
+    COMMON_PATH: ['/downloads'],
+    COLUMNS: ['Name'],
+    SORT_COLUMN: 'Name',
+    SORT_DIRECTION: 'asc',
+    SHOW_DISK_USAGE: false,
+  });
+
+  expect(config).toMatchObject({
+    DARK_MODE: 'enabled',
+    SWITCH_COLORS: true,
+    NOTATION_24H: false,
+    WRAP_HEADER: true,
+    COMMON_PATH: ['/downloads'],
+    SORTING: { id: UI_COLUMN.NAME.id, direction: 'asc' },
+    SHOW_DISK_USAGE: false,
+  });
+  expect(config.COLUMNS.filter(({ enabled }) => enabled)).toHaveLength(1);
+  expect(console.warn).not.toHaveBeenCalled();
+});
+
+test('uses the default of an option that is left out', async () => {
+  const config = await loadWith({ DARK_MODE: 'disabled' });
+
+  expect(config).toMatchObject({ ...DEFAULTS, DARK_MODE: 'disabled' });
+  expect(console.warn).not.toHaveBeenCalled();
+});
+
+test('uses the defaults without a config.json', async () => {
+  expect(await loadConfig()).toMatchObject(DEFAULTS);
+  expect(console.info).toHaveBeenCalledOnce();
+  expect(console.error).not.toHaveBeenCalled();
+});
+
+test('uses the defaults when the request fails', async () => {
+  setConfigResponse(() => Promise.reject(new TypeError('Failed to fetch')));
+
+  expect(await loadConfig()).toMatchObject(DEFAULTS);
+  expect(console.error).toHaveBeenCalledOnce();
+});
+
+test('uses the defaults when config.json is not valid JSON', async () => {
+  setConfigResponse(() => new Response('{ "DARK_MODE": '));
+
+  expect(await loadConfig()).toMatchObject(DEFAULTS);
+  expect(console.error).toHaveBeenCalledOnce();
+});
+
+test.each([[[]], [null], ['text']])(
+  'uses the defaults when config.json is not an object: %j',
+  async (config) => {
+    expect(await loadWith(config)).toMatchObject(DEFAULTS);
+    expect(console.warn).toHaveBeenCalledOnce();
+  }
+);
+
+test.each([
+  ['DARK_MODE', true],
+  ['SWITCH_COLORS', 'true'],
+  ['NOTATION_24H', 1],
+  ['WRAP_HEADER', null],
+  ['COMMON_PATH', '/downloads'],
+  ['COMMON_PATH', ['/downloads', 1]],
+  ['COLUMNS', 'Name'],
+  ['SORT_COLUMN', 'Unknown'],
+  ['SORT_DIRECTION', 'up'],
+  ['SHOW_DISK_USAGE', 'no'],
+])('uses the default of %s when it is %j', async (name, value) => {
+  const config = await loadWith({ [name]: value });
+
+  expect(config).toMatchObject(DEFAULTS);
+  expect(config.COLUMNS.filter(({ enabled }) => enabled)).toHaveLength(10);
+  expect(console.warn).toHaveBeenCalledOnce();
+  expect(console.warn).toHaveBeenCalledWith(expect.stringContaining(name));
+});
+
+test('warns about an unknown option', async () => {
+  await loadWith({ DARKMODE: 'enabled' });
+
+  expect(console.warn).toHaveBeenCalledOnce();
+  expect(console.warn).toHaveBeenCalledWith(
+    expect.stringContaining('DARKMODE')
+  );
+});

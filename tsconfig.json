@@ -10,6 +10,7 @@
     "allowJs": false,
     "checkJs": false,
     "noEmit": true,
+    "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "paths": {
       "~components/*": ["./src/components/*"],

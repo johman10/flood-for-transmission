@@ -36,8 +36,7 @@
     class={className}
     id={id}
     bind:this={textarea}
-    bind:value={value}
-  ></textarea>
+    bind:value={value}></textarea>
   {#if hint}<span class="hint">{hint}</span>{/if}
 </div>
 

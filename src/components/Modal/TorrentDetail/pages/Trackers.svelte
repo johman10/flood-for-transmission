@@ -68,12 +68,14 @@
 
 <TorrentData columns={COLUMNS}>
   {#snippet children(torrent)}
-    {@const trackers = torrent[TRANSMISSION_COLUMN.TRACKERS]}
-    {@const stats = new Map(
-      torrent[TRANSMISSION_COLUMN.TRACKER_STATS].map((trackerStats) => [
-        trackerStats.announce,
-        trackerStats,
-      ])
+    {const trackers = $derived(torrent[TRANSMISSION_COLUMN.TRACKERS])}
+    {const stats = $derived(
+      new Map(
+        torrent[TRANSMISSION_COLUMN.TRACKER_STATS].map((trackerStats) => [
+          trackerStats.announce,
+          trackerStats,
+        ])
+      )
     )}
     <ActionBarView
       selectedCount={selectedTrackers.size}
@@ -92,7 +94,7 @@
         </thead>
         <tbody>
           {#each trackers as { announce, tier } (announce)}
-            {@const trackerStats = stats.get(announce)}
+            {const trackerStats = $derived(stats.get(announce))}
             <tr>
               <td>
                 <div class="tracker">
@@ -103,8 +105,9 @@
                   <div>
                     {announce}
                     {#if trackerStats}
-                      {@const { text, failed, details } =
-                        getTrackerStatus(trackerStats)}
+                      {const { text, failed, details } = $derived(
+                        getTrackerStatus(trackerStats)
+                      )}
                       <div class="status">
                         <span class={{ failed }}>{text}</span>
                         {details.map((detail) => ` · ${detail}`).join('')}

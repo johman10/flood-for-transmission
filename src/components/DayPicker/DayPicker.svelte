@@ -33,7 +33,7 @@
   <div class="label">{label}</div>
   <div class="days">
     {#each DAYS as day (day.value)}
-      {@const selected = (selectedDays & day.value) !== 0}
+      {const selected = $derived((selectedDays & day.value) !== 0)}
       <label class={['day', { selected }]}>
         <input
           type="checkbox"

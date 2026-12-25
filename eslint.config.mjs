@@ -1,5 +1,4 @@
 import globals from 'globals';
-import babelParser from '@babel/eslint-parser';
 import typescriptParser from '@typescript-eslint/parser';
 import svelte from 'eslint-plugin-svelte';
 import parser from 'svelte-eslint-parser';
@@ -20,7 +19,6 @@ export default [
         __TRANSMISSION_SSL__: 'readonly',
         __ENV__: 'readonly',
       },
-      parser: babelParser,
       ecmaVersion: 2021,
       sourceType: 'module',
     },

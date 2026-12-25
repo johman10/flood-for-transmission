@@ -61,3 +61,12 @@ describe('set', () => {
     expect(store.value).toEqual({ a: 3 });
   });
 });
+
+test('reset goes back to the default and forgets the stored value', () => {
+  window.localStorage.setItem(KEY, 'false');
+  const store = createStore();
+  store.reset();
+
+  expect(store.value).toBe(true);
+  expect(getStored()).toBeNull();
+});

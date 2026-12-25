@@ -269,6 +269,28 @@ test('stores a setting of the interface in the browser', async () => {
   expect(getParams('session_set')).toEqual([]);
 });
 
+test('resets the settings of the interface after a confirmation', async () => {
+  localStorage.setItem('switchSpeedColors', 'true');
+  const { container, controls, getByText, getWindow, queryByText, user } =
+    await openApp();
+  const main = container.querySelector('main')!;
+
+  await user.click(controls.settings());
+  await user.click(getWindow().getByText('User Interface'));
+  await user.click(
+    getWindow().getByRole('button', { name: 'Reset to defaults' })
+  );
+  expect(getWindow().getByText(/for this browser/)).toBeDefined();
+  expect(main.classList).toContain('switch-speed-colors');
+
+  await user.click(getWindow().getByRole('button', { name: 'Reset settings' }));
+  await passTime();
+  expect(main.classList).not.toContain('switch-speed-colors');
+  expect(localStorage.getItem('switchSpeedColors')).toBeNull();
+  expect(getByText('Successfully reset the interface settings')).toBeDefined();
+  expect(queryByText('Reset interface settings')).toBeNull();
+});
+
 test('shows a message instead of the list for an old Transmission', async () => {
   mockConsoleError();
   // The answer of a version without JSON-RPC

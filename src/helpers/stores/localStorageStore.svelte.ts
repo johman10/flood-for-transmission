@@ -25,9 +25,11 @@ export class LocalStorageStore<T> {
   // needed.
   #state: T;
   #storageKey: string;
+  #defaultValue: T;
 
   constructor(storageKey: string, defaultValue: T, read: Read<T>) {
     this.#storageKey = storageKey;
+    this.#defaultValue = defaultValue;
     this.#state = $state.raw(read(getStoredValue(storageKey)) ?? defaultValue);
   }
 
@@ -48,5 +50,12 @@ export class LocalStorageStore<T> {
 
   update(updater: (value: T) => T): void {
     this.set(updater(this.#state));
+  }
+
+  // Forgets the stored value. Storing the default instead would ignore later
+  // changes to config.json.
+  reset(defaultValue: T = this.#defaultValue): void {
+    window.localStorage.removeItem(this.#storageKey);
+    this.#state = defaultValue;
   }
 }

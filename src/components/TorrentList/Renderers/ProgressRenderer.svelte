@@ -8,7 +8,7 @@
     STATUS_DOWNLOADING,
     STATUS_SEEDING,
   } from '~helpers/constants/statuses';
-  import { TRANSMISSION_COLUMN_STATUS } from '~helpers/constants/columns';
+  import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { getProgress, type TorrentProgress } from '~helpers/progressHelper';
   import type { IconName } from '~types/icons';
 
@@ -20,7 +20,7 @@
   let { torrent, torrentStatusClass }: Props = $props();
 
   const iconName: IconName = $derived.by(() => {
-    switch (STATUSES[torrent[TRANSMISSION_COLUMN_STATUS]]) {
+    switch (STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]]) {
       case STATUS_STOPPED:
         return 'StopIcon';
       case STATUS_DOWNLOADING:

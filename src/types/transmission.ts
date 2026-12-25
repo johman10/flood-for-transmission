@@ -376,7 +376,7 @@ export type TorrentAddResponse =
 
 export type RemoveTorrentArguments = {
   ids: TorrentId[];
-  deleteLocalData?: boolean;
+  delete_local_data?: boolean;
 };
 
 export type FreeSpace = {

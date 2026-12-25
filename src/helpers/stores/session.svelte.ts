@@ -32,11 +32,6 @@ class SessionStore {
     return this.#hasBaseColumns ? (this.#state as SessionState) : undefined;
   }
 
-  set(value: SessionState): void {
-    this.#state = value;
-    this.#hasBaseColumns = true;
-  }
-
   async addColumns(columns: SessionColumn[]): Promise<SessionData> {
     const result = await transmission.getSession(columns);
     this.#state = { ...this.#state, ...result };

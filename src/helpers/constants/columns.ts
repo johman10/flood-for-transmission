@@ -1,258 +1,131 @@
 import { SessionColumn } from '~types/transmission';
 
-export const TRANSMISSION_ACTIVITY_DATE = 'activity_date';
-export const TRANSMISSION_COLUMN_ADDED = 'added_date';
-export const TRANSMISSION_COLUMN_COMMENT = 'comment';
-export const TRANSMISSION_COLUMN_CREATED = 'date_created';
-export const TRANSMISSION_COLUMN_DONE = 'done_date';
-export const TRANSMISSION_COLUMN_DOWNLOAD_DIR = 'download_dir';
-export const TRANSMISSION_COLUMN_DOWNLOAD_PROGRESS = 'percent_done';
-export const TRANSMISSION_COLUMN_DOWNLOAD_RATE = 'rate_download';
-export const TRANSMISSION_COLUMN_DOWNLOADED = 'downloaded_ever';
-export const TRANSMISSION_COLUMN_DOWNLOADING_FROM = 'peers_sending_to_us';
-export const TRANSMISSION_COLUMN_ERROR = 'error';
-export const TRANSMISSION_COLUMN_ERROR_STRING = 'error_string';
-export const TRANSMISSION_COLUMN_ETA = 'eta';
-export const TRANSMISSION_COLUMN_FILE_STATS = 'file_stats';
-export const TRANSMISSION_COLUMN_FILES = 'files';
-export const TRANSMISSION_COLUMN_HASH = 'hash_string';
-export const TRANSMISSION_COLUMN_ID = 'id';
-export const TRANSMISSION_COLUMN_LABELS = 'labels';
-export const TRANSMISSION_COLUMN_MAGNET_LINK = 'magnet_link';
-export const TRANSMISSION_COLUMN_METADATA_PROGRESS =
-  'metadata_percent_complete';
-export const TRANSMISSION_COLUMN_NAME = 'name';
-export const TRANSMISSION_COLUMN_PEERS = 'peers';
-export const TRANSMISSION_COLUMN_PEERS_CONNECTED = 'peers_connected';
-export const TRANSMISSION_COLUMN_PRIORITY = 'bandwidth_priority';
-export const TRANSMISSION_COLUMN_PRIVATE = 'is_private';
-export const TRANSMISSION_COLUMN_QUEUE_POSITION = 'queue_position';
-export const TRANSMISSION_COLUMN_RATIO = 'upload_ratio';
-export const TRANSMISSION_COLUMN_RECHECK_PROGRESS = 'recheck_progress';
-export const TRANSMISSION_COLUMN_SEEDING_TO = 'peers_getting_from_us';
-export const TRANSMISSION_COLUMN_SIZE = 'size_when_done';
-export const TRANSMISSION_COLUMN_STATUS = 'status';
-export const TRANSMISSION_COLUMN_TRACKER_STATS = 'tracker_stats';
-export const TRANSMISSION_COLUMN_TRACKERS = 'trackers';
-export const TRANSMISSION_COLUMN_TRACKER_LIST = 'tracker_list';
-export const TRANSMISSION_COLUMN_UPLOAD_RATE = 'rate_upload';
-export const TRANSMISSION_COLUMN_UPLOADED = 'uploaded_ever';
-export const TRANSMISSION_COLUMN_AVAILABLE = 'desired_available';
-export const TRANSMISSION_COLUMN_CORRUPT = 'corrupt_ever';
-export const TRANSMISSION_COLUMN_CREATOR = 'creator';
-export const TRANSMISSION_COLUMN_FILE_COUNT = 'file_count';
-export const TRANSMISSION_COLUMN_LEFT_UNTIL_DONE = 'left_until_done';
-export const TRANSMISSION_COLUMN_PEERS_FROM = 'peers_from';
-export const TRANSMISSION_COLUMN_PIECE_COUNT = 'piece_count';
-export const TRANSMISSION_COLUMN_PIECE_SIZE = 'piece_size';
-export const TRANSMISSION_COLUMN_SECONDS_DOWNLOADING = 'seconds_downloading';
-export const TRANSMISSION_COLUMN_SECONDS_SEEDING = 'seconds_seeding';
-export const TRANSMISSION_COLUMN_TOTAL_SIZE = 'total_size';
-export const TRANSMISSION_DOWNLOAD_LIMIT = 'download_limit';
-export const TRANSMISSION_DOWNLOAD_LIMIT_ENABLED = 'download_limited';
-export const TRANSMISSION_HONORS_SESSION_LIMITS = 'honors_session_limits';
-export const TRANSMISSION_PEER_LIMIT = 'peer_limit';
-export const TRANSMISSION_SEED_IDLE_LIMIT = 'seed_idle_limit';
-export const TRANSMISSION_SEED_IDLE_MODE = 'seed_idle_mode';
-export const TRANSMISSION_SEED_RATIO_LIMIT = 'seed_ratio_limit';
-export const TRANSMISSION_SEED_RATIO_MODE = 'seed_ratio_mode';
-export const TRANSMISSION_SEQUENTIAL_DOWNLOAD = 'sequential_download';
-export const TRANSMISSION_UPLOAD_LIMIT = 'upload_limit';
-export const TRANSMISSION_UPLOAD_LIMIT_ENABLED = 'upload_limited';
-
 export const TRANSMISSION_COLUMN = {
-  ACTIVITY_DATE: TRANSMISSION_ACTIVITY_DATE,
-  ADDED: TRANSMISSION_COLUMN_ADDED,
-  COMMENT: TRANSMISSION_COLUMN_COMMENT,
-  CREATED: TRANSMISSION_COLUMN_CREATED,
-  DONE: TRANSMISSION_COLUMN_DONE,
-  DOWNLOAD_DIR: TRANSMISSION_COLUMN_DOWNLOAD_DIR,
-  DOWNLOAD_PROGRESS: TRANSMISSION_COLUMN_DOWNLOAD_PROGRESS,
-  DOWNLOAD_RATE: TRANSMISSION_COLUMN_DOWNLOAD_RATE,
-  DOWNLOADED: TRANSMISSION_COLUMN_DOWNLOADED,
-  DOWNLOADING_FROM: TRANSMISSION_COLUMN_DOWNLOADING_FROM,
-  ERROR_STRING: TRANSMISSION_COLUMN_ERROR_STRING,
-  ERROR: TRANSMISSION_COLUMN_ERROR,
-  ETA: TRANSMISSION_COLUMN_ETA,
-  FILE_STATS: TRANSMISSION_COLUMN_FILE_STATS,
-  FILES: TRANSMISSION_COLUMN_FILES,
-  HASH: TRANSMISSION_COLUMN_HASH,
-  ID: TRANSMISSION_COLUMN_ID,
-  LABELS: TRANSMISSION_COLUMN_LABELS,
-  MAGNET_LINK: TRANSMISSION_COLUMN_MAGNET_LINK,
-  METADATA_PROGRESS: TRANSMISSION_COLUMN_METADATA_PROGRESS,
-  NAME: TRANSMISSION_COLUMN_NAME,
-  PEERS_CONNECTED: TRANSMISSION_COLUMN_PEERS_CONNECTED,
-  PEERS: TRANSMISSION_COLUMN_PEERS,
-  PRIORITY: TRANSMISSION_COLUMN_PRIORITY,
-  PRIVATE: TRANSMISSION_COLUMN_PRIVATE,
-  QUEUE_POSITION: TRANSMISSION_COLUMN_QUEUE_POSITION,
-  RATIO: TRANSMISSION_COLUMN_RATIO,
-  RECHECK_PROGRESS: TRANSMISSION_COLUMN_RECHECK_PROGRESS,
-  SEEDING_TO: TRANSMISSION_COLUMN_SEEDING_TO,
-  SIZE: TRANSMISSION_COLUMN_SIZE,
-  STATUS: TRANSMISSION_COLUMN_STATUS,
-  TRACKER_STATS: TRANSMISSION_COLUMN_TRACKER_STATS,
-  TRACKERS: TRANSMISSION_COLUMN_TRACKERS,
-  TRACKER_LIST: TRANSMISSION_COLUMN_TRACKER_LIST,
-  UPLOAD_RATE: TRANSMISSION_COLUMN_UPLOAD_RATE,
-  UPLOADED: TRANSMISSION_COLUMN_UPLOADED,
-  AVAILABLE: TRANSMISSION_COLUMN_AVAILABLE,
-  CORRUPT: TRANSMISSION_COLUMN_CORRUPT,
-  CREATOR: TRANSMISSION_COLUMN_CREATOR,
-  FILE_COUNT: TRANSMISSION_COLUMN_FILE_COUNT,
-  LEFT_UNTIL_DONE: TRANSMISSION_COLUMN_LEFT_UNTIL_DONE,
-  PEERS_FROM: TRANSMISSION_COLUMN_PEERS_FROM,
-  PIECE_COUNT: TRANSMISSION_COLUMN_PIECE_COUNT,
-  PIECE_SIZE: TRANSMISSION_COLUMN_PIECE_SIZE,
-  SECONDS_DOWNLOADING: TRANSMISSION_COLUMN_SECONDS_DOWNLOADING,
-  SECONDS_SEEDING: TRANSMISSION_COLUMN_SECONDS_SEEDING,
-  TOTAL_SIZE: TRANSMISSION_COLUMN_TOTAL_SIZE,
-  DOWNLOAD_LIMIT: TRANSMISSION_DOWNLOAD_LIMIT,
-  DOWNLOAD_LIMIT_ENABLED: TRANSMISSION_DOWNLOAD_LIMIT_ENABLED,
-  UPLOAD_LIMIT: TRANSMISSION_UPLOAD_LIMIT,
-  UPLOAD_LIMIT_ENABLED: TRANSMISSION_UPLOAD_LIMIT_ENABLED,
-  HONORS_SESSION_LIMITS: TRANSMISSION_HONORS_SESSION_LIMITS,
-  PEER_LIMIT: TRANSMISSION_PEER_LIMIT,
-  SEED_IDLE_LIMIT: TRANSMISSION_SEED_IDLE_LIMIT,
-  SEED_IDLE_MODE: TRANSMISSION_SEED_IDLE_MODE,
-  SEED_RATIO_LIMIT: TRANSMISSION_SEED_RATIO_LIMIT,
-  SEED_RATIO_MODE: TRANSMISSION_SEED_RATIO_MODE,
-  SEQUENTIAL_DOWNLOAD: TRANSMISSION_SEQUENTIAL_DOWNLOAD,
+  ACTIVITY_DATE: 'activity_date',
+  ADDED: 'added_date',
+  COMMENT: 'comment',
+  CREATED: 'date_created',
+  DONE: 'done_date',
+  DOWNLOAD_DIR: 'download_dir',
+  DOWNLOAD_PROGRESS: 'percent_done',
+  DOWNLOAD_RATE: 'rate_download',
+  DOWNLOADED: 'downloaded_ever',
+  DOWNLOADING_FROM: 'peers_sending_to_us',
+  ERROR_STRING: 'error_string',
+  ERROR: 'error',
+  ETA: 'eta',
+  FILE_STATS: 'file_stats',
+  FILES: 'files',
+  HASH: 'hash_string',
+  ID: 'id',
+  LABELS: 'labels',
+  MAGNET_LINK: 'magnet_link',
+  METADATA_PROGRESS: 'metadata_percent_complete',
+  NAME: 'name',
+  PEERS_CONNECTED: 'peers_connected',
+  PEERS: 'peers',
+  PRIORITY: 'bandwidth_priority',
+  PRIVATE: 'is_private',
+  QUEUE_POSITION: 'queue_position',
+  RATIO: 'upload_ratio',
+  RECHECK_PROGRESS: 'recheck_progress',
+  SEEDING_TO: 'peers_getting_from_us',
+  SIZE: 'size_when_done',
+  STATUS: 'status',
+  TRACKER_STATS: 'tracker_stats',
+  TRACKERS: 'trackers',
+  UPLOAD_RATE: 'rate_upload',
+  UPLOADED: 'uploaded_ever',
+  AVAILABLE: 'desired_available',
+  CORRUPT: 'corrupt_ever',
+  CREATOR: 'creator',
+  FILE_COUNT: 'file_count',
+  LEFT_UNTIL_DONE: 'left_until_done',
+  PEERS_FROM: 'peers_from',
+  PIECE_COUNT: 'piece_count',
+  PIECE_SIZE: 'piece_size',
+  SECONDS_DOWNLOADING: 'seconds_downloading',
+  SECONDS_SEEDING: 'seconds_seeding',
+  TOTAL_SIZE: 'total_size',
+  DOWNLOAD_LIMIT: 'download_limit',
+  DOWNLOAD_LIMIT_ENABLED: 'download_limited',
+  UPLOAD_LIMIT: 'upload_limit',
+  UPLOAD_LIMIT_ENABLED: 'upload_limited',
+  HONORS_SESSION_LIMITS: 'honors_session_limits',
+  PEER_LIMIT: 'peer_limit',
+  SEED_IDLE_LIMIT: 'seed_idle_limit',
+  SEED_IDLE_MODE: 'seed_idle_mode',
+  SEED_RATIO_LIMIT: 'seed_ratio_limit',
+  SEED_RATIO_MODE: 'seed_ratio_mode',
+  SEQUENTIAL_DOWNLOAD: 'sequential_download',
 } as const;
 
 export type TransmissionColumn =
   (typeof TRANSMISSION_COLUMN)[keyof typeof TRANSMISSION_COLUMN];
 
-export const SESSION_COLUMN_ALT_SPEED_DOWN = 'alt_speed_down';
-export const SESSION_COLUMN_ALT_SPEED_ENABLED = 'alt_speed_enabled';
-export const SESSION_COLUMN_ALT_SPEED_TIME_BEGIN = 'alt_speed_time_begin';
-export const SESSION_COLUMN_ALT_SPEED_TIME_DAY = 'alt_speed_time_day';
-export const SESSION_COLUMN_ALT_SPEED_TIME_ENABLED = 'alt_speed_time_enabled';
-export const SESSION_COLUMN_ALT_SPEED_TIME_END = 'alt_speed_time_end';
-export const SESSION_COLUMN_ALT_SPEED_UP = 'alt_speed_up';
-export const SESSION_COLUMN_ANTI_BRUTE_FORCE_ENABLED =
-  'anti_brute_force_enabled';
-export const SESSION_COLUMN_ANTI_BRUTE_FORCE_THRESHOLD =
-  'anti_brute_force_threshold';
-export const SESSION_COLUMN_BLOCKLIST_ENABLED = 'blocklist_enabled';
-export const SESSION_COLUMN_BLOCKLIST_SIZE = 'blocklist_size';
-export const SESSION_COLUMN_BLOCKLIST_URL = 'blocklist_url';
-export const SESSION_COLUMN_CACHE_SIZE = 'cache_size_mib';
-export const SESSION_COLUMN_DEFAULT_TRACKERS = 'default_trackers';
-export const SESSION_COLUMN_DHT_ENABLED = 'dht_enabled';
-export const SESSION_COLUMN_DOWNLOAD_DIR = 'download_dir';
-export const SESSION_COLUMN_DOWNLOAD_QUEUE_ENABLED = 'download_queue_enabled';
-export const SESSION_COLUMN_DOWNLOAD_QUEUE_SIZE = 'download_queue_size';
-export const SESSION_COLUMN_ENCRYPTION = 'encryption';
-export const SESSION_COLUMN_IDLE_SEEDING_LIMIT = 'idle_seeding_limit';
-export const SESSION_COLUMN_IDLE_SEEDING_LIMIT_ENABLED =
-  'idle_seeding_limit_enabled';
-export const SESSION_COLUMN_INCOMPLETE_DIR = 'incomplete_dir';
-export const SESSION_COLUMN_INCOMPLETE_DIR_ENABLED = 'incomplete_dir_enabled';
-export const SESSION_COLUMN_LPD_ENABLED = 'lpd_enabled';
-export const SESSION_COLUMN_PEER_LIMIT_GLOBAL = 'peer_limit_global';
-export const SESSION_COLUMN_PEER_LIMIT_PER_TORRENT = 'peer_limit_per_torrent';
-export const SESSION_COLUMN_PEER_PORT = 'peer_port';
-export const SESSION_COLUMN_PEER_PORT_RANDOM_ON_START =
-  'peer_port_random_on_start';
-export const SESSION_COLUMN_PEX_ENABLED = 'pex_enabled';
-export const SESSION_COLUMN_PORT_FORWARDING_ENABLED = 'port_forwarding_enabled';
-export const SESSION_COLUMN_PREFERRED_TRANSPORTS = 'preferred_transports';
-export const SESSION_COLUMN_QUEUE_STALLED_ENABLED = 'queue_stalled_enabled';
-export const SESSION_COLUMN_QUEUE_STALLED_MINUTES = 'queue_stalled_minutes';
-export const SESSION_COLUMN_REMOVE_ADDED = 'trash_original_torrent_files';
-export const SESSION_COLUMN_RENAME_PARTIAL_FILES = 'rename_partial_files';
-export const SESSION_COLUMN_SCRIPT_ADDED = 'script_torrent_added_filename';
-export const SESSION_COLUMN_SCRIPT_ADDED_ENABLED =
-  'script_torrent_added_enabled';
-export const SESSION_COLUMN_SCRIPT_DONE = 'script_torrent_done_filename';
-export const SESSION_COLUMN_SCRIPT_DONE_ENABLED = 'script_torrent_done_enabled';
-export const SESSION_COLUMN_SCRIPT_DONE_SEEDING =
-  'script_torrent_done_seeding_filename';
-export const SESSION_COLUMN_SCRIPT_DONE_SEEDING_ENABLED =
-  'script_torrent_done_seeding_enabled';
-export const SESSION_COLUMN_SEED_QUEUE_ENABLED = 'seed_queue_enabled';
-export const SESSION_COLUMN_SEED_QUEUE_SIZE = 'seed_queue_size';
-export const SESSION_COLUMN_SEED_RATIO_LIMIT = 'seed_ratio_limit';
-export const SESSION_COLUMN_SEED_RATIO_LIMITED = 'seed_ratio_limited';
-export const SESSION_COLUMN_SEQUENTIAL_DOWNLOAD = 'sequential_download';
-export const SESSION_COLUMN_SPEED_LIMIT_DOWN = 'speed_limit_down';
-export const SESSION_COLUMN_SPEED_LIMIT_DOWN_ENABLED =
-  'speed_limit_down_enabled';
-export const SESSION_COLUMN_SPEED_LIMIT_UP = 'speed_limit_up';
-export const SESSION_COLUMN_SPEED_LIMIT_UP_ENABLED = 'speed_limit_up_enabled';
-export const SESSION_COLUMN_START_ADDED = 'start_added_torrents';
-export const SESSION_COLUMN_UNITS = 'units';
-export const SESSION_COLUMN_UNITS_SIZE = 'size_bytes';
-export const SESSION_COLUMN_UNITS_SPEED = 'speed_bytes';
-
 export const SESSION_COLUMN = {
-  ALT_SPEED_DOWN: SESSION_COLUMN_ALT_SPEED_DOWN,
-  ALT_SPEED_ENABLED: SESSION_COLUMN_ALT_SPEED_ENABLED,
-  ALT_SPEED_TIME_BEGIN: SESSION_COLUMN_ALT_SPEED_TIME_BEGIN,
-  ALT_SPEED_TIME_DAY: SESSION_COLUMN_ALT_SPEED_TIME_DAY,
-  ALT_SPEED_TIME_ENABLED: SESSION_COLUMN_ALT_SPEED_TIME_ENABLED,
-  ALT_SPEED_TIME_END: SESSION_COLUMN_ALT_SPEED_TIME_END,
-  ALT_SPEED_UP: SESSION_COLUMN_ALT_SPEED_UP,
-  ANTI_BRUTE_FORCE_ENABLED: SESSION_COLUMN_ANTI_BRUTE_FORCE_ENABLED,
-  ANTI_BRUTE_FORCE_THRESHOLD: SESSION_COLUMN_ANTI_BRUTE_FORCE_THRESHOLD,
-  BLOCKLIST_ENABLED: SESSION_COLUMN_BLOCKLIST_ENABLED,
-  BLOCKLIST_SIZE: SESSION_COLUMN_BLOCKLIST_SIZE,
-  BLOCKLIST_URL: SESSION_COLUMN_BLOCKLIST_URL,
-  CACHE_SIZE: SESSION_COLUMN_CACHE_SIZE,
-  DEFAULT_TRACKERS: SESSION_COLUMN_DEFAULT_TRACKERS,
-  DHT_ENABLED: SESSION_COLUMN_DHT_ENABLED,
-  DOWNLOAD_DIR: SESSION_COLUMN_DOWNLOAD_DIR,
-  DOWNLOAD_QUEUE_ENABLED: SESSION_COLUMN_DOWNLOAD_QUEUE_ENABLED,
-  DOWNLOAD_QUEUE_SIZE: SESSION_COLUMN_DOWNLOAD_QUEUE_SIZE,
-  ENCRYPTION: SESSION_COLUMN_ENCRYPTION,
-  IDLE_SEEDING_LIMIT_ENABLED: SESSION_COLUMN_IDLE_SEEDING_LIMIT_ENABLED,
-  IDLE_SEEDING_LIMIT: SESSION_COLUMN_IDLE_SEEDING_LIMIT,
-  INCOMPLETE_DIR_ENABLED: SESSION_COLUMN_INCOMPLETE_DIR_ENABLED,
-  INCOMPLETE_DIR: SESSION_COLUMN_INCOMPLETE_DIR,
-  LPD_ENABLED: SESSION_COLUMN_LPD_ENABLED,
-  PEER_LIMIT_GLOBAL: SESSION_COLUMN_PEER_LIMIT_GLOBAL,
-  PEER_LIMIT_PER_TORRENT: SESSION_COLUMN_PEER_LIMIT_PER_TORRENT,
-  PEER_PORT_RANDOM_ON_START: SESSION_COLUMN_PEER_PORT_RANDOM_ON_START,
-  PEER_PORT: SESSION_COLUMN_PEER_PORT,
-  PEX_ENABLED: SESSION_COLUMN_PEX_ENABLED,
-  PORT_FORWARDING_ENABLED: SESSION_COLUMN_PORT_FORWARDING_ENABLED,
-  PREFERRED_TRANSPORTS: SESSION_COLUMN_PREFERRED_TRANSPORTS,
-  QUEUE_STALLED_ENABLED: SESSION_COLUMN_QUEUE_STALLED_ENABLED,
-  QUEUE_STALLED_MINUTES: SESSION_COLUMN_QUEUE_STALLED_MINUTES,
-  REMOVE_ADDED: SESSION_COLUMN_REMOVE_ADDED,
-  RENAME_PARTIAL_FILES: SESSION_COLUMN_RENAME_PARTIAL_FILES,
-  SCRIPT_ADDED: SESSION_COLUMN_SCRIPT_ADDED,
-  SCRIPT_ADDED_ENABLED: SESSION_COLUMN_SCRIPT_ADDED_ENABLED,
-  SCRIPT_DONE_ENABLED: SESSION_COLUMN_SCRIPT_DONE_ENABLED,
-  SCRIPT_DONE_SEEDING: SESSION_COLUMN_SCRIPT_DONE_SEEDING,
-  SCRIPT_DONE_SEEDING_ENABLED: SESSION_COLUMN_SCRIPT_DONE_SEEDING_ENABLED,
-  SCRIPT_DONE: SESSION_COLUMN_SCRIPT_DONE,
-  SEED_QUEUE_ENABLED: SESSION_COLUMN_SEED_QUEUE_ENABLED,
-  SEED_QUEUE_SIZE: SESSION_COLUMN_SEED_QUEUE_SIZE,
-  SEED_RATIO_LIMIT: SESSION_COLUMN_SEED_RATIO_LIMIT,
-  SEED_RATIO_LIMITED: SESSION_COLUMN_SEED_RATIO_LIMITED,
-  SEQUENTIAL_DOWNLOAD: SESSION_COLUMN_SEQUENTIAL_DOWNLOAD,
-  SPEED_LIMIT_DOWN_ENABLED: SESSION_COLUMN_SPEED_LIMIT_DOWN_ENABLED,
-  SPEED_LIMIT_DOWN: SESSION_COLUMN_SPEED_LIMIT_DOWN,
-  SPEED_LIMIT_UP_ENABLED: SESSION_COLUMN_SPEED_LIMIT_UP_ENABLED,
-  SPEED_LIMIT_UP: SESSION_COLUMN_SPEED_LIMIT_UP,
-  START_ADDED: SESSION_COLUMN_START_ADDED,
-  UNITS_SIZE: SESSION_COLUMN_UNITS_SIZE,
-  UNITS_SPEED: SESSION_COLUMN_UNITS_SPEED,
-  UNITS: SESSION_COLUMN_UNITS,
+  ALT_SPEED_DOWN: 'alt_speed_down',
+  ALT_SPEED_ENABLED: 'alt_speed_enabled',
+  ALT_SPEED_TIME_BEGIN: 'alt_speed_time_begin',
+  ALT_SPEED_TIME_DAY: 'alt_speed_time_day',
+  ALT_SPEED_TIME_ENABLED: 'alt_speed_time_enabled',
+  ALT_SPEED_TIME_END: 'alt_speed_time_end',
+  ALT_SPEED_UP: 'alt_speed_up',
+  ANTI_BRUTE_FORCE_ENABLED: 'anti_brute_force_enabled',
+  ANTI_BRUTE_FORCE_THRESHOLD: 'anti_brute_force_threshold',
+  BLOCKLIST_ENABLED: 'blocklist_enabled',
+  BLOCKLIST_SIZE: 'blocklist_size',
+  BLOCKLIST_URL: 'blocklist_url',
+  DEFAULT_TRACKERS: 'default_trackers',
+  DHT_ENABLED: 'dht_enabled',
+  DOWNLOAD_DIR: 'download_dir',
+  DOWNLOAD_QUEUE_ENABLED: 'download_queue_enabled',
+  DOWNLOAD_QUEUE_SIZE: 'download_queue_size',
+  ENCRYPTION: 'encryption',
+  IDLE_SEEDING_LIMIT_ENABLED: 'idle_seeding_limit_enabled',
+  IDLE_SEEDING_LIMIT: 'idle_seeding_limit',
+  INCOMPLETE_DIR_ENABLED: 'incomplete_dir_enabled',
+  INCOMPLETE_DIR: 'incomplete_dir',
+  LPD_ENABLED: 'lpd_enabled',
+  PEER_LIMIT_GLOBAL: 'peer_limit_global',
+  PEER_LIMIT_PER_TORRENT: 'peer_limit_per_torrent',
+  PEER_PORT_RANDOM_ON_START: 'peer_port_random_on_start',
+  PEER_PORT: 'peer_port',
+  PEX_ENABLED: 'pex_enabled',
+  PORT_FORWARDING_ENABLED: 'port_forwarding_enabled',
+  PREFERRED_TRANSPORTS: 'preferred_transports',
+  QUEUE_STALLED_ENABLED: 'queue_stalled_enabled',
+  QUEUE_STALLED_MINUTES: 'queue_stalled_minutes',
+  REMOVE_ADDED: 'trash_original_torrent_files',
+  RENAME_PARTIAL_FILES: 'rename_partial_files',
+  SCRIPT_ADDED: 'script_torrent_added_filename',
+  SCRIPT_ADDED_ENABLED: 'script_torrent_added_enabled',
+  SCRIPT_DONE_ENABLED: 'script_torrent_done_enabled',
+  SCRIPT_DONE_SEEDING: 'script_torrent_done_seeding_filename',
+  SCRIPT_DONE_SEEDING_ENABLED: 'script_torrent_done_seeding_enabled',
+  SCRIPT_DONE: 'script_torrent_done_filename',
+  SEED_QUEUE_ENABLED: 'seed_queue_enabled',
+  SEED_QUEUE_SIZE: 'seed_queue_size',
+  SEED_RATIO_LIMIT: 'seed_ratio_limit',
+  SEED_RATIO_LIMITED: 'seed_ratio_limited',
+  SEQUENTIAL_DOWNLOAD: 'sequential_download',
+  SPEED_LIMIT_DOWN_ENABLED: 'speed_limit_down_enabled',
+  SPEED_LIMIT_DOWN: 'speed_limit_down',
+  SPEED_LIMIT_UP_ENABLED: 'speed_limit_up_enabled',
+  SPEED_LIMIT_UP: 'speed_limit_up',
+  START_ADDED: 'start_added_torrents',
+  UNITS: 'units',
 } as const;
 
 export const SESSION_BASE_COLUMNS = [
-  SESSION_COLUMN_ALT_SPEED_DOWN,
-  SESSION_COLUMN_ALT_SPEED_ENABLED,
-  SESSION_COLUMN_ALT_SPEED_UP,
-  SESSION_COLUMN_SPEED_LIMIT_DOWN_ENABLED,
-  SESSION_COLUMN_SPEED_LIMIT_DOWN,
-  SESSION_COLUMN_SPEED_LIMIT_UP_ENABLED,
-  SESSION_COLUMN_SPEED_LIMIT_UP,
-  SESSION_COLUMN_UNITS,
+  SESSION_COLUMN.ALT_SPEED_DOWN,
+  SESSION_COLUMN.ALT_SPEED_ENABLED,
+  SESSION_COLUMN.ALT_SPEED_UP,
+  SESSION_COLUMN.SPEED_LIMIT_DOWN_ENABLED,
+  SESSION_COLUMN.SPEED_LIMIT_DOWN,
+  SESSION_COLUMN.SPEED_LIMIT_UP_ENABLED,
+  SESSION_COLUMN.SPEED_LIMIT_UP,
+  SESSION_COLUMN.UNITS,
 ] as const satisfies readonly SessionColumn[];
 
 export type SessionBaseColumn = (typeof SESSION_BASE_COLUMNS)[number];
@@ -261,148 +134,119 @@ export const SESSION_STATS_CUMULATIVE_STATS = 'cumulative_stats';
 export const SESSION_STATS_TOTAL_UPLOAD = 'uploaded_bytes';
 export const SESSION_STATS_TOTAL_DOWNLOAD = 'downloaded_bytes';
 
-export const UI_COLUMN_ADDED = {
-  label: 'Added',
-  id: 1,
-} as const;
-export const UI_COLUMN_BASE_PATH = {
-  label: 'Base Path',
-  id: 2,
-} as const;
-export const UI_COLUMN_COMMENT = {
-  label: 'Comment',
-  id: 3,
-} as const;
-export const UI_COLUMN_CREATION_DATE = {
-  label: 'Creation Date',
-  id: 4,
-} as const;
-export const UI_COLUMN_DONE = {
-  label: 'Done',
-  id: 5,
-} as const;
-export const UI_COLUMN_DOWNLOAD_SPEED = {
-  label: 'Download Speed',
-  id: 6,
-} as const;
-export const UI_COLUMN_DOWNLOADED = {
-  label: 'Downloaded',
-  id: 7,
-} as const;
-export const UI_COLUMN_ERROR = {
-  label: 'Error',
-  id: 8,
-} as const;
-export const UI_COLUMN_ETA = {
-  label: 'ETA',
-  id: 9,
-} as const;
-export const UI_COLUMN_FILE_SIZE = {
-  label: 'File Size',
-  id: 10,
-} as const;
-export const UI_COLUMN_HASH = {
-  label: 'Hash',
-  id: 11,
-} as const;
-export const UI_COLUMN_LABELS = {
-  label: 'Labels',
-  id: 12,
-} as const;
-export const UI_COLUMN_NAME = {
-  label: 'Name',
-  id: 13,
-} as const;
-export const UI_COLUMN_PEERS = {
-  label: 'Downloading from',
-  id: 14,
-} as const;
-export const UI_COLUMN_PROGRESS_BAR = {
-  label: 'Progress',
-  id: 15,
-} as const;
-export const UI_COLUMN_PRIVATE = {
-  label: 'Private',
-  id: 16,
-} as const;
-export const UI_COLUMN_QUEUE_POSITION = {
-  label: 'Queue Position',
-  id: 17,
-} as const;
-export const UI_COLUMN_RATIO = {
-  label: 'Ratio',
-  id: 18,
-} as const;
-export const UI_COLUMN_SEEDS = {
-  label: 'Seeding to',
-  id: 19,
-} as const;
-export const UI_COLUMN_STATUS = {
-  label: 'Status',
-  id: 20,
-} as const;
-export const UI_COLUMN_TRACKERS = {
-  label: 'Trackers',
-  id: 21,
-} as const;
-export const UI_COLUMN_UPLOAD_SPEED = {
-  label: 'Upload Speed',
-  id: 22,
-} as const;
-export const UI_COLUMN_UPLOADED = {
-  label: 'Uploaded',
-  id: 23,
-} as const;
-export const UI_COLUMN_TOTAL_LEECHERS = {
-  label: 'Total Leechers',
-  id: 24,
-} as const;
-export const UI_COLUMN_TOTAL_SEEDERS = {
-  label: 'Total Seeders',
-  id: 25,
-} as const;
-export const UI_COLUMN_ACTIVITY = {
-  label: 'Activity',
-  id: 26,
-} as const;
-export const UI_COLUMN_PERCENT_COMPLETE = {
-  label: 'Percent Complete',
-  id: 27,
-} as const;
-
 export const UI_COLUMN = {
-  ACTIVITY: UI_COLUMN_ACTIVITY,
-  ADDED: UI_COLUMN_ADDED,
-  BASE_PATH: UI_COLUMN_BASE_PATH,
-  COMMENT: UI_COLUMN_COMMENT,
-  CREATION_DATE: UI_COLUMN_CREATION_DATE,
-  DONE: UI_COLUMN_DONE,
-  DOWNLOAD_SPEED: UI_COLUMN_DOWNLOAD_SPEED,
-  DOWNLOADED: UI_COLUMN_DOWNLOADED,
-  ERROR: UI_COLUMN_ERROR,
-  ETA: UI_COLUMN_ETA,
-  FILE_SIZE: UI_COLUMN_FILE_SIZE,
-  HASH: UI_COLUMN_HASH,
-  LABELS: UI_COLUMN_LABELS,
-  NAME: UI_COLUMN_NAME,
-  PEERS: UI_COLUMN_PEERS,
-  PERCENT_COMPLETE: UI_COLUMN_PERCENT_COMPLETE,
-  PROGRESS_BAR: UI_COLUMN_PROGRESS_BAR,
-  PRIVATE: UI_COLUMN_PRIVATE,
-  QUEUE_POSITION: UI_COLUMN_QUEUE_POSITION,
-  RATIO: UI_COLUMN_RATIO,
-  SEEDS: UI_COLUMN_SEEDS,
-  STATUS: UI_COLUMN_STATUS,
-  TOTAL_LEECHERS: UI_COLUMN_TOTAL_LEECHERS,
-  TOTAL_SEEDERS: UI_COLUMN_TOTAL_SEEDERS,
-  TRACKERS: UI_COLUMN_TRACKERS,
-  UPLOAD_SPEED: UI_COLUMN_UPLOAD_SPEED,
-  UPLOADED: UI_COLUMN_UPLOADED,
+  ACTIVITY: {
+    label: 'Activity',
+    id: 26,
+  },
+  ADDED: {
+    label: 'Added',
+    id: 1,
+  },
+  BASE_PATH: {
+    label: 'Base Path',
+    id: 2,
+  },
+  COMMENT: {
+    label: 'Comment',
+    id: 3,
+  },
+  CREATION_DATE: {
+    label: 'Creation Date',
+    id: 4,
+  },
+  DONE: {
+    label: 'Done',
+    id: 5,
+  },
+  DOWNLOAD_SPEED: {
+    label: 'Download Speed',
+    id: 6,
+  },
+  DOWNLOADED: {
+    label: 'Downloaded',
+    id: 7,
+  },
+  ERROR: {
+    label: 'Error',
+    id: 8,
+  },
+  ETA: {
+    label: 'ETA',
+    id: 9,
+  },
+  FILE_SIZE: {
+    label: 'File Size',
+    id: 10,
+  },
+  HASH: {
+    label: 'Hash',
+    id: 11,
+  },
+  LABELS: {
+    label: 'Labels',
+    id: 12,
+  },
+  NAME: {
+    label: 'Name',
+    id: 13,
+  },
+  PEERS: {
+    label: 'Downloading from',
+    id: 14,
+  },
+  PERCENT_COMPLETE: {
+    label: 'Percent Complete',
+    id: 27,
+  },
+  PROGRESS_BAR: {
+    label: 'Progress',
+    id: 15,
+  },
+  PRIVATE: {
+    label: 'Private',
+    id: 16,
+  },
+  QUEUE_POSITION: {
+    label: 'Queue Position',
+    id: 17,
+  },
+  RATIO: {
+    label: 'Ratio',
+    id: 18,
+  },
+  SEEDS: {
+    label: 'Seeding to',
+    id: 19,
+  },
+  STATUS: {
+    label: 'Status',
+    id: 20,
+  },
+  TOTAL_LEECHERS: {
+    label: 'Total Leechers',
+    id: 24,
+  },
+  TOTAL_SEEDERS: {
+    label: 'Total Seeders',
+    id: 25,
+  },
+  TRACKERS: {
+    label: 'Trackers',
+    id: 21,
+  },
+  UPLOAD_SPEED: {
+    label: 'Upload Speed',
+    id: 22,
+  },
+  UPLOADED: {
+    label: 'Uploaded',
+    id: 23,
+  },
 } as const;
 
 export type UiColumnDefinition = (typeof UI_COLUMN)[keyof typeof UI_COLUMN];
 export type UiColumnId = UiColumnDefinition['id'];
-export type UiColumnLabel = UiColumnDefinition['label'];
 
 export const DEFAULT_COLUMN_WIDTH = 100;
 export const DEFAULT_SORT_COLUMN_ID = 15;

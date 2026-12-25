@@ -2,10 +2,10 @@
   import { sessionStats, session } from '~helpers/stores';
   import { getSize } from '~helpers/sizeHelper';
   import {
-    SESSION_COLUMN_UNITS,
+    SESSION_COLUMN,
     SESSION_STATS_CUMULATIVE_STATS,
-    SESSION_STATS_TOTAL_UPLOAD,
     SESSION_STATS_TOTAL_DOWNLOAD,
+    SESSION_STATS_TOTAL_UPLOAD,
   } from '~helpers/constants/columns';
   import type { SpeedDirection } from '~types/speed';
 
@@ -24,7 +24,7 @@
   const { value, size } = $derived(
     getSize(
       sessionStats.value[SESSION_STATS_CUMULATIVE_STATS]?.[valueColumn] ?? 0,
-      session.value?.[SESSION_COLUMN_UNITS]
+      session.value?.[SESSION_COLUMN.UNITS]
     )
   );
 </script>

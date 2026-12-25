@@ -1,7 +1,7 @@
 <script lang="ts">
   import Input from '~components/Input';
   import ActionForm from '~components/Modal/ActionForm.svelte';
-  import { TRANSMISSION_COLUMN_LABELS } from '~helpers/constants/columns';
+  import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { alerts, torrents } from '~helpers/stores';
   import type { TorrentId } from '~types/transmission';
 
@@ -14,7 +14,7 @@
   const getCurrentLabels = () => {
     const labels = torrents.value
       .filter(({ id }) => ids.includes(id))
-      .flatMap((torrent) => torrent[TRANSMISSION_COLUMN_LABELS]);
+      .flatMap((torrent) => torrent[TRANSMISSION_COLUMN.LABELS]);
     return [...new Set(labels)].join(', ');
   };
 
@@ -28,7 +28,7 @@
       .map((label) => label.trim())
       .filter(Boolean);
     await torrents.setTorrents(ids, {
-      [TRANSMISSION_COLUMN_LABELS]: [...new Set(labels)],
+      [TRANSMISSION_COLUMN.LABELS]: [...new Set(labels)],
     });
     alerts.add('Successfully set labels');
   };

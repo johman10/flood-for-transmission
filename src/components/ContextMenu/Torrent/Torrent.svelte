@@ -7,7 +7,7 @@
   } from '~helpers/stores';
   import { Labels, Location, Remove } from '~components/Modal';
   import PriorityIndicator from '~components/PriorityIndicator';
-  import { TRANSMISSION_COLUMN_PRIORITY } from '~helpers/constants/columns';
+  import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { getNextPriority } from '~helpers/priorityHelper';
   import { withSelectedTorrents } from '~helpers/selectionHelper';
   import type { Priority, TorrentId } from '~types/transmission';
@@ -16,7 +16,7 @@
   const priority: Priority = $derived.by(() => {
     const priorities = torrents.value
       .filter(({ id }) => selectedTorrents.value.has(id))
-      .map((torrent) => torrent[TRANSMISSION_COLUMN_PRIORITY]);
+      .map((torrent) => torrent[TRANSMISSION_COLUMN.PRIORITY]);
     return priorities.every((value) => value === priorities[0])
       ? (priorities[0] ?? 0)
       : 0;

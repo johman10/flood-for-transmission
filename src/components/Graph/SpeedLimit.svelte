@@ -2,7 +2,7 @@
   import { session } from '~helpers/stores';
   import { getSpeed } from '~helpers/sizeHelper';
   import Icon from '~components/Icon';
-  import { SESSION_COLUMN_UNITS } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
   import type { SpeedDirection } from '~types/speed';
 
   type Props = {
@@ -17,7 +17,7 @@
   const limit = $derived(
     speedLimit === null
       ? null
-      : getSpeed(speedLimit, session.value?.[SESSION_COLUMN_UNITS], 'kB')
+      : getSpeed(speedLimit, session.value?.[SESSION_COLUMN.UNITS], 'kB')
   );
 </script>
 

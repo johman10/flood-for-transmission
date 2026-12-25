@@ -1,9 +1,6 @@
 <script lang="ts">
   import { alerts, modals, session } from '~helpers/stores';
-  import {
-    SESSION_COLUMN_DOWNLOAD_DIR,
-    SESSION_COLUMN_START_ADDED,
-  } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
   import {
     addTorrents,
     getFileAddBody,
@@ -66,11 +63,11 @@
 
     try {
       const data = await session.addColumns([
-        SESSION_COLUMN_DOWNLOAD_DIR,
-        SESSION_COLUMN_START_ADDED,
+        SESSION_COLUMN.DOWNLOAD_DIR,
+        SESSION_COLUMN.START_ADDED,
       ]);
-      const destination = data[SESSION_COLUMN_DOWNLOAD_DIR];
-      const start = data[SESSION_COLUMN_START_ADDED];
+      const destination = data[SESSION_COLUMN.DOWNLOAD_DIR];
+      const start = data[SESSION_COLUMN.START_ADDED];
       if (destination === undefined || start === undefined) {
         throw new Error('The session is not loaded yet');
       }

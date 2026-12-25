@@ -4,10 +4,7 @@
   import InputMultiple from '~components/InputMultiple';
   import InputPath from '~components/InputPath';
   import ActionForm from '~components/Modal/ActionForm.svelte';
-  import {
-    SESSION_COLUMN_DOWNLOAD_DIR,
-    SESSION_COLUMN_START_ADDED,
-  } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { addTorrents, getFileAddBody } from '~helpers/fileHelper';
   import { alerts, session } from '~helpers/stores';
   import { getTorrentUrl } from '~helpers/urlHelper';
@@ -30,11 +27,11 @@
   const loadDefaults = async () => {
     try {
       const data = await session.addColumns([
-        SESSION_COLUMN_DOWNLOAD_DIR,
-        SESSION_COLUMN_START_ADDED,
+        SESSION_COLUMN.DOWNLOAD_DIR,
+        SESSION_COLUMN.START_ADDED,
       ]);
-      destination = data[SESSION_COLUMN_DOWNLOAD_DIR] ?? null;
-      start = data[SESSION_COLUMN_START_ADDED] ?? true;
+      destination = data[SESSION_COLUMN.DOWNLOAD_DIR] ?? null;
+      start = data[SESSION_COLUMN.START_ADDED] ?? true;
     } catch (error) {
       console.error(error);
       alerts.add('Failed to load the default destination', 'negative');

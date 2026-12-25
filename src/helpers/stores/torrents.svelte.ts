@@ -185,10 +185,6 @@ class TorrentsStore {
     return this.#state;
   }
 
-  set(value: Torrent[]): void {
-    this.#state = value;
-  }
-
   rename(ids: TorrentId[], path: string, name: string): Promise<boolean> {
     return this.#updateOptimistically(
       ids,
@@ -269,7 +265,10 @@ class TorrentsStore {
   }
 
   async remove(ids: TorrentId[], deleteLocalData?: boolean): Promise<void> {
-    await transmission.removeTorrents({ ids, deleteLocalData });
+    await transmission.removeTorrents({
+      ids,
+      delete_local_data: deleteLocalData,
+    });
     this.#state = this.#state.filter(({ id }) => !ids.includes(id));
   }
 

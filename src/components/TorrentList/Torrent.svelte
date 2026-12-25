@@ -4,7 +4,7 @@
   import { longPress } from '~helpers/attachments';
   import { generateTorrentStatusClass } from '~helpers/classHelper';
   import type { UiColumn } from '~types/config';
-  import { SESSION_COLUMN_UNITS } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { session } from '~helpers/stores';
   import type { Torrent } from '~types/transmission';
 
@@ -21,7 +21,7 @@
   const torrentStatusClass = $derived(
     generateTorrentStatusClass(torrent, selected)
   );
-  const units = $derived(session.value?.[SESSION_COLUMN_UNITS]);
+  const units = $derived(session.value?.[SESSION_COLUMN.UNITS]);
 </script>
 
 <tr

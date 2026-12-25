@@ -237,17 +237,13 @@ export default class Transmission {
     return this.#rpcCall<TorrentAddResponse>('torrent_add', data);
   }
 
-  removeTorrents({
-    ids,
-    deleteLocalData = false,
-  }: RemoveTorrentArguments): Promise<JsonRpcSuccessResponse> {
-    if (!ids || !ids.length) {
+  removeTorrents(
+    data: RemoveTorrentArguments
+  ): Promise<JsonRpcSuccessResponse> {
+    if (!data.ids.length) {
       throw new Error('At least one id is required.');
     }
-    return this.#rpcCall('torrent_remove', {
-      ids,
-      delete_local_data: deleteLocalData,
-    });
+    return this.#rpcCall('torrent_remove', data);
   }
 
   async getFreeSpace(path: string): Promise<FreeSpace> {

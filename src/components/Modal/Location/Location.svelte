@@ -2,7 +2,7 @@
   import Checkbox from '~components/Checkbox';
   import InputPath from '~components/InputPath';
   import ActionForm from '~components/Modal/ActionForm.svelte';
-  import { SESSION_COLUMN_DOWNLOAD_DIR } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { alerts, session, torrents } from '~helpers/stores';
   import type { TorrentId } from '~types/transmission';
 
@@ -18,8 +18,8 @@
 
   const loadDefaults = async () => {
     try {
-      const data = await session.addColumns([SESSION_COLUMN_DOWNLOAD_DIR]);
-      location = data[SESSION_COLUMN_DOWNLOAD_DIR] ?? null;
+      const data = await session.addColumns([SESSION_COLUMN.DOWNLOAD_DIR]);
+      location = data[SESSION_COLUMN.DOWNLOAD_DIR] ?? null;
     } catch (error) {
       console.error(error);
       alerts.add('Failed to load the default destination', 'negative');

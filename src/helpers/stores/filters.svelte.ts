@@ -17,10 +17,6 @@ class FiltersStore {
     tracker: null,
     priority: null,
   });
-
-  set(value: FilterState): void {
-    this.value = value;
-  }
 }
 
 export const filters = new FiltersStore();

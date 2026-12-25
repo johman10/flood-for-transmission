@@ -5,10 +5,7 @@
   import { Settings } from '~components/Modal';
   import { getSpeed, getSpeedPerSize } from '~helpers/sizeHelper';
   import { session, modals } from '~helpers/stores';
-  import {
-    SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_ALT_SPEED_ENABLED,
-  } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
   import type { SpeedDirection } from '~types/speed';
 
   type SpeedLimitOption = {
@@ -21,7 +18,7 @@
 
   const getOptions = (direction: SpeedDirection): SpeedLimitOption[] => {
     const currentLimit = session.speedLimit(direction);
-    const units = session.value?.[SESSION_COLUMN_UNITS];
+    const units = session.value?.[SESSION_COLUMN.UNITS];
     const perSize = getSpeedPerSize(units);
     const speedLimits = [
       1,
@@ -59,7 +56,7 @@
     upload: getOptions('upload'),
   });
   const altSpeedEnabled = $derived(
-    session.value?.[SESSION_COLUMN_ALT_SPEED_ENABLED] ?? false
+    session.value?.[SESSION_COLUMN.ALT_SPEED_ENABLED] ?? false
   );
 
   const openSettings = () => {

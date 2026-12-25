@@ -8,17 +8,7 @@ import {
   STATUS_SEEDING,
   STATUSES,
 } from '~helpers/constants/statuses';
-import {
-  TRANSMISSION_COLUMN_DOWNLOAD_PROGRESS,
-  TRANSMISSION_COLUMN_STATUS,
-  TRANSMISSION_COLUMN_ERROR,
-  TRANSMISSION_COLUMN_NAME,
-  TRANSMISSION_COLUMN_LABELS,
-  TRANSMISSION_COLUMN_TRACKERS,
-  TRANSMISSION_COLUMN_DOWNLOAD_RATE,
-  TRANSMISSION_COLUMN_UPLOAD_RATE,
-  TRANSMISSION_COLUMN_PRIORITY,
-} from '~helpers/constants/columns';
+import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
 import { UNLABELED } from '~helpers/constants/filters';
 import { trackerStripper } from '~helpers/trackerHelper';
 import type { LabelFilter, StatusFilter } from '~types/filters';
@@ -28,9 +18,9 @@ export function statusFilter(
   status: StatusFilter | null,
   torrent: Torrent
 ): boolean {
-  const torrentStatus = torrent[TRANSMISSION_COLUMN_STATUS];
-  const isDownloading = torrent[TRANSMISSION_COLUMN_DOWNLOAD_RATE] > 0;
-  const isUploading = torrent[TRANSMISSION_COLUMN_UPLOAD_RATE] > 0;
+  const torrentStatus = torrent[TRANSMISSION_COLUMN.STATUS];
+  const isDownloading = torrent[TRANSMISSION_COLUMN.DOWNLOAD_RATE] > 0;
+  const isUploading = torrent[TRANSMISSION_COLUMN.UPLOAD_RATE] > 0;
   const isChecking = torrentStatus === STATUSES.indexOf(STATUS_CHECKING);
 
   switch (status) {
@@ -42,7 +32,7 @@ export function statusFilter(
         STATUSES.indexOf(STATUS_DOWNLOAD_WAITING),
       ].includes(torrentStatus);
     case 'complete':
-      return torrent[TRANSMISSION_COLUMN_DOWNLOAD_PROGRESS] === 1;
+      return torrent[TRANSMISSION_COLUMN.DOWNLOAD_PROGRESS] === 1;
     case 'stopped':
       return torrentStatus === STATUSES.indexOf(STATUS_STOPPED);
     case 'checking':
@@ -56,7 +46,7 @@ export function statusFilter(
         STATUSES.indexOf(STATUS_SEED_WAITING),
       ].includes(torrentStatus);
     case 'error':
-      return !!torrent[TRANSMISSION_COLUMN_ERROR];
+      return !!torrent[TRANSMISSION_COLUMN.ERROR];
     default:
       return true;
   }
@@ -68,10 +58,9 @@ export function searchFilter(query: string | null, torrent: Torrent): boolean {
   // eslint-disable-next-line no-useless-escape
   const replaceRegex = /[ \[\]\.·_-]/g;
   const searchValue = query.toLowerCase().replace(replaceRegex, '');
-  const value = torrent[TRANSMISSION_COLUMN_NAME].toLowerCase().replace(
-    replaceRegex,
-    ''
-  );
+  const value = torrent[TRANSMISSION_COLUMN.NAME]
+    .toLowerCase()
+    .replace(replaceRegex, '');
   return value.includes(searchValue);
 }
 
@@ -82,10 +71,10 @@ export function labelFilter(
   if (!label) return true;
 
   if (label === UNLABELED) {
-    return !torrent[TRANSMISSION_COLUMN_LABELS].length;
+    return !torrent[TRANSMISSION_COLUMN.LABELS].length;
   }
 
-  return torrent[TRANSMISSION_COLUMN_LABELS].includes(label);
+  return torrent[TRANSMISSION_COLUMN.LABELS].includes(label);
 }
 
 export function trackerFilter(
@@ -94,7 +83,7 @@ export function trackerFilter(
 ): boolean {
   if (!tracker) return true;
 
-  return torrent[TRANSMISSION_COLUMN_TRACKERS].some(
+  return torrent[TRANSMISSION_COLUMN.TRACKERS].some(
     ({ announce }) => trackerStripper(announce) === tracker
   );
 }
@@ -105,5 +94,5 @@ export function priorityFilter(
 ): boolean {
   if (priority === null) return true;
 
-  return torrent[TRANSMISSION_COLUMN_PRIORITY] === priority;
+  return torrent[TRANSMISSION_COLUMN.PRIORITY] === priority;
 }

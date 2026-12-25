@@ -9,7 +9,7 @@
   import SpeedLimit from '~components/Graph/SpeedLimit.svelte';
   import { relativeTime } from '~helpers/timeHelper';
   import { getSpeed } from '~helpers/sizeHelper';
-  import { SESSION_COLUMN_UNITS } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
 
   const WIDTH = 240;
   const HEIGHT = 150;
@@ -57,7 +57,7 @@
   const hoverDownload = $derived(getSpeedAt(download, hoverPoint));
   const hoverTimestamp = $derived(timestamps[Math.round(hoverPoint)]);
 
-  const units = $derived(session.value?.[SESSION_COLUMN_UNITS]);
+  const units = $derived(session.value?.[SESSION_COLUMN.UNITS]);
   const displayUpload = $derived(
     getSpeed(hovering ? hoverUpload : torrents.totalRate.upload, units)
   );

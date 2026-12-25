@@ -7,6 +7,7 @@ import {
 } from '~helpers/fileHelper';
 import { alerts } from '~helpers/stores/alerts.svelte';
 import { torrents } from '~helpers/stores/torrents.svelte';
+import { setRpcResult } from '~test/requests';
 import type { AddedTorrent, TorrentAddResponse } from '~types/transmission';
 
 const createFile = (
@@ -101,6 +102,19 @@ describe('addTorrents', () => {
     await add(outcomes);
 
     expect(alerts.add).toHaveBeenCalledExactlyOnceWith(message, 'negative');
+  });
+
+  test('adds the other torrents when one file is empty', async () => {
+    const add = vi.spyOn(torrents, 'add');
+    const items = ['a', '', 'b'].map((metainfo) => ({ metainfo }));
+    setRpcResult('torrent_add', { torrent_added: addedTorrent });
+
+    await expect(addTorrents(items)).resolves.toEqual([true, false, true]);
+    expect(add).toHaveBeenCalledTimes(3);
+    expect(alerts.add).toHaveBeenCalledExactlyOnceWith(
+      'Added 2 torrents, 1 failed',
+      'negative'
+    );
   });
 
   test('returns which torrents Transmission has now, in the same order', async () => {

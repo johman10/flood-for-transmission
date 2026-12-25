@@ -14,7 +14,7 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
     - `constants` - A reference of strings that are hardcoded to help with maintaining
     - `stores` - All Svelte stores
   - `style` - Global styles, which end up in the same stylesheet as those of the components
-  - `index.html` - The template for `public/index.html`, the build fills in the file names
+  - `index.html` - The template for `public/index.html`, the build adds a version to the links
   - `main.ts` - The entry point for the Svelte code
 
 ## Adding or changing an option

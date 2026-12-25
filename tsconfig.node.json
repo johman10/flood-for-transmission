@@ -7,5 +7,5 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["*.config.mts", "*.config.cts", "workbox-config.cts"]
+  "include": ["*.config.mts", "*.config.cts"]
 }

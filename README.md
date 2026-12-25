@@ -51,7 +51,7 @@ Curious what it looks like? Do check out the [screenshots folder](screenshots#re
 1. Restart Transmission
 1. Access transmission as you usually do. By default this would be by opening `http://localhost:9091`.
 
-_Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also run this interface like any other app by installing it as a PWA. For more instructions on that see the [Chrome docs](https://support.google.com/chrome/answer/9658361).
+_Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also run this interface like any other app by installing it as a PWA. For more instructions on that see the [Chrome docs](https://support.google.com/chrome/answer/9658361). On a computer, the installed app can also open magnet links. Chrome asks for permission the first time you click one.
 
 ### Customization
 

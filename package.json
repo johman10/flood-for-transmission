@@ -2,8 +2,7 @@
   "name": "svelte-app",
   "version": "1.0.0",
   "scripts": {
-    "build": "rm -rf public/build public/sw* public/workbox-* && rollup -c rollup.config.mts --silent",
-    "postbuild": "workbox generateSW workbox-config.cts",
+    "build": "rm -rf public/build && rollup -c rollup.config.mts --silent",
     "start": "rollup -c rollup.config.mts -w",
     "serve": "sirv public",
     "lint": "eslint \"./src/**/*.{js,svelte,ts}\"",
@@ -42,8 +41,7 @@
     "svelte": "^5.57.3",
     "svelte-check": "^4.8.2",
     "svelte-eslint-parser": "^1.10.0",
-    "typescript": "^6.0.3",
-    "workbox-cli": "^7.4.1"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "core-js": "^3.51.0",

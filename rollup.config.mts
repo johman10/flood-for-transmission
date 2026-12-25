@@ -8,6 +8,7 @@ import commonjs from '@rollup/plugin-commonjs';
 import livereload from 'rollup-plugin-livereload';
 import terser from '@rollup/plugin-terser';
 import alias from '@rollup/plugin-alias';
+import fs from 'fs/promises';
 import path from 'path';
 import replace from '@rollup/plugin-replace';
 import json from '@rollup/plugin-json';
@@ -48,13 +49,53 @@ function serve(): Plugin {
   };
 }
 
+// Fills in the names of the built files, which contain a hash in production
+function html(): Plugin {
+  const template = path.join(__dirname, './src/index.html');
+
+  return {
+    name: 'html',
+    buildStart() {
+      this.addWatchFile(template);
+    },
+    async generateBundle(_options, bundle) {
+      const files = Object.values(bundle);
+      const script = files.find(
+        (file) => file.type === 'chunk' && file.isEntry
+      )?.fileName;
+      const stylesheet = files.find((file) =>
+        file.fileName.endsWith('.css')
+      )?.fileName;
+      if (!script || !stylesheet) {
+        this.error('The script or stylesheet for index.html is missing');
+      }
+
+      const source = await fs.readFile(template, 'utf8');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'index.html',
+        source: source
+          .replace('__SCRIPT__', script)
+          .replace('__STYLESHEET__', stylesheet),
+      });
+    },
+  };
+}
+
+// Transmission lets browsers cache every file for a day. With a hash in the
+// names, a refresh is enough to get a new version.
+const fileName = production ? 'build/[name].[hash]' : 'build/[name]';
+
 const config: RollupOptions = {
   input: 'src/main.ts',
   output: {
     sourcemap: true,
     format: 'es',
     name: 'app',
-    dir: 'public/build',
+    dir: 'public',
+    entryFileNames: `${fileName}.js`,
+    chunkFileNames: `${fileName}.js`,
+    assetFileNames: `${fileName}[extname]`,
   },
   preserveEntrySignatures: false,
   plugins: [
@@ -84,7 +125,9 @@ const config: RollupOptions = {
       ],
     }),
 
-    css({ output: 'bundle.css' }),
+    css({ name: 'bundle.css' }),
+
+    html(),
 
     // If you have external dependencies installed from
     // npm, you'll most likely need these plugins. In

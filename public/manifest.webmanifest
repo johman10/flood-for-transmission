@@ -17,5 +17,11 @@
   "theme_color": "#293341",
   "background_color": "#293341",
   "scope": "./",
-  "display": "minimal-ui"
+  "display": "minimal-ui",
+  "protocol_handlers": [
+    {
+      "protocol": "magnet",
+      "url": "./?addtorrent=%s"
+    }
+  ]
 }

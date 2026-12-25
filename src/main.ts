@@ -1,11 +1,8 @@
 import { mount } from 'svelte';
+import './style/colors.css';
+import './style/reset.css';
+import './style/fonts.css';
 import App from '~components/App';
-
-if (__ENV__ === 'production' && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js', {
-    scope: window.location.pathname,
-  });
-}
 
 mount(App, {
   target: document.body,

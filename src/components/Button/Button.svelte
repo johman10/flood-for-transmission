@@ -45,12 +45,16 @@
     font-size: 14px;
     font-weight: 500;
     height: 34px;
-    outline: none;
     padding: 0 12px;
     position: relative;
     user-select: none;
     fill: currentColor;
     white-space: nowrap;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 2px;
   }
 
   button:disabled {

@@ -36,3 +36,17 @@ test('every label belongs to its own checkbox', async () => {
   expect(first.props.checked).toBe(false);
   expect(second.props.checked).toBe(true);
 });
+
+test('can be changed with only the keyboard', async () => {
+  const { props, user } = await renderComponent(loadCheckbox, {
+    label: 'Start',
+    checked: false,
+  });
+
+  await user.tab();
+  await user.keyboard(' ');
+  expect(props.checked).toBe(true);
+
+  await user.keyboard(' ');
+  expect(props.checked).toBe(false);
+});

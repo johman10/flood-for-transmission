@@ -10,6 +10,7 @@
     darkMode,
     diskUsage,
     paths,
+    sorting,
     switchSpeedColors,
     tableHeaderConfig,
     timeConfig,
@@ -45,6 +46,7 @@
     paths.set(newPaths);
     diskUsage.set(newDiskUsage);
     columns.set(newColumns);
+    sorting.resetIfHidden();
 
     // Without the empty and duplicate paths
     newPaths = [...paths.value];

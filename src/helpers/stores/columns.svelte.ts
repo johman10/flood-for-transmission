@@ -1,5 +1,4 @@
 import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
-import { sorting } from '~helpers/stores/sorting.svelte';
 import config from '~helpers/configHelper';
 import { getStoredColumns, UI_COLUMNS } from '~helpers/columnHelper';
 import {
@@ -37,9 +36,9 @@ class ColumnsStore extends LocalStorageStore<UiColumn[]> {
   }
 
   get transmissionColumns(): Set<TransmissionColumn> {
-    // The list can be sorted by a column that isn't shown
-    const ids = [...this.active.map(({ id }) => id), sorting.value.id];
-    const mappedColumns = ids.flatMap((id) => COLUMN_MAP[id]);
+    const mappedColumns = this.active.flatMap(
+      (column) => COLUMN_MAP[column.id]
+    );
     return new Set([...mappedColumns, ...TRANSMISSION_BASE_COLUMNS]);
   }
 }

@@ -76,6 +76,8 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
     - The possible labels are: `Activity`, `Added`, `Base Path`, `Comment`, `Creation Date`, `Done`, `Download Speed`, `Downloaded`, `Downloading from`, `Error`, `ETA`, `File Size`, `Hash`, `Labels`, `Name`, `Percent Complete`, `Private`, `Progress`, `Queue Position`, `Ratio`, `Seeding to`, `Status`, `Total Leechers`, `Total Seeders`, `Trackers`, `Upload Speed` and `Uploaded`
 - `"SORT_COLUMN"`
   - Type: String e.g. `"Ratio"`
+  - Comments:
+    - The list is sorted by the first visible column when this column is hidden
 - `"SORT_DIRECTION"`
   - Type: String `"asc"` or `"desc"`
 - `"SHOW_DISK_USAGE"`

@@ -38,6 +38,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'jsdom',
+    // Faster than the default, and every file still gets its own page
+    pool: 'vmThreads',
     setupFiles: ['test/setup.ts'],
     restoreMocks: true,
   },

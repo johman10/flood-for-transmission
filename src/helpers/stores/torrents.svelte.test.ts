@@ -368,6 +368,10 @@ describe('sorted', () => {
     return [ascending, getIds(torrents.sorted)];
   };
 
+  const withTrackers = (...urls: string[]) => ({
+    trackers: urls.map((announce) => createTracker({ announce })),
+  });
+
   const withPeers = (seeders: number, leechers: number) => ({
     tracker_stats: [
       createTrackerStats({ seeder_count: seeders, leecher_count: leechers }),
@@ -402,11 +406,23 @@ describe('sorted', () => {
       [2, 1, 4, 3],
     ],
     [
-      'labels as text',
+      'labels as text, without looking at capitals',
       UI_COLUMN.LABELS.id,
-      [{ labels: ['b'] }, { labels: ['a', 'c'] }, { labels: [] }],
+      [{ labels: ['B'] }, { labels: ['a', 'c'] }, { labels: [] }],
       [3, 2, 1],
       [1, 2, 3],
+    ],
+    [
+      'trackers by the domain of the first one, and then the next',
+      UI_COLUMN.TRACKERS.id,
+      [
+        withTrackers('https://a.c.com', 'https://a.com'),
+        withTrackers('https://z.b.com', 'https://d.com'),
+        withTrackers(),
+        withTrackers('https://b.com', 'https://c.com'),
+      ],
+      [3, 4, 2, 1],
+      [1, 2, 4, 3],
     ],
     [
       'an unknown ETA as the longest',

@@ -97,9 +97,12 @@ export const areAllFilesValid = (
   acceptList: string[]
 ): boolean => {
   return files.every((file) => {
-    const splitName = file.name.split('.');
-    const extension = `.${splitName[splitName.length - 1]}`;
-    return acceptList.some((type) => type === file.type || type === extension);
+    const name = file.name.toLowerCase();
+    return acceptList.some((type) =>
+      type.startsWith('.')
+        ? name.endsWith(type.toLowerCase())
+        : type === file.type
+    );
   });
 };
 

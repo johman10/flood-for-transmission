@@ -102,9 +102,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
-    background: none;
-    border: 0;
     border-left: solid 1px var(--color-input-addon-border);
     transition:
       fill 125ms,

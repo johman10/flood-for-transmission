@@ -30,11 +30,7 @@
     height: 20px;
     border-radius: 10px;
     position: relative;
-    margin: 0;
-    padding: 0;
-    border: 0;
     transition: background-color 0.3s cubic-bezier(0.35, 0, 0.25, 1);
-    cursor: pointer;
     flex-shrink: 0;
   }
 

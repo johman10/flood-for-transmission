@@ -36,7 +36,6 @@
 >
   <button
     type="button"
-    class="trigger"
     aria-label={header}
     aria-expanded={open}
     onclick={toggle}
@@ -83,13 +82,6 @@
   button {
     display: block;
     width: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    fill: inherit;
-    text-align: left;
-    cursor: pointer;
   }
 
   .menu {

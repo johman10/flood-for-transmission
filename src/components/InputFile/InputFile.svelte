@@ -183,13 +183,11 @@
   }
 
   .remove-file-button {
-    border: 0;
     border-radius: 3px;
     padding: 3px;
     display: flex;
     fill: var(--color-input-file-remove-icon);
     background-color: var(--color-input-file-remove-background);
-    cursor: pointer;
   }
 
   .remove-file-button > :global(.icon) {

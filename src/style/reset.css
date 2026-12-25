@@ -72,6 +72,16 @@ select {
   font: inherit;
 }
 
+/* Buttons look like the text around them, unless they have their own styles */
+button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-align: inherit;
+}
+
 /* Remove all animations and transitions for people that prefer not to see them */
 @media (prefers-reduced-motion: reduce) {
   * {

@@ -175,11 +175,6 @@
   .option {
     display: block;
     width: 100%;
-    border: 0;
-    background: none;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
     padding: 6px 12px;
     transition: background-color 0.125s;
     font-size: 14px;

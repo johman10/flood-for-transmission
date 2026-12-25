@@ -4,17 +4,19 @@ const ALERT_DURATION = 5000;
 
 class AlertStore {
   #state = $state<Alert[]>([]);
+  #lastId = 0;
 
   get list(): Alert[] {
     return this.#state;
   }
 
-  remove(id: string): void {
+  remove(id: number): void {
     this.#state = this.#state.filter((alert) => alert.id !== id);
   }
 
   add(message: string, type: AlertType = 'positive'): void {
-    const id = self.crypto.randomUUID();
+    this.#lastId += 1;
+    const id = this.#lastId;
     setTimeout(() => {
       this.remove(id);
     }, ALERT_DURATION);

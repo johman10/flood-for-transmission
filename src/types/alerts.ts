@@ -1,7 +1,7 @@
 export type AlertType = 'positive' | 'negative';
 
 export type Alert = {
-  id: string;
+  id: number;
   message: string;
   type: AlertType;
 };

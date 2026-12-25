@@ -48,6 +48,7 @@
   const getAddons = (index: number): InputAddon[] => {
     const addAddon: InputAddon = {
       iconName: 'Add',
+      label: 'Add a row',
       onclick: () => addEmptyRow(index),
       iconSize: '14px',
     };
@@ -56,6 +57,7 @@
     return [
       {
         iconName: 'Remove',
+        label: 'Remove this row',
         onclick: () => removeRow(index),
         iconSize: '14px',
       },

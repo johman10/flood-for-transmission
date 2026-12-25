@@ -90,6 +90,7 @@
         <button
           class="remove-file-button"
           type="button"
+          aria-label="Remove {file.name}"
           onclick={() => removeFile(file)}
         >
           <Icon name="Close" />

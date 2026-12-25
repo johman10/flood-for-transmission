@@ -55,13 +55,16 @@
       bind:value={value}
     />
     {#each addons as addon, index (addon.iconName)}
-      <div
+      <button
+        type="button"
         class="addon"
-        onclick={disabled ? undefined : addon.onclick}
+        aria-label={addon.label}
+        disabled={disabled}
+        onclick={addon.onclick}
         style="--index: {index}; --icon-size: {addon.iconSize};"
       >
         <Icon name={addon.iconName} />
-      </div>
+      </button>
     {/each}
   </div>
   {#if hint}<span class="hint">{hint}</span>{/if}
@@ -99,6 +102,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
+    background: none;
+    border: 0;
     border-left: solid 1px var(--color-input-addon-border);
     transition:
       fill 125ms,

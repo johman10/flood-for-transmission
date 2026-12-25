@@ -1,10 +1,12 @@
 <script lang="ts">
   type Props = {
     checked: boolean;
+    // Only for screen readers, the text next to it isn't part of the switch
+    label: string;
     onchange?: (checked: boolean) => void;
   };
 
-  let { checked = $bindable(), onchange }: Props = $props();
+  let { checked = $bindable(), label, onchange }: Props = $props();
 
   const handleClick = () => {
     checked = !checked;
@@ -12,10 +14,17 @@
   };
 </script>
 
-<div class={{ checked }} onclick={handleClick}></div>
+<button
+  type="button"
+  role="switch"
+  class={{ checked }}
+  aria-checked={checked}
+  aria-label={label}
+  onclick={handleClick}
+></button>
 
 <style>
-  div {
+  button {
     background-color: var(--color-switch-inactive);
     width: 32px;
     height: 20px;
@@ -26,11 +35,10 @@
     border: 0;
     transition: background-color 0.3s cubic-bezier(0.35, 0, 0.25, 1);
     cursor: pointer;
-    outline: none;
     flex-shrink: 0;
   }
 
-  div::after {
+  button::after {
     content: '';
     height: 14px;
     width: 14px;

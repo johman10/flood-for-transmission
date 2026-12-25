@@ -36,21 +36,32 @@
   };
 </script>
 
-<div
+<!-- Without onchange it only shows the priority -->
+<svelte:element
+  this={props.onchange ? 'button' : 'div'}
+  type={props.onchange ? 'button' : undefined}
   class="priority-indicator"
-  onclick={handleClick}
+  onclick={props.onchange && handleClick}
   style:--levels={props.allowUnwanted ? 4 : 3}
   title={props.showLabel ? undefined : label}
 >
   <div class="slider level-{props.value}"></div>
   {#if props.showLabel}<span class="label">{label}</span>{/if}
-</div>
+</svelte:element>
 
 <style>
   .priority-indicator {
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
   }
 
   .slider {

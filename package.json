@@ -4,11 +4,12 @@
     "build": "rm -rf public/build && rollup -c rollup.config.mts --silent",
     "start": "rollup -c rollup.config.mts -w",
     "serve": "sirv public",
-    "lint": "eslint \"./src/**/*.{js,svelte,ts}\"",
+    "lint": "eslint \"./{src,test}/**/*.{js,svelte,ts}\"",
     "lint:fix": "npm run lint -- --fix",
+    "test": "vitest run",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --project ./tsconfig.node.json",
-    "prettier": "prettier --write \"./src/**/*.{js,svelte,ts}\"",
-    "prettier:check": "prettier --check \"./src/**/*.{js,svelte,ts}\""
+    "prettier": "prettier --write \"./{src,test}/**/*.{js,svelte,ts}\"",
+    "prettier:check": "prettier --check \"./{src,test}/**/*.{js,svelte,ts}\""
   },
   "devDependencies": {
     "@babel/core": "8.1.9",
@@ -22,6 +23,7 @@
     "@rollup/plugin-node-resolve": "16.1.0",
     "@rollup/plugin-replace": "6.1.0",
     "@rollup/plugin-terser": "1.1.0",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@types/d3-array": "3.2.2",
     "@types/d3-scale": "4.0.9",
     "@types/d3-shape": "3.2.0",
@@ -32,6 +34,7 @@
     "eslint-plugin-svelte": "3.24.1",
     "git-cliff": "2.14.2",
     "globals": "17.15.1",
+    "jsdom": "31.3.0",
     "prettier": "3.10.3",
     "prettier-plugin-svelte": "4.2.0",
     "rollup": "5.2.1",
@@ -42,7 +45,9 @@
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",
     "svelte-eslint-parser": "1.13.0",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "d3-array": "^3.2.5",

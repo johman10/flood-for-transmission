@@ -100,7 +100,7 @@ To update follow the following steps (feel free to write a cron job script for t
 1. Run `npm start`.
 1. Access the UI in your browser. Defaults to `localhost:8080`.
 
-Before you open a pull request, format your code with `npm run prettier`, and check your changes with `npm run typecheck` and `npm run lint`.
+Before you open a pull request, format your code with `npm run prettier`, and check your changes with `npm run typecheck`, `npm run lint` and `npm test`.
 
 Do you want to add an option? See [Adding an option](docs/adding-an-option.md).
 

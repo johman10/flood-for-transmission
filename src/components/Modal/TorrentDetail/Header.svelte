@@ -104,8 +104,7 @@
             oninput={handleInput}
             onkeydown={(event) => handleKeydown(event, name)}
             onblur={() => rename(name)}
-            {@attach escapeKey(stopEditing)}
-          ></textarea>
+            {@attach escapeKey(stopEditing)}></textarea>
         {/if}
       </div>
       <div class="subheading">

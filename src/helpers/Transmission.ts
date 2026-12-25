@@ -231,7 +231,7 @@ export default class Transmission {
     return this.#rpcCall('torrent_reannounce', { ids });
   }
 
-  addTorrent(
+  async addTorrent(
     data: AddTorrentArguments
   ): Promise<JsonRpcSuccessResponse<TorrentAddResponse>> {
     if (!data.filename && !data.metainfo) {
@@ -240,7 +240,7 @@ export default class Transmission {
     return this.#rpcCall<TorrentAddResponse>('torrent_add', data);
   }
 
-  removeTorrents(
+  async removeTorrents(
     data: RemoveTorrentArguments
   ): Promise<JsonRpcSuccessResponse> {
     if (!data.ids.length) {

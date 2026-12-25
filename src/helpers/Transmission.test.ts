@@ -159,7 +159,7 @@ describe('a failed request', () => {
         }),
       'Method not found',
     ],
-    ['the answer is not JSON', () => new Response('<html>'), SyntaxError],
+    ['the answer is not JSON', () => new Response('<html>'), 'not valid JSON'],
   ])('is an error when %s', async (_, response, error) => {
     const transmission = await createTransmission();
     setRpcResponse('session_stats', response);

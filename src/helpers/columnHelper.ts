@@ -22,12 +22,11 @@ const getDefaultWidth = (label: string): number =>
 
 const createColumn = (
   { id, label }: UiColumnDefinition,
-  { width, enabled }: Record<string, unknown>
+  { width, enabled }: { width?: unknown; enabled: boolean }
 ): UiColumn => ({
   id,
-  label,
   width: isNumber(width) ? width : getDefaultWidth(label),
-  enabled: isBoolean(enabled) ? enabled : true,
+  enabled,
 });
 
 // Every column once, the ones that aren't in the list are disabled at the end
@@ -61,10 +60,16 @@ const getConfigColumn = (entry: unknown): UiColumn | undefined => {
       `"enabled" of ${definition.label} in config.json is invalid, it should be true or false`
     );
   }
-  return createColumn(definition, { width, enabled });
+  return createColumn(definition, {
+    width,
+    enabled: isBoolean(enabled) ? enabled : true,
+  });
 };
 
 export const getConfigColumns = (entries: unknown[]): UiColumn[] => {
+  if (!entries.length) {
+    console.warn('COLUMNS in config.json is empty, using its default value');
+  }
   const columns = entries
     .map(getConfigColumn)
     .filter((column) => column !== undefined);
@@ -80,7 +85,10 @@ export const getStoredColumns = (entries: unknown): UiColumn[] | undefined => {
 
   const columns = entries.filter(isRecord).flatMap((entry) => {
     const definition = UI_COLUMNS.find((column) => column.id === entry.id);
-    return definition ? [createColumn(definition, entry)] : [];
+    if (!definition) return [];
+    // Older versions added new columns without `enabled`, those were hidden
+    const { width, enabled } = entry;
+    return [createColumn(definition, { width, enabled: enabled === true })];
   });
   return columns.length ? completeColumns(columns) : undefined;
 };

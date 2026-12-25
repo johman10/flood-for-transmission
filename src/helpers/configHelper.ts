@@ -20,7 +20,7 @@ const fetchUserConfig = async (): Promise<Record<string, unknown>> => {
     const response = await fetch('./config.json');
     if (!response.ok) {
       console.info(
-        'No config.json found, using default values:\nSee https://github.com/johman10/flood-for-transmission#beta-customization'
+        'No config.json found, using default values:\nSee https://github.com/johman10/flood-for-transmission#customization'
       );
       return {};
     }

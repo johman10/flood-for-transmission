@@ -55,7 +55,7 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
 
 ### Customization
 
-1. All user interface defaults can be customized in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. When you run the project from its source code, the file belongs in the `public` folder, and the example is `src/helpers/constants/defaultConfig.json`. The `config.json.defaults` file also illustrates the default configuration.
+1. All user interface defaults can be customized in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. When you run the project from its source code, the file belongs in the `public` folder, and the example is `src/helpers/constants/defaultConfig.json`. The `config.json.defaults` file also illustrates the default configuration. A choice made in the interface wins over this file, for that browser only. Undo those choices with "Reset to defaults", under "User Interface" in the settings.
 
 - `"DARK_MODE"`
   - Type: String e.g. `"auto"` or `"enabled"` or `"disabled"`

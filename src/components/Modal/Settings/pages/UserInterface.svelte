@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from '~components/Button';
   import Checkbox from '~components/Checkbox';
   import Icon from '~components/Icon';
   import InputMultiple from '~components/InputMultiple';
@@ -10,6 +11,7 @@
     darkMode,
     deleteDataByDefault,
     diskUsage,
+    modals,
     paths,
     sorting,
     switchSpeedColors,
@@ -17,6 +19,7 @@
     timeConfig,
   } from '~helpers/stores';
   import Header from '~components/Modal/Settings/Header.svelte';
+  import ResetInterface from '~components/Modal/Settings/ResetInterface.svelte';
   import SettingsForm from '~components/Modal/Settings/SettingsForm.svelte';
 
   const DARK_MODE_OPTIONS = [
@@ -117,6 +120,20 @@
       </div>
     {/each}
   </div>
+
+  <Header text="Reset" />
+  <p class="hint">
+    Go back to the default interface settings for this browser. Other browsers
+    keep their own settings.
+  </p>
+  <div class="reset">
+    <Button
+      priority="tertiary"
+      onclick={() => modals.open({ component: ResetInterface })}
+    >
+      Reset to defaults
+    </Button>
+  </div>
 </SettingsForm>
 
 <style>
@@ -124,6 +141,10 @@
     font-size: 12px;
     line-height: 1.5;
     margin-bottom: 8px;
+  }
+
+  .reset {
+    margin-bottom: 25px;
   }
 
   .columns {

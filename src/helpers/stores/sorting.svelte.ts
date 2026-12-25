@@ -38,6 +38,11 @@ class SortingStore extends LocalStorageStore<Sorting> {
     });
   }
 
+  override reset(): void {
+    // Other columns can be visible than when the app started
+    super.reset(getVisibleSorting(config.SORTING));
+  }
+
   // Call this after changing which columns are visible
   resetIfHidden(): void {
     this.update(getVisibleSorting);

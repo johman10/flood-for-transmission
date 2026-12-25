@@ -30,8 +30,9 @@ The example is a switch called `SHOW_DISK_USAGE`.
    );
    ```
 
-4. **UI**: add a field to `src/components/Modal/Settings/pages/UserInterface.svelte`: a copy of the value in `$state`, the field with `bind:`, and a `set` in `save`. If there's a more natural place, use that instead: sorting is changed by clicking a column header.
-5. **README**: describe the option under "Customization" in `README.md`, with its type and an example.
+4. **Reset**: add the store to `src/helpers/optionHelper.ts`, so that "Reset to defaults" includes it. A test fails when you forget this.
+5. **UI**: add a field to `src/components/Modal/Settings/pages/UserInterface.svelte`: a copy of the value in `$state`, the field with `bind:`, and a `set` in `save`. If there's a more natural place, use that instead: sorting is changed by clicking a column header.
+6. **README**: describe the option under "Customization" in `README.md`, with its type and an example.
 
 ## Changing an existing option
 

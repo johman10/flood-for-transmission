@@ -5,13 +5,15 @@
   import Icon from '~components/Icon';
   import { alerts, modals } from '~helpers/stores';
 
+  type Result = void | { keepOpen: boolean };
+
   type Props = {
     title: string;
     submitLabel: string;
     // Shown when submitting fails
     errorMessage: string;
     // Closes the modal afterwards, unless it should be kept open
-    onsubmit: () => Promise<void | { keepOpen: boolean }>;
+    onsubmit: () => Result | Promise<Result>;
     // Hides the fields until their values are loaded
     loading?: boolean;
     // Between the title and the fields

@@ -36,6 +36,23 @@ describe('getSize', () => {
     expect(getSize(100_500, units).value).toBe(101);
   });
 
+  test.each([
+    [1023.4 * 1024 ** 2, 1023, 'MB'],
+    [1000 * 1024 ** 2, 1000, 'MB'],
+    [1023.5 * 1024 ** 2, 1, 'GB'],
+    [1024 ** 2 - 1, 1, 'MB'],
+  ])('goes to the next unit at a rounded 1024: %d', (bytes, value, size) => {
+    expect(getSize(bytes, undefined)).toEqual({ value, size });
+  });
+
+  test.each([
+    [999_499_999, 999, 'MB'],
+    [999_500_000, 1, 'GB'],
+    [999_999, 1, 'MB'],
+  ])('goes to the next unit at a rounded 1000: %d', (bytes, value, size) => {
+    expect(getSize(bytes, units)).toEqual({ value, size });
+  });
+
   test('stops at the largest unit', () => {
     expect(getSize(1024 ** 7, undefined)).toEqual({ value: 1024, size: 'EB' });
   });
@@ -54,6 +71,35 @@ describe('getSpeed', () => {
     });
     expect(getSpeed(2048, undefined, 'kB')).toEqual({ value: 2, size: 'MB/s' });
   });
+
+  test.each([
+    [1024, 1023.4 * 1024, 1023, 'kB/s'],
+    [1024, 1023.5 * 1024, 1, 'MB/s'],
+    [1000, 999_499, 999, 'kB/s'],
+    [1000, 999_500, 1, 'MB/s'],
+  ])(
+    'goes to the next unit at a rounded %d: %d',
+    (perSize, bytes, value, size) => {
+      expect(getSpeed(bytes, { ...units, speed_bytes: perSize })).toEqual({
+        value,
+        size,
+      });
+    }
+  );
+
+  test.each([
+    [1024, 1023.4, 1023, 'kB/s'],
+    [1024, 1023.5, 1, 'MB/s'],
+    [1000, 999.4, 999, 'kB/s'],
+    [1000, 999.5, 1, 'MB/s'],
+  ])(
+    'goes to the next unit at a rounded %d from kB: %d',
+    (perSize, speed, value, size) => {
+      expect(getSpeed(speed, { ...units, speed_bytes: perSize }, 'kB')).toEqual(
+        { value, size }
+      );
+    }
+  );
 });
 
 test('getSpeedPerSize is 1024 until the session is loaded', () => {

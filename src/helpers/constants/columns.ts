@@ -1,4 +1,4 @@
-import { SessionColumn } from '~types/transmission';
+import type { SessionColumn } from '~types/transmission';
 
 export const TRANSMISSION_COLUMN = {
   ACTIVITY_DATE: 'activity_date',

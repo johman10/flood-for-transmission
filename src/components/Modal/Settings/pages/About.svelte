@@ -4,7 +4,7 @@
   import { session } from '~helpers/stores';
 
   // The name of the git tag, for example v2.0.0
-  const releaseTag = __VERSION__;
+  const releaseTag = import.meta.env.VERSION;
 
   let transmissionVersion = $state<string>();
 

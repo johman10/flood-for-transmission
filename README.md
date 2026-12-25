@@ -55,7 +55,7 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
 
 ### Customization
 
-1. All user interface defaults can be customized in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. When you run the project from its source code, the file belongs in the `public` folder. The `config.json.defaults` file also illustrates the default configuration.
+1. All user interface defaults can be customized in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. When you run the project from its source code, the file belongs in the `public` folder, and the example is `src/helpers/constants/defaultConfig.json`. The `config.json.defaults` file also illustrates the default configuration.
 
 - `"DARK_MODE"`
   - Type: String e.g. `"auto"` or `"enabled"` or `"disabled"`
@@ -96,9 +96,13 @@ To update follow the following steps (feel free to write a cron job script for t
 ### Local Development
 
 1. Run `npm install`.
-1. Copy `.env.template` to `.env` and edit the values to represent your Transmission configuration.
+1. Copy `.env.template` to `.env.development.local` and edit the values to represent your Transmission configuration.
 1. Run `npm start`.
 1. Access the UI in your browser. Defaults to `localhost:8080`.
+
+Don't put these settings in a file named `.env`. That's also used by `npm run build`, so your password would end up in the built files.
+
+`npm run build` puts the finished app in the `dist` folder.
 
 Before you open a pull request, format your code with `npm run prettier`, and check your changes with `npm run typecheck`, `npm run lint` and `npm test`.
 

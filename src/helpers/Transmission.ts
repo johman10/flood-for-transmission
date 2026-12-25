@@ -38,15 +38,18 @@ export default class Transmission {
       return transmission;
     }
 
-    if (__TRANSMISSION_HOST__) {
-      const protocol = __TRANSMISSION_SSL__ ? 'https:' : 'http:';
-      this.#url = `${protocol}//${__TRANSMISSION_HOST__}:${__TRANSMISSION_PORT__}${__TRANSMISSION_PATH__}`;
+    // Only set for development, the released app is served by Transmission itself
+    const env = import.meta.env;
+
+    if (env.TRANSMISSION_HOST) {
+      const protocol = env.TRANSMISSION_SSL === 'true' ? 'https:' : 'http:';
+      this.#url = `${protocol}//${env.TRANSMISSION_HOST}:${env.TRANSMISSION_PORT}${env.TRANSMISSION_PATH}`;
     }
 
-    if (__TRANSMISSION_USERNAME__) {
+    if (env.TRANSMISSION_USERNAME) {
       this.#authorizationHeader = `Basic ${window.btoa(
-        __TRANSMISSION_USERNAME__ +
-          (__TRANSMISSION_PASSWORD__ ? `:${__TRANSMISSION_PASSWORD__}` : '')
+        env.TRANSMISSION_USERNAME +
+          (env.TRANSMISSION_PASSWORD ? `:${env.TRANSMISSION_PASSWORD}` : '')
       )}`;
     }
 

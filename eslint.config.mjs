@@ -9,17 +9,7 @@ export default [
   ...svelte.configs.recommended,
   {
     languageOptions: {
-      globals: {
-        ...globals.browser,
-        __TRANSMISSION_HOST__: 'readonly',
-        __TRANSMISSION_PORT__: 'readonly',
-        __TRANSMISSION_USERNAME__: 'readonly',
-        __TRANSMISSION_PATH__: 'readonly',
-        __TRANSMISSION_PASSWORD__: 'readonly',
-        __TRANSMISSION_SSL__: 'readonly',
-        __ENV__: 'readonly',
-        __VERSION__: 'readonly',
-      },
+      globals: globals.browser,
       ecmaVersion: 2021,
       sourceType: 'module',
     },

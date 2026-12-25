@@ -24,13 +24,13 @@ Don't change the version in the draft. The files are built for the version that 
 
 The workflow stops when there is nothing new to release, or when a commit since the last tag has no valid type.
 
-The version isn't in `package.json`, only in the git tag. During the build it's available as the environment variable `VERSION`. The About page of the settings shows it, with a link to the release. Other builds don't have one, and show "Development build".
+The version isn't in `package.json`, only in the git tag. During the build it's available as the environment variable `VERSION`, and in the code as `import.meta.env.VERSION`. The About page of the settings shows it, with a link to the release. Other builds don't have one, and show "Development build".
 
 To see the next version and its notes on your own computer, run `git fetch --tags`, and then `npx git-cliff --unreleased --bumped-version` or `npx git-cliff --unreleased --bump`.
 
 ## Where it's set up
 
-- `.github/workflows/release.yml` checks, builds and makes the draft.
+- `.github/workflows/release.yml` checks, tests, builds and makes the draft.
 - `.github/workflows/pull-request-title.yml` checks the title of a pull request.
 - `cliff.toml` has the allowed types, the headings and the layout of the notes. The title check and the release both use it.
 - `.cliffignore` lists the commits from before the title format. It can be removed after v2.0.0.

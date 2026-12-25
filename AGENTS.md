@@ -26,6 +26,7 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
 - Put a test next to the file it tests, for example `sizeHelper.test.ts`.
 - New behaviour and bug fixes need tests. Cover the exceptional cases first: errors, invalid values and edge cases.
 - `test/setup.ts` fakes requests and timers for every test. Choose the answers with the functions in `test/requests.ts`. A request to an unknown address fails the test.
+- Test a component with `renderComponent()` from `test/component.ts`. Find elements like a user does, by their label, text or role. Add an accessible name when there is none, instead of looking for a class.
 - Stores and `configHelper` do their work on import. Import them inside a test, with `await import()`, to start fresh.
 - jsdom has no layout, drag and drop, popovers, animations or clipboard. Don't fake positions, sizes or dragging, check those by hand.
 

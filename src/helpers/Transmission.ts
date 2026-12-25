@@ -30,6 +30,7 @@ let requestId = 0;
 export default class Transmission {
   #authorizationHeader: string | null = null;
   #sessionToken: string | null = null;
+  #tokenRequest: Promise<void> | undefined;
   #url = '../rpc';
 
   constructor() {
@@ -52,7 +53,11 @@ export default class Transmission {
     transmission = this;
   }
 
-  #request(method: string, params?: RpcArguments): Promise<Response> {
+  #request(
+    method: string,
+    params?: RpcArguments,
+    signal?: AbortSignal
+  ): Promise<Response> {
     const body: JsonRpcRequest = {
       jsonrpc: '2.0',
       method,
@@ -74,6 +79,7 @@ export default class Transmission {
       body: JSON.stringify(body),
       credentials: this.#authorizationHeader ? undefined : 'include',
       headers,
+      signal,
     });
   }
 
@@ -83,22 +89,30 @@ export default class Transmission {
     this.#sessionToken = response.headers.get(SESSION_TOKEN_HEADER);
   }
 
+  // Shared by all the calls that are made before there is a token
+  #fetchToken(): Promise<void> {
+    this.#tokenRequest ??= this.#request('')
+      .then((response) => this.#readToken(response))
+      .finally(() => {
+        this.#tokenRequest = undefined;
+      });
+    return this.#tokenRequest;
+  }
+
   async #rpcCall<TResult = RpcArguments>(
     method: string,
-    params?: RpcArguments
+    params?: RpcArguments,
+    signal?: AbortSignal
   ): Promise<JsonRpcSuccessResponse<TResult>> {
-    if (!this.#sessionToken) {
-      const response = await this.#request('');
-      this.#readToken(response);
-    }
+    if (!this.#sessionToken) await this.#fetchToken();
 
-    let response = await this.#request(method, params);
+    let response = await this.#request(method, params, signal);
 
     // The session token expired. Transmission rejects the request before handling
     // it and sends a new token, so it's safe to send the same request again.
     if (response.status === 409) {
       this.#readToken(response);
-      response = await this.#request(method, params);
+      response = await this.#request(method, params, signal);
     }
 
     if (!response.ok) {
@@ -150,20 +164,24 @@ export default class Transmission {
 
   getTorrents(
     ids: 'recently_active',
-    fields: string[]
+    fields: string[],
+    signal?: AbortSignal
   ): Promise<TorrentGetResponse>;
   getTorrents(
     ids: TorrentId[] | undefined,
-    fields: string[]
+    fields: string[],
+    signal?: AbortSignal
   ): Promise<Torrent[]>;
   async getTorrents(
     ids: 'recently_active' | TorrentId[] | undefined,
-    fields: string[]
+    fields: string[],
+    signal?: AbortSignal
   ): Promise<Torrent[] | TorrentGetResponse> {
-    const { result } = await this.#rpcCall<TorrentGetResponse>('torrent_get', {
-      ids,
-      fields,
-    });
+    const { result } = await this.#rpcCall<TorrentGetResponse>(
+      'torrent_get',
+      { ids, fields },
+      signal
+    );
     return ids === 'recently_active' ? result : result.torrents;
   }
 

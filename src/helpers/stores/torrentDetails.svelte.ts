@@ -50,8 +50,8 @@ class TorrentDetailsStore {
   // The columns of every part that is currently visible
   #requestedColumns = new Set<readonly TransmissionColumn[]>();
   #pollTimeout: ReturnType<typeof setTimeout> | undefined;
-  // Responses of anything but the latest poll are outdated
-  #latestPoll = 0;
+  // Cancels the running poll, so that there's never more than one
+  #pollController: AbortController | undefined;
   #pendingChanges = 0;
 
   get loaded(): boolean {
@@ -230,7 +230,7 @@ class TorrentDetailsStore {
   }
 
   #stopPolling(): void {
-    this.#latestPoll += 1;
+    this.#pollController?.abort();
     clearTimeout(this.#pollTimeout);
   }
 
@@ -239,14 +239,16 @@ class TorrentDetailsStore {
     if (this.#torrentId === undefined || this.#pendingChanges > 0) return;
 
     this.#stopPolling();
-    const poll = this.#latestPoll;
+    this.#pollController = new AbortController();
+    const { signal } = this.#pollController;
 
     try {
       const result = await transmission.getTorrents(
         [this.#torrentId],
-        this.#getColumns()
+        this.#getColumns(),
+        signal
       );
-      if (poll !== this.#latestPoll) return;
+      if (signal.aborted) return;
 
       if (!result.length) {
         this.#onremoved?.();
@@ -256,7 +258,7 @@ class TorrentDetailsStore {
       this.#state = { ...this.#state, ...result[0] };
       this.#loadingFailed = false;
     } catch (error) {
-      if (poll !== this.#latestPoll) return;
+      if (signal.aborted) return;
       console.error(error);
       this.#loadingFailed = true;
     }

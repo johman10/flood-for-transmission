@@ -1,18 +1,15 @@
 import { describe, expect, test, vi } from 'vitest';
 import { updateSelection } from '~helpers/selectionHelper';
-import { setRpcResult } from '~test/requests';
+import { loadStores } from '~test/stores';
 import { createTorrent } from '~test/torrents';
 
 describe('withSelectedTorrents', () => {
-  const load = async () => {
-    setRpcResult('torrent_get', {
+  const load = async () => ({
+    ...(await loadStores({
       torrents: [createTorrent({ id: 1 }), createTorrent({ id: 2 })],
-    });
-    const stores = await import('~helpers/stores');
-    const helper = await import('~helpers/selectionHelper');
-    await vi.waitFor(() => expect(stores.torrents.value).toHaveLength(2));
-    return { ...stores, ...helper };
-  };
+    })),
+    ...(await import('~helpers/selectionHelper')),
+  });
 
   test('passes on the selected torrents', async () => {
     const { alerts, selectedTorrents, withSelectedTorrents } = await load();

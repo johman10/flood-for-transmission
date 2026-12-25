@@ -63,6 +63,18 @@ describe('an answer from before a change', () => {
     expect(session.value?.alt_speed_enabled).toBe(true);
   });
 
+  test('does not count as loaded when it is ignored', async () => {
+    const answer = holdRpcResponse('session_get');
+    const { session } = await loadStores({ session: SESSION });
+    await session.update({ speed_limit_up: 50 });
+    answer(createRpcResponse(SESSION));
+    await passTime();
+    expect(session.value).toBeUndefined();
+
+    await passTime(POLL_INTERVAL);
+    expect(session.value).toEqual(SESSION);
+  });
+
   test('is ignored after saving', async () => {
     const { session } = await loadStores({ session: SESSION });
     const answer = holdRpcResponse('session_get');

@@ -32,5 +32,6 @@ afterEach(() => {
   // Stops the polling of this test
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   expect(getUnexpectedRequests()).toEqual([]);
 });

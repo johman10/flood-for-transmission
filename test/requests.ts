@@ -2,54 +2,111 @@ import type { JsonRpcRequest } from '~types/transmission';
 
 const CONFIG_URL = './config.json';
 const RPC_URL = '../rpc';
+const SESSION_TOKEN_HEADER = 'X-Transmission-Session-Id';
 
-type ConfigResponse = () => Response | Promise<Response>;
+type FakeResponse = () => Response | Promise<Response>;
+type RpcRequest = JsonRpcRequest &
+  Pick<RequestInit, 'credentials'> & {
+    headers: Headers;
+  };
 
-const missingConfig: ConfigResponse = () => new Response(null, { status: 404 });
+const missingConfig: FakeResponse = () => new Response(null, { status: 404 });
 
 // What Transmission answers when it has no torrents
 const EMPTY_RESULTS: Record<string, unknown> = {
   torrent_get: { torrents: [], removed: [] },
 };
 
-let configResponse = missingConfig;
-let rpcResults = EMPTY_RESULTS;
-let unexpectedRequests: string[] = [];
+const getInitialState = () => ({
+  configResponse: missingConfig,
+  rpcUrl: RPC_URL,
+  rpcRequests: [] as RpcRequest[],
+  rpcResponses: {} as Record<string, FakeResponse>,
+  rpcResults: EMPTY_RESULTS,
+  sessionToken: 'token',
+  unexpectedRequests: [] as string[],
+});
+
+let state = getInitialState();
 
 export function resetRequests(): void {
-  configResponse = missingConfig;
-  rpcResults = EMPTY_RESULTS;
-  unexpectedRequests = [];
+  state = getInitialState();
 }
 
-export function setConfigResponse(response: ConfigResponse): void {
-  configResponse = response;
+export function setConfigResponse(response: FakeResponse): void {
+  state.configResponse = response;
+}
+
+// The address on which Transmission answers
+export function setRpcUrl(url: string): void {
+  state.rpcUrl = url;
+}
+
+// Requests with another token are refused, as if the previous one expired
+export function setSessionToken(token: string): void {
+  state.sessionToken = token;
 }
 
 export function setRpcResult(method: string, result: unknown): void {
-  rpcResults = { ...rpcResults, [method]: result };
+  state.rpcResults = { ...state.rpcResults, [method]: result };
 }
 
-export const getUnexpectedRequests = (): string[] => unexpectedRequests;
+// For anything but a normal answer. The method is empty when the app asks for a
+// session token.
+export function setRpcResponse(method: string, response: FakeResponse): void {
+  state.rpcResponses[method] = response;
+}
+
+export const getRpcRequests = (): RpcRequest[] => state.rpcRequests;
+
+export const getUnexpectedRequests = (): string[] => state.unexpectedRequests;
+
+// Follows the rules of Transmission: a request without the right session token
+// is refused, and the answer has the token to use
+function answerRpc(init: RequestInit): Response | Promise<Response> {
+  const body = JSON.parse(String(init.body)) as JsonRpcRequest;
+  const headers = new Headers(init.headers);
+  state.rpcRequests.push({ ...body, headers, credentials: init.credentials });
+
+  const response = state.rpcResponses[body.method];
+  if (response) return response();
+
+  if (headers.get(SESSION_TOKEN_HEADER) !== state.sessionToken) {
+    return new Response(null, {
+      status: 409,
+      statusText: 'Conflict',
+      headers: { [SESSION_TOKEN_HEADER]: state.sessionToken },
+    });
+  }
+  return Response.json({
+    jsonrpc: '2.0',
+    id: body.id,
+    result: state.rpcResults[body.method] ?? {},
+  });
+}
+
+const waitForAbort = (signal: AbortSignal): Promise<never> =>
+  new Promise((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason as Error));
+  });
 
 // Replaces `fetch` in every test, so that nothing reaches the network
 export async function fakeFetch(
   input: RequestInfo | URL,
-  init?: RequestInit
+  init: RequestInit = {}
 ): Promise<Response> {
   const url = input instanceof Request ? input.url : String(input);
 
-  if (url === CONFIG_URL) return configResponse();
-  if (url === RPC_URL) {
-    const { id, method } = JSON.parse(String(init?.body)) as JsonRpcRequest;
-    return Response.json({
-      jsonrpc: '2.0',
-      id,
-      result: rpcResults[method] ?? {},
-    });
+  if (url === CONFIG_URL) return state.configResponse();
+  if (url === state.rpcUrl) {
+    const { signal } = init;
+    if (!signal) return answerRpc(init);
+
+    signal.throwIfAborted();
+    return Promise.race([answerRpc(init), waitForAbort(signal)]);
   }
 
   // The app catches failed requests, so the setup checks this list too
-  unexpectedRequests.push(url);
+  state.unexpectedRequests.push(url);
   throw new Error(`Unexpected request to ${url}`);
 }

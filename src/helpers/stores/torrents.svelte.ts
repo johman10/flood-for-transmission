@@ -23,7 +23,6 @@ import {
 import { alerts } from '~helpers/stores/alerts.svelte';
 import { columns } from '~helpers/stores/columns.svelte';
 import { filters } from '~helpers/stores/filters.svelte';
-import { OptimisticStore } from '~helpers/stores/optimisticStore.svelte';
 import { sorting } from '~helpers/stores/sorting.svelte';
 import { getHighestPeerCount, trackerStripper } from '~helpers/trackerHelper';
 import { RATIO_INFINITE } from '~helpers/ratioHelper';
@@ -33,7 +32,6 @@ import type {
   Priority,
   Torrent,
   TorrentAddResponse,
-  TorrentGetResponse,
   TorrentId,
   TorrentSetData,
 } from '~types/transmission';
@@ -122,56 +120,23 @@ function sortTorrents(torrents: Torrent[], { id, direction }: Sorting) {
   });
 }
 
-const updateTorrents =
-  (ids: TorrentId[], data: Partial<Torrent>) =>
-  (torrents: Torrent[]): Torrent[] =>
-    torrents.map((torrent) =>
-      ids.includes(torrent.id) ? { ...torrent, ...data } : torrent
-    );
-
-const undoTorrents =
-  (ids: TorrentId[], data: Partial<Torrent>) =>
-  (torrents: Torrent[], previousTorrents: Torrent[]): Torrent[] => {
-    const previousById = new Map(
-      previousTorrents
-        .filter(({ id }) => ids.includes(id))
-        .map((torrent) => [torrent.id, torrent])
-    );
-    return torrents.map((torrent) => {
-      const previous = previousById.get(torrent.id);
-      return previous ? undoChange(torrent, previous, data) : torrent;
-    });
-  };
-
-function mergeTorrents(
-  currentTorrents: Torrent[],
-  { torrents, removed = [] }: TorrentGetResponse
-): Torrent[] {
-  const activeTorrents = new Map(
-    torrents.map((torrent) => [torrent.id, torrent])
-  );
-  const currentIds = new Set(currentTorrents.map(({ id }) => id));
-
-  return [
-    ...currentTorrents.map((torrent) => {
-      const activeTorrent = activeTorrents.get(torrent.id);
-      return activeTorrent ? { ...torrent, ...activeTorrent } : torrent;
-    }),
-    ...torrents.filter(({ id }) => !currentIds.has(id)),
-  ].filter(({ id }) => !removed.includes(id));
-}
-
-class TorrentsStore extends OptimisticStore<Torrent[]> {
+class TorrentsStore {
+  // The list is always replaced and never mutated, so there is no need to pay
+  // for deep reactivity on every torrent.
+  #state = $state.raw<Torrent[]>([]);
   // Only changes when Transmission answers, so that a lost connection while
   // updating it doesn't hide the message about the version.
   #isVersionSupported = $state(true);
   #updateTorrentsTimeout: ReturnType<typeof setTimeout> | undefined;
   // Columns that are known for every torrent, not only recently active ones.
   #fetchedColumns: Set<TransmissionColumn> = new Set();
+  // Counts the starts and ends of changes. An answer to a request from before
+  // the last one can have old values, so it's ignored.
+  #changeCount = 0;
 
   #filtered = $derived.by(() => {
     const { search, status, label, tracker, priority } = filters.value;
-    return this.state.filter(
+    return this.#state.filter(
       (torrent) =>
         searchFilter(search, torrent) &&
         statusFilter(status, torrent) &&
@@ -187,7 +152,7 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
 
   readonly totalRate: TotalRate = $derived.by(() => {
     const rate = { upload: 0, download: 0 };
-    this.state.forEach((torrent) => {
+    this.#state.forEach((torrent) => {
       rate.upload += torrent[TRANSMISSION_COLUMN.UPLOAD_RATE];
       rate.download += torrent[TRANSMISSION_COLUMN.DOWNLOAD_RATE];
     });
@@ -195,14 +160,14 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
   });
 
   readonly labels: string[] = $derived.by(() => {
-    const labels = this.state.flatMap(
+    const labels = this.#state.flatMap(
       (torrent) => torrent[TRANSMISSION_COLUMN.LABELS]
     );
     return [...new Set(labels)].sort();
   });
 
   readonly trackers: string[] = $derived.by(() => {
-    const trackers = this.state
+    const trackers = this.#state
       .flatMap((torrent) =>
         torrent[TRANSMISSION_COLUMN.TRACKERS].map(({ announce }) =>
           trackerStripper(announce)
@@ -213,7 +178,6 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
   });
 
   constructor() {
-    super([]);
     void this.#getAllTorrents();
   }
 
@@ -222,7 +186,7 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
   }
 
   get value(): Torrent[] {
-    return this.state;
+    return this.#state;
   }
 
   rename(ids: TorrentId[], path: string, name: string): Promise<boolean> {
@@ -268,7 +232,7 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
 
   async setTorrents(ids: TorrentId[], data: TorrentSetData): Promise<void> {
     await transmission.setTorrents(ids, data);
-    this.change(updateTorrents(ids, data));
+    this.#changeTorrents(ids, data);
   }
 
   async setLocation(
@@ -277,9 +241,9 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
     move: boolean
   ): Promise<void> {
     await transmission.setTorrentsLocation(ids, location, move);
-    this.change(
-      updateTorrents(ids, { [TRANSMISSION_COLUMN.DOWNLOAD_DIR]: location })
-    );
+    this.#changeTorrents(ids, {
+      [TRANSMISSION_COLUMN.DOWNLOAD_DIR]: location,
+    });
   }
 
   verify(ids: TorrentId[]): Promise<JsonRpcSuccessResponse> {
@@ -287,7 +251,7 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
   }
 
   copyMagnetLinks(ids: TorrentId[]): Promise<void> {
-    const magnetLinks = this.state
+    const magnetLinks = this.#state
       .filter(({ id }) => ids.includes(id))
       .map((torrent) => torrent[TRANSMISSION_COLUMN.MAGNET_LINK]);
 
@@ -309,7 +273,8 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
       ids,
       delete_local_data: deleteLocalData,
     });
-    this.change((torrents) => torrents.filter(({ id }) => !ids.includes(id)));
+    this.#changeCount += 1;
+    this.#state = this.#state.filter(({ id }) => !ids.includes(id));
   }
 
   add(
@@ -318,17 +283,37 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
     return transmission.addTorrent(data);
   }
 
+  #changeTorrents(ids: TorrentId[], data: Partial<Torrent>): void {
+    this.#changeCount += 1;
+    this.#state = this.#state.map((torrent) =>
+      ids.includes(torrent.id) ? { ...torrent, ...data } : torrent
+    );
+  }
+
   // Returns whether the request succeeded, the change is undone when it didn't
-  #updateOptimistically(
+  async #updateOptimistically(
     ids: TorrentId[],
     data: Partial<Torrent>,
     request: Promise<unknown>
   ): Promise<boolean> {
-    return this.changeOptimistically(
-      request,
-      updateTorrents(ids, data),
-      undoTorrents(ids, data)
+    const previousTorrents = new Map(
+      this.#state
+        .filter(({ id }) => ids.includes(id))
+        .map((torrent) => [torrent.id, torrent])
     );
+    this.#changeTorrents(ids, data);
+    try {
+      await request;
+      return true;
+    } catch {
+      this.#state = this.#state.map((torrent) => {
+        const previous = previousTorrents.get(torrent.id);
+        return previous ? undoChange(torrent, previous, data) : torrent;
+      });
+      return false;
+    } finally {
+      this.#changeCount += 1;
+    }
   }
 
   #scheduleUpdate(update: () => Promise<void>): void {
@@ -338,18 +323,22 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
 
   #getAllTorrents = async (): Promise<void> => {
     const requestedColumns = columns.transmissionColumns;
+    const changeCount = this.#changeCount;
 
     try {
-      const isUsed = await this.refresh(
-        transmission.getTorrents(undefined, [...requestedColumns]),
-        (_, torrents) => torrents
-      );
+      const torrents = await transmission.getTorrents(undefined, [
+        ...requestedColumns,
+      ]);
 
       this.#isVersionSupported = true;
-      if (isUsed) this.#fetchedColumns = requestedColumns;
-      this.#scheduleUpdate(
-        isUsed ? this.#getRecentlyActiveTorrents : this.#getAllTorrents
-      );
+      if (changeCount !== this.#changeCount) {
+        this.#scheduleUpdate(this.#getAllTorrents);
+        return;
+      }
+
+      this.#state = torrents;
+      this.#fetchedColumns = requestedColumns;
+      this.#scheduleUpdate(this.#getRecentlyActiveTorrents);
     } catch (error) {
       // TODO: Error handling
       console.error(error);
@@ -370,11 +359,15 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
       return this.#getAllTorrents();
     }
 
+    const changeCount = this.#changeCount;
     try {
-      await this.refresh(
-        transmission.getTorrents('recently_active', [...requestedColumns]),
-        mergeTorrents
-      );
+      const result = await transmission.getTorrents('recently_active', [
+        ...requestedColumns,
+      ]);
+
+      if (changeCount === this.#changeCount) {
+        this.#mergeTorrents(result.torrents, result.removed);
+      }
 
       // Without a column its values go stale, so it has to be fetched again when re-added.
       this.#fetchedColumns = requestedColumns;
@@ -388,6 +381,21 @@ class TorrentsStore extends OptimisticStore<Torrent[]> {
       this.#scheduleUpdate(this.#getAllTorrents);
     }
   };
+
+  #mergeTorrents(torrents: Torrent[], removed: number[] = []): void {
+    const activeTorrents = new Map(
+      torrents.map((torrent) => [torrent.id, torrent])
+    );
+    const currentIds = new Set(this.#state.map(({ id }) => id));
+
+    this.#state = [
+      ...this.#state.map((torrent) => {
+        const activeTorrent = activeTorrents.get(torrent.id);
+        return activeTorrent ? { ...torrent, ...activeTorrent } : torrent;
+      }),
+      ...torrents.filter(({ id }) => !currentIds.has(id)),
+    ].filter(({ id }) => !removed.includes(id));
+  }
 }
 
 export const torrents = new TorrentsStore();

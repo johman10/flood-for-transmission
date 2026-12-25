@@ -5,6 +5,7 @@
   "WRAP_HEADER": false,
   "COMMON_PATH": [],
   "SHOW_DISK_USAGE": true,
+  "DELETE_LOCAL_DATA_BY_DEFAULT": false,
   "COLUMNS": [
     {
       "label": "Name",

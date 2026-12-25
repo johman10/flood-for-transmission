@@ -8,6 +8,7 @@
   import {
     columns,
     darkMode,
+    deleteDataByDefault,
     diskUsage,
     paths,
     sorting,
@@ -31,6 +32,7 @@
   let newTableHeaderConfig = $state(tableHeaderConfig.value);
   let newPaths = $state([...paths.value]);
   let newDiskUsage = $state(diskUsage.value);
+  let newDeleteDataByDefault = $state(deleteDataByDefault.value);
   let newColumns = $state(columns.value.map((column) => ({ ...column })));
 
   const moveColumn = (from: number, to: number) => {
@@ -45,6 +47,7 @@
     tableHeaderConfig.set(newTableHeaderConfig);
     paths.set(newPaths);
     diskUsage.set(newDiskUsage);
+    deleteDataByDefault.set(newDeleteDataByDefault);
     columns.set(newColumns);
     sorting.resetIfHidden();
 
@@ -92,6 +95,13 @@
     label="Show disk usage"
     hint="Shows disk usage in the sidepanel based on the common paths"
     bind:checked={newDiskUsage}
+  />
+
+  <Header text="Removing torrents" />
+  <Checkbox
+    label="Delete local data by default"
+    hint="You can still change this every time you remove torrents"
+    bind:checked={newDeleteDataByDefault}
   />
 
   <Header text="Torrent Columns" />

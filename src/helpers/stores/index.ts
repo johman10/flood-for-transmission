@@ -2,6 +2,7 @@ export { alerts } from './alerts.svelte';
 export { columns } from './columns.svelte';
 export { contextMenu } from './contextMenu.svelte';
 export { darkMode } from './darkMode.svelte';
+export { deleteDataByDefault } from './deleteDataByDefault.svelte';
 export { filters } from './filters.svelte';
 export { ipAddress } from './ipAddress.svelte';
 export { modals } from './modals.svelte';

@@ -1,7 +1,7 @@
 <script lang="ts">
   import Checkbox from '~components/Checkbox';
   import ActionForm from '~components/Modal/ActionForm.svelte';
-  import { alerts, torrents } from '~helpers/stores';
+  import { alerts, deleteDataByDefault, torrents } from '~helpers/stores';
   import { countTorrents } from '~helpers/torrentHelper';
   import type { TorrentId } from '~types/transmission';
 
@@ -11,7 +11,7 @@
 
   let { ids }: Props = $props();
 
-  let deleteData = $state(false);
+  let deleteData = $state(deleteDataByDefault.value);
 
   const handleSubmit = async () => {
     // The props are gone when the modal is closed in the meantime

@@ -123,7 +123,11 @@ describe('areAllFilesValid', () => {
     expect(areAllFilesValid([byExtension, byType], ACCEPT_LIST)).toBe(true);
   });
 
-  test.each(['file', 'file.txt', 'file.torrent.txt'])(
+  test.each(['Movie.TORRENT', '.torrent'])('accepts %s', (name) => {
+    expect(areAllFilesValid([createFile(name)], ACCEPT_LIST)).toBe(true);
+  });
+
+  test.each(['file', 'file.txt', 'file.torrent.txt', 'torrent'])(
     'refuses everything when one file is %s',
     (name) => {
       const files = [createFile('a.torrent'), createFile(name)];

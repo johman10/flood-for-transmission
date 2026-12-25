@@ -8,8 +8,8 @@
     "lint:fix": "npm run lint -- --fix",
     "test": "vitest run",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --project ./tsconfig.node.json",
-    "prettier": "prettier --write \"./{src,test}/**/*.{js,svelte,ts}\"",
-    "prettier:check": "prettier --check \"./{src,test}/**/*.{js,svelte,ts}\""
+    "prettier": "prettier --write .",
+    "prettier:check": "prettier --check ."
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

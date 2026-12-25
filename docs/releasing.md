@@ -16,11 +16,11 @@ Don't change the version in the draft. The files are built for the version that 
 
 `git-cliff` looks at the commits since the last tag:
 
-| Commits since the last tag | Example, after v2.0.0 |
-| --- | --- |
-| At least one breaking change | v3.0.0 |
-| Otherwise, at least one `feat` | v2.1.0 |
-| Only other types | v2.0.1 |
+| Commits since the last tag     | Example, after v2.0.0 |
+| ------------------------------ | --------------------- |
+| At least one breaking change   | v3.0.0                |
+| Otherwise, at least one `feat` | v2.1.0                |
+| Only other types               | v2.0.1                |
 
 The workflow stops when there is nothing new to release, or when a commit since the last tag has no valid type.
 

@@ -1,12 +1,9 @@
 {
-	"mcpServers": {
-		"svelte": {
-			"type": "stdio",
-			"command": "/home/johman10/.asdf/shims/npx",
-			"args": [
-				"-y",
-				"@sveltejs/mcp"
-			]
-		}
-	}
+  "mcpServers": {
+    "svelte": {
+      "type": "stdio",
+      "command": "/home/johman10/.asdf/shims/npx",
+      "args": ["-y", "@sveltejs/mcp"]
+    }
+  }
 }

@@ -19,6 +19,12 @@
       "~test/*": ["./test/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.svelte", "test/**/*.ts", "test/**/*.svelte"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.svelte",
+    "test/**/*.ts",
+    "test/**/*.svelte"
+  ],
   "exclude": ["node_modules", "public"]
 }

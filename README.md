@@ -120,7 +120,7 @@ The title and description of a pull request become one commit. The version numbe
 | `chore(deps):` | Updated dependencies | Dependencies |
 | `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `revert:`, `style:`, `test:` | Everything else | Other changes |
 
-Does someone have to do something after updating, or do they lose something they had? Then it's a [breaking change](GLOSSARY.md). Add a `!` before the colon, for example `feat!: require Transmission 4.1.0`. If the title doesn't say what people have to do, add a separate paragraph to the description that starts with `BREAKING CHANGE: `. It ends up in the release notes.
+Does someone who installs or packages the app have to do something after updating, or do they lose something they had? Then it's a [breaking change](GLOSSARY.md). Add a `!` before the colon, for example `feat!: require Transmission 4.1.0`. If the title doesn't say what people have to do, add a separate paragraph to the description that starts with `BREAKING CHANGE: `. It ends up in the release notes.
 
 You can name the commits in your branch however you like.
 

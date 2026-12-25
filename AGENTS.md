@@ -39,10 +39,21 @@ The version and the release notes are made from the commits on `master`. Pull re
 
 - Titles follow Conventional Commits, for example `fix: keep the list when a tracker URL is broken`. Use `chore(deps)` for dependencies. Write the title for the people who use the app.
 - A breaking change, as defined in `GLOSSARY.md`, gets a `!` before the colon. If the title doesn't say what people have to do, add a paragraph to the description that starts with `BREAKING CHANGE: `, with an empty line above and below it.
+- The type doesn't decide if a change is breaking: `build!:` and `chore!:` exist too. Before you choose a title, check if the change affects something under "What other projects depend on".
 - Commits inside a branch don't need this format.
 - The version only exists as a git tag. Don't add it to `package.json`.
 
 See "Pull request titles" in `README.md` for the headings, and `docs/releasing.md` for making a release.
+
+### What other projects depend on
+
+Docker images download the archives of a release, and the NixOS package builds the app from its source code. Changing any of these is a breaking change:
+
+- The names of the archives, the folder inside them, and the address `releases/latest/download/`
+- `index.html`, `config.json` and `config.json.defaults` directly in that folder
+- `npm run build`, and `dist` as the folder of the built app
+- Tags such as `v2.0.0`
+- The oldest version of Transmission that works
 
 ## Agent skills
 

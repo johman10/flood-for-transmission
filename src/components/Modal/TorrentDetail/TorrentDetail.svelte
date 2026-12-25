@@ -1,6 +1,12 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import Icon from '~components/Icon';
-  import { alerts, ipAddress, modals, torrentDetails } from '~helpers/stores';
+  import {
+    alerts,
+    createTorrentDetails,
+    ipAddress,
+    modals,
+  } from '~helpers/stores';
   import type { TorrentId } from '~types/transmission';
   import Header from './Header.svelte';
   import Details from './pages/Details.svelte';
@@ -32,7 +38,13 @@
     modals.close();
   };
 
-  $effect(() => torrentDetails.subscribe(torrentId, handleRemoved));
+  // Every window is for one torrent, a modal is never reused for another one
+  const torrentDetails = createTorrentDetails(
+    untrack(() => torrentId),
+    handleRemoved
+  );
+
+  $effect(() => torrentDetails.open());
   $effect(() => () => ipAddress.forgetUnknown());
 </script>
 

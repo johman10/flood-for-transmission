@@ -9,12 +9,15 @@
   import { escapeKey } from '~helpers/attachments';
   import { generateTorrentStatusClass } from '~helpers/classHelper';
   import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
+  import { STATUSES, STATUS_STOPPED } from '~helpers/constants/statuses';
   import { formatRatio } from '~helpers/ratioHelper';
   import { getSize, getSpeed } from '~helpers/sizeHelper';
-  import { alerts, session, torrentDetails } from '~helpers/stores';
+  import { alerts, getTorrentDetails, session } from '~helpers/stores';
   import { getNameError } from '~helpers/torrentHelper';
   import type { Priority } from '~types/transmission';
   import TorrentData from './TorrentData.svelte';
+
+  const torrentDetails = getTorrentDetails();
 
   const COLUMNS = [
     TRANSMISSION_COLUMN.NAME,
@@ -82,7 +85,8 @@
   <TorrentData columns={COLUMNS}>
     {#snippet children(torrent)}
       {@const name = torrent[TRANSMISSION_COLUMN.NAME]}
-      {@const isStopped = torrent[TRANSMISSION_COLUMN.STATUS] === 0}
+      {@const isStopped =
+        STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]] === STATUS_STOPPED}
       <div class="name">
         <h1
           class={{ editing: newName !== undefined }}

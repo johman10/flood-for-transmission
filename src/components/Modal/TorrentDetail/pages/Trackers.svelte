@@ -8,13 +8,15 @@
   import TorrentData from '~components/Modal/TorrentDetail/TorrentData.svelte';
   import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { updateSelection } from '~helpers/selectionHelper';
-  import { alerts, torrentDetails } from '~helpers/stores';
+  import { alerts, getTorrentDetails } from '~helpers/stores';
   import {
     getNewTrackerError,
     getTrackerList,
     getTrackerStatus,
   } from '~helpers/trackerHelper';
   import type { TorrentTracker } from '~types/transmission';
+
+  const torrentDetails = getTorrentDetails();
 
   const COLUMNS = [
     TRANSMISSION_COLUMN.TRACKERS,

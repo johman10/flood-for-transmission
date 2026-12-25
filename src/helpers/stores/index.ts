@@ -15,6 +15,9 @@ export { sorting } from './sorting.svelte';
 export { switchSpeedColors } from './switchSpeedColors.svelte';
 export { tableHeaderConfig } from './tableHeaderConfig.svelte';
 export { timeConfig } from './timeConfig.svelte';
-export { torrentDetails } from './torrentDetails.svelte';
+export {
+  createTorrentDetails,
+  getTorrentDetails,
+} from './torrentDetails.svelte';
 export { torrents } from './torrents.svelte';
 export { diskUsage } from './diskUsage.svelte';

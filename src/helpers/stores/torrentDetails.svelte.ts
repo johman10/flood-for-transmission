@@ -1,4 +1,4 @@
-import { untrack } from 'svelte';
+import { createContext, untrack } from 'svelte';
 import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
 import type { TransmissionColumn } from '~helpers/constants/columns';
 import {
@@ -40,19 +40,27 @@ export type LoadedTorrent<Column extends keyof Torrent> = Required<
   Pick<Torrent, Column>
 >;
 
-class TorrentDetailsStore {
+// Every details window has its own, so that a request that is still running can't
+// affect the torrent that is opened next
+class TorrentDetails {
   // Empty until the first response comes in.
   // Always replaced as a whole and never mutated, so deep reactivity is not needed.
   #state = $state.raw<Partial<Torrent>>({});
   #loadingFailed = $state(false);
-  #torrentId: TorrentId | undefined;
-  #onremoved: (() => void) | undefined;
+  #torrentId: TorrentId;
+  #onremoved: () => void;
+  #isOpen = false;
   // The columns of every part that is currently visible
   #requestedColumns = new Set<readonly TransmissionColumn[]>();
   #pollTimeout: ReturnType<typeof setTimeout> | undefined;
   // Cancels the running poll, so that there's never more than one
   #pollController: AbortController | undefined;
   #pendingChanges = 0;
+
+  constructor(torrentId: TorrentId, onremoved: () => void) {
+    this.#torrentId = torrentId;
+    this.#onremoved = onremoved;
+  }
 
   get loaded(): boolean {
     return Object.keys(this.#state).length > 0;
@@ -79,17 +87,14 @@ class TorrentDetailsStore {
     return () => this.#requestedColumns.delete(columns);
   }
 
-  // Loads the torrent until the returned function is called
-  subscribe(torrentId: TorrentId, onremoved: () => void): () => void {
-    this.#torrentId = torrentId;
-    this.#onremoved = onremoved;
+  // Loads the torrent until the returned function is called. Changes that are
+  // still running by then are finished.
+  open(): () => void {
+    this.#isOpen = true;
     void untrack(this.#poll);
     return () => {
+      this.#isOpen = false;
       this.#stopPolling();
-      this.#torrentId = undefined;
-      this.#onremoved = undefined;
-      this.#state = {};
-      this.#loadingFailed = false;
     };
   }
 
@@ -186,9 +191,6 @@ class TorrentDetailsStore {
     data: Partial<Torrent>,
     request: (torrentId: TorrentId) => Promise<boolean>
   ): Promise<boolean> {
-    const torrentId = this.#torrentId;
-    if (torrentId === undefined) return false;
-
     const state = this.#state;
     this.#state = { ...state, ...data };
     this.#pendingChanges += 1;
@@ -197,26 +199,21 @@ class TorrentDetailsStore {
 
     let succeeded = false;
     try {
-      succeeded = await request(torrentId);
+      succeeded = await request(this.#torrentId);
     } catch (error) {
       console.error(error);
     } finally {
       this.#pendingChanges -= 1;
     }
 
-    // Another torrent can be open by now
-    if (torrentId === this.#torrentId) {
-      if (!succeeded) {
-        const columns = Object.keys(data) as (keyof Torrent)[];
-        this.#state = {
-          ...this.#state,
-          ...Object.fromEntries(
-            columns.map((column) => [column, state[column]])
-          ),
-        };
-      }
-      void this.#poll();
+    if (!succeeded) {
+      const columns = Object.keys(data) as (keyof Torrent)[];
+      this.#state = {
+        ...this.#state,
+        ...Object.fromEntries(columns.map((column) => [column, state[column]])),
+      };
     }
+    void this.#poll();
     return succeeded;
   }
 
@@ -236,7 +233,7 @@ class TorrentDetailsStore {
 
   #poll = async (): Promise<void> => {
     // Continues once the changes are done
-    if (this.#torrentId === undefined || this.#pendingChanges > 0) return;
+    if (!this.#isOpen || this.#pendingChanges > 0) return;
 
     this.#stopPolling();
     this.#pollController = new AbortController();
@@ -251,7 +248,7 @@ class TorrentDetailsStore {
       if (signal.aborted) return;
 
       if (!result.length) {
-        this.#onremoved?.();
+        this.#onremoved();
         return;
       }
 
@@ -270,4 +267,13 @@ class TorrentDetailsStore {
   };
 }
 
-export const torrentDetails = new TorrentDetailsStore();
+const [getTorrentDetails, setTorrentDetails] = createContext<TorrentDetails>();
+
+// Called by the details window, everything in it uses `getTorrentDetails`
+export const createTorrentDetails = (
+  torrentId: TorrentId,
+  onremoved: () => void
+): TorrentDetails =>
+  setTorrentDetails(new TorrentDetails(torrentId, onremoved));
+
+export { getTorrentDetails };

@@ -65,9 +65,16 @@
   } from '~components/TorrentList/Renderers';
   import { MAX_IDLE_MINUTES, MAX_PEER_LIMIT } from '~helpers/constants/limits';
   import { getSize } from '~helpers/sizeHelper';
-  import { alerts, session, torrentDetails, torrents } from '~helpers/stores';
+  import {
+    alerts,
+    getTorrentDetails,
+    session,
+    torrents,
+  } from '~helpers/stores';
   import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
   import { formatDuration } from '~helpers/timeHelper';
+
+  const torrentDetails = getTorrentDetails();
 
   type EditableColumn =
     (typeof EDITABLE_COLUMNS)[number] | typeof TRANSMISSION_COLUMN.DOWNLOAD_DIR;

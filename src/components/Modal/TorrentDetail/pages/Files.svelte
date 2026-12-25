@@ -10,8 +10,10 @@
   } from '~helpers/folderStructureHelper';
   import { PRIORITY_LABELS } from '~helpers/priorityHelper';
   import { updateSelection } from '~helpers/selectionHelper';
-  import { alerts, session, torrentDetails } from '~helpers/stores';
+  import { alerts, getTorrentDetails, session } from '~helpers/stores';
   import type { FilePriority } from '~types/priority';
+
+  const torrentDetails = getTorrentDetails();
 
   const COLUMNS = [
     TRANSMISSION_COLUMN.FILES,

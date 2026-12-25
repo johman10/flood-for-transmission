@@ -2,9 +2,11 @@
   import type { Snippet } from 'svelte';
   import Icon from '~components/Icon';
   import type { TransmissionColumn } from '~helpers/constants/columns';
-  import { torrentDetails } from '~helpers/stores';
+  import { getTorrentDetails } from '~helpers/stores';
   import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
   import type { Torrent } from '~types/transmission';
+
+  const torrentDetails = getTorrentDetails();
 
   type Props = {
     // Kept up to date for as long as this is visible

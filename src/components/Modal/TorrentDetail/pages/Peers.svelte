@@ -4,8 +4,10 @@
   import TorrentData from '~components/Modal/TorrentDetail/TorrentData.svelte';
   import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { getSpeed } from '~helpers/sizeHelper';
-  import { ipAddress, session, torrentDetails } from '~helpers/stores';
+  import { getTorrentDetails, ipAddress, session } from '~helpers/stores';
   import type { TorrentPeersFrom } from '~types/transmission';
+
+  const torrentDetails = getTorrentDetails();
 
   const COLUMNS = [
     TRANSMISSION_COLUMN.PEERS,

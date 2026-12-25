@@ -1,59 +1,49 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
+<script lang="ts">
+  import type { FilePriority } from '~types/priority';
+  import type { Priority } from '~types/transmission';
+  import {
+    PRIORITY_LABELS,
+    getNextFilePriority,
+    getNextPriority,
+  } from '~helpers/priorityHelper';
 
-  export let value;
-  export let showLabel = false;
-  export let allowDisabled = false;
+  type Props = {
+    showLabel?: boolean;
+  } & (
+    | {
+        allowUnwanted?: false;
+        value: Priority;
+        onchange?: (priority: Priority) => void;
+      }
+    | {
+        allowUnwanted: true;
+        value: FilePriority;
+        onchange?: (priority: FilePriority) => void;
+      }
+  );
 
-  let element;
-  let label;
-  const dispatch = createEventDispatcher();
+  // Not destructured, because the type of value depends on allowUnwanted
+  const props: Props = $props();
 
-  $: {
-    switch (value) {
-      case 0:
-        label = 'Normal';
-        break;
-      case 1:
-        label = 'High';
-        break;
-      case -1:
-        label = 'Low';
-        break;
-      case -2:
-        label = "Don't download";
-        break;
-      default:
-        label = 'Invalid';
-        break;
-    }
-  }
-
-  $: {
-    element
-      ? element.style.setProperty('--levels', allowDisabled ? 4 : 3)
-      : undefined;
-  }
+  const label = $derived(PRIORITY_LABELS[props.value]);
 
   const handleClick = () => {
-    let newPriority = value + 1;
-    if (newPriority > 1 && allowDisabled) {
-      newPriority = -2;
-    } else if (newPriority > 1) {
-      newPriority = -1;
+    if (props.allowUnwanted) {
+      props.onchange?.(getNextFilePriority(props.value));
+    } else {
+      props.onchange?.(getNextPriority(props.value));
     }
-    dispatch('click', newPriority);
   };
 </script>
 
 <div
   class="priority-indicator"
-  on:click={handleClick}
-  bind:this={element}
-  title={showLabel ? undefined : label}
+  onclick={handleClick}
+  style:--levels={props.allowUnwanted ? 4 : 3}
+  title={props.showLabel ? undefined : label}
 >
-  <div class="slider level-{value}"></div>
-  {#if showLabel}<span class="label">{label}</span>{/if}
+  <div class="slider level-{props.value}"></div>
+  {#if props.showLabel}<span class="label">{label}</span>{/if}
 </div>
 
 <style>
@@ -110,7 +100,7 @@
     --color: var(--color-priority-low);
   }
 
-  .slider.level--2 {
+  .slider.level-unwanted {
     --color: var(--color-priority-off);
   }
 
@@ -129,7 +119,7 @@
     transform: translateX(0%);
   }
 
-  .slider.level--2::after {
+  .slider.level-unwanted::after {
     left: calc(100% / (var(--levels) - 1) * (var(--levels) - 4));
     transform: translateX(0%);
   }

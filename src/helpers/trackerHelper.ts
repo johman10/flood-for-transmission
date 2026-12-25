@@ -1,0 +1,138 @@
+import { relativeTime, timeUntil } from '~helpers/timeHelper';
+import type { TorrentTracker, TorrentTrackerStats } from '~types/transmission';
+
+const IPV4_REGEX = /^\d+(\.\d+){3}$/;
+// Transmission sends this when a tracker didn't share its count
+const UNKNOWN_COUNT = -1;
+const TRACKER_PROTOCOLS = ['http:', 'https:', 'udp:'];
+
+// Shortens the announce URL to its domain, or null when it isn't a valid URL.
+// Transmission accepts and returns those too.
+export function trackerStripper(trackerUrl: string): string | null {
+  if (!URL.canParse(trackerUrl)) return null;
+
+  const { hostname } = new URL(trackerUrl);
+  if (!hostname) return null;
+
+  // IPv6 addresses are wrapped in brackets
+  if (hostname.startsWith('[')) return hostname.slice(1, -1);
+  if (IPV4_REGEX.test(hostname)) return hostname;
+
+  return hostname.split('.').slice(-2).join('.');
+}
+
+// The highest count of all trackers, or undefined when none of them knows it
+export function getHighestPeerCount(
+  trackerStats: TorrentTrackerStats[] | undefined,
+  key: 'seeder_count' | 'leecher_count'
+): number | undefined {
+  const counts = (trackerStats ?? [])
+    .map((stats) => stats[key])
+    .filter((count) => count !== UNKNOWN_COUNT);
+  return counts.length ? Math.max(...counts) : undefined;
+}
+
+// Returns the URL in a form that can be compared, undefined when it isn't valid
+function normalizeTracker(tracker: string): string | undefined {
+  const url = URL.canParse(tracker) ? new URL(tracker) : undefined;
+  if (!url?.hostname || !TRACKER_PROTOCOLS.includes(url.protocol)) {
+    return undefined;
+  }
+  return url.href;
+}
+
+// Checks a list with a tracker on every line and blank lines between the tiers.
+// Transmission silently ignores the whole list when one line is wrong.
+export function getTrackerListError(list: string): string | undefined {
+  const trackers = new Set<string>();
+
+  for (const [index, line] of list.split('\n').entries()) {
+    if (!line.trim()) continue;
+
+    const tracker = normalizeTracker(line.trim());
+    if (!tracker) return `Line ${index + 1} isn't a valid tracker URL.`;
+    if (trackers.has(tracker)) {
+      return `The tracker on line ${index + 1} is already in the list.`;
+    }
+    trackers.add(tracker);
+  }
+}
+
+// Checks a tracker that is about to be added to the others
+export function getNewTrackerError(
+  newTracker: string,
+  trackers: TorrentTracker[]
+): string | undefined {
+  // An empty field is reported by the browser
+  if (!newTracker.trim()) return undefined;
+
+  const tracker = normalizeTracker(newTracker.trim());
+  if (!tracker) return "This isn't a valid tracker URL.";
+  if (trackers.some(({ announce }) => normalizeTracker(announce) === tracker)) {
+    return 'This tracker is already in the list.';
+  }
+}
+
+// The opposite of what getTrackerListError checks: a tracker on every line and
+// blank lines between the tiers
+export function getTrackerList(trackers: TorrentTracker[]): string {
+  const tiers = new Map<number, string[]>();
+  trackers.forEach(({ tier, announce }) =>
+    tiers.set(tier, [...(tiers.get(tier) ?? []), announce])
+  );
+  return [...tiers.values()].map((tier) => tier.join('\n')).join('\n\n');
+}
+
+// The values of announce_state
+const ANNOUNCE_INACTIVE = 0;
+const ANNOUNCE_QUEUED = 2;
+const ANNOUNCE_ACTIVE = 3;
+
+export type TrackerStatus = {
+  text: string;
+  failed: boolean;
+  // Counts and times, as far as the tracker shared those
+  details: string[];
+};
+
+function getStatusText(stats: TorrentTrackerStats): string {
+  // Only used when the other trackers in its tier fail
+  if (stats.is_backup) return 'Backup';
+  if (stats.announce_state === ANNOUNCE_ACTIVE) return 'Announcing';
+  if (stats.has_announced && !stats.last_announce_succeeded) {
+    if (stats.last_announce_timed_out) return 'Timed out';
+    return stats.last_announce_result || 'Failed';
+  }
+  if (stats.announce_state === ANNOUNCE_INACTIVE) return 'Inactive';
+  if (stats.announce_state === ANNOUNCE_QUEUED) return 'Queued';
+  return stats.has_announced ? 'Working' : 'Not contacted yet';
+}
+
+const getCount = (count: number, singular: string): string | undefined =>
+  count === UNKNOWN_COUNT
+    ? undefined
+    : `${count} ${singular}${count === 1 ? '' : 's'}`;
+
+export function getTrackerStatus(stats: TorrentTrackerStats): TrackerStatus {
+  const { is_backup, announce_state, has_announced, next_announce_time } =
+    stats;
+  const failed =
+    !is_backup &&
+    announce_state !== ANNOUNCE_ACTIVE &&
+    has_announced &&
+    !stats.last_announce_succeeded;
+
+  const details = [
+    getCount(stats.seeder_count, 'seed'),
+    getCount(stats.leecher_count, 'leecher'),
+    getCount(stats.download_count, 'download'),
+    !is_backup && has_announced
+      ? `last announce ${relativeTime(stats.last_announce_time * 1000, 1)}`
+      : undefined,
+    next_announce_time > 0
+      ? `next announce ${timeUntil(next_announce_time, 1)}`
+      : undefined,
+  ].filter((detail) => detail !== undefined);
+
+  return { text: getStatusText(stats), failed, details };
+}

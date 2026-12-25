@@ -1,82 +1,104 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
-  import { clickOutside } from '~helpers/actions';
+<script lang="ts" generics="Value extends string | number">
+  import { fly } from 'svelte/transition';
+  import { clickOutside, escapeKey } from '~helpers/attachments';
   import Icon from '~components/Icon';
   import Button from '~components/Button';
-  import { fly } from 'svelte/transition';
 
-  export let options;
-  export let placeholder = '';
-  export let direction = 'above';
-  export let value = null;
-  export let label = null;
-
-  let open = false;
-  let optionsStyle;
-  let optionsElement;
-  let selectElement;
-
-  const dispatch = createEventDispatcher();
-
-  const handleChange = (newValue) => {
-    open = false;
-    dispatch('change', newValue);
+  type Option = {
+    label: string;
+    value: Value;
   };
 
-  $: {
-    if (open && selectElement) {
-      const { x, y, width, height } = selectElement.getBoundingClientRect();
-      if (direction === 'above') {
-        optionsStyle = `left: ${x}px; top: ${y}px; width: ${width}px; transform: translateY(calc(-100% - 5px));`;
-      } else if (direction === 'below') {
-        optionsStyle = `left: ${x}px; top: ${y + height}px; width: ${width}px;`;
-      }
-    }
-  }
+  type Props = {
+    options: readonly Option[];
+    // Leave out to use the select as a trigger, it then always shows the placeholder
+    value?: Value | null;
+    onchange?: (value: Value) => void;
+    placeholder?: string;
+    direction?: 'above' | 'below';
+    label?: string;
+    hint?: string;
+  };
 
-  $: {
-    if (optionsElement) {
-      document.body.appendChild(optionsElement);
+  let {
+    options,
+    value = $bindable(),
+    onchange,
+    placeholder = '',
+    direction = 'above',
+    label,
+    hint,
+  }: Props = $props();
+
+  let open = $state(false);
+  let position = $state({ left: 0, top: 0, width: 0 });
+  let selectElement: HTMLElement;
+
+  const selectedLabel = $derived(
+    options.find((option) => option.value === value)?.label
+  );
+
+  const close = () => {
+    open = false;
+  };
+
+  const toggle = () => {
+    if (!open) {
+      const { left, top, bottom, width } =
+        selectElement.getBoundingClientRect();
+      position = { left, top: direction === 'above' ? top : bottom, width };
     }
-  }
+    open = !open;
+  };
+
+  const handleSelect = (newValue: Value) => {
+    close();
+    if (value !== undefined) value = newValue;
+    onchange?.(newValue);
+  };
 </script>
+
+<svelte:window onresize={close} onscrollcapture={close} />
 
 <div
   class="select"
   bind:this={selectElement}
-  use:clickOutside={() => {
-    open = false;
-  }}
+  {@attach clickOutside(close)}
+  {@attach open && escapeKey(close)}
 >
   {#if label}
-    <div class="label" on:click={() => (open = !open)}>{label}</div>
+    <div class="label" onclick={toggle}>{label}</div>
   {/if}
 
-  <Button on:click={() => (open = !open)} priority="quaternary">
+  <Button onclick={toggle} priority="quaternary">
     <div class="content">
-      {options.find((option) => option.value === value)?.label || placeholder}
+      {selectedLabel ?? placeholder}
     </div>
-    <div class="arrow" class:open={open}>
+    <div class={['arrow', { open }]}>
       <Icon name="Chevron" />
     </div>
   </Button>
 
   {#if open}
+    <!-- A popover is not cut off by the modal around it -->
     <div
-      bind:this={optionsElement}
-      class="options"
-      class:above={direction === 'above'}
-      class:below={direction === 'below'}
-      style={optionsStyle}
+      popover="manual"
+      class={['options', direction]}
+      style:left="{position.left}px"
+      style:top="{position.top}px"
+      style:width="{position.width}px"
+      {@attach (node) => node.showPopover()}
       transition:fly={{ duration: 125, y: -20 }}
     >
-      {#each options as option (option.label)}
-        <div class="option" on:click={handleChange(option.value)}>
+      {#each options as option (option.value)}
+        <div class="option" onclick={() => handleSelect(option.value)}>
           {option.label}
         </div>
       {/each}
     </div>
   {/if}
+
+  {#if hint}<span class="hint">{hint}</span>{/if}
 </div>
 
 <style>
@@ -103,6 +125,12 @@
     cursor: pointer;
   }
 
+  .hint {
+    font-size: 12px;
+    display: block;
+    margin-top: 5px;
+  }
+
   .content {
     padding: 5px 12px;
   }
@@ -122,8 +150,10 @@
   }
 
   .options {
-    position: absolute;
-    z-index: 10;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: 0;
     background-color: var(--color-select-option-background);
     color: #fff;
     padding: 9px 0;

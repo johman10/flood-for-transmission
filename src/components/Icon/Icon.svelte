@@ -1,4 +1,5 @@
-<script>
+<script lang="ts">
+  import type { IconProps } from '~types/icons';
   import Active from './Active.svelte';
   import Add from './Add.svelte';
   import All from './All.svelte';
@@ -13,6 +14,7 @@
   import Disk from './Disk.svelte';
   import Download from './Download.svelte';
   import DownloadSmall from './DownloadSmall.svelte';
+  import DragHandle from './DragHandle.svelte';
   import ErrorIcon from './ErrorIcon.svelte';
   import ETA from './ETA.svelte';
   import File from './File.svelte';
@@ -48,6 +50,7 @@
     Disk,
     Download,
     DownloadSmall,
+    DragHandle,
     ErrorIcon,
     ETA,
     File,
@@ -69,8 +72,13 @@
     Upload,
   };
 
-  export let viewBox = '0 0 60 60';
-  export let name;
+  type Props = Omit<IconProps, 'viewBox'> & {
+    viewBox?: string;
+    name: keyof typeof iconMap;
+  };
+
+  let { viewBox = '0 0 60 60', name, onclick }: Props = $props();
+  const IconComponent = $derived(iconMap[name]);
 </script>
 
-<svelte:component this={iconMap[name]} viewBox={viewBox} on:click />
+<IconComponent viewBox={viewBox} onclick={onclick} />

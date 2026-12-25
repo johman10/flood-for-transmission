@@ -1,124 +1,82 @@
-<script>
+<script lang="ts">
   import { fly } from 'svelte/transition';
   import { contextMenu } from '~helpers/stores';
-  import clickOutside from '~helpers/actions/clickOutside';
+  import { clickOutside, escapeKey } from '~helpers/attachments';
 
   const SPACE_AROUND = 10;
-  const VERTICAL_OFFSET = 5;
+  const ELEMENT_OFFSET = 5;
 
-  let windowHeight = 0;
-  let windowWidth = 0;
-  let menuHeight = 0;
-  let menuWidth = 0;
-  let bottom = 'auto';
-  let top = 'auto';
-  let maxHeight = 'auto';
-  let width = 'auto';
-  let left = 'auto';
-  let right = 'auto';
+  let windowHeight = $state(0);
+  let windowWidth = $state(0);
+  let menuElement = $state<HTMLElement>();
+  let menuHeight = $state(0);
+  let menuWidth = $state(0);
 
-  $: {
-    bottom = 'auto';
-    top = 'auto';
-    maxHeight = 'auto';
-    width = 'auto';
-    left = 'auto';
-    right = 'auto';
+  const menu = $derived(contextMenu.value);
 
-    if ($contextMenu?.element) {
-      const buttonBoundingRect = $contextMenu.element.getBoundingClientRect();
-      const spaceAbove = buttonBoundingRect.top;
-      const spaceBelow = windowHeight - buttonBoundingRect.bottom;
+  // Not derived, because an element can move when the window is resized
+  const getAnchor = () => {
+    if (menu?.element) return menu.element.getBoundingClientRect();
 
-      if (shouldRenderAbove(spaceBelow, spaceAbove)) {
-        bottom = spaceBelow + buttonBoundingRect.height + VERTICAL_OFFSET;
-        maxHeight = buttonBoundingRect.top - SPACE_AROUND;
-      } else {
-        top = buttonBoundingRect.bottom + VERTICAL_OFFSET;
-        maxHeight = spaceBelow - SPACE_AROUND;
-      }
+    const { x, y } = menu?.coordinates ?? { x: 0, y: 0 };
+    return { top: y, bottom: y, left: x, width: 0 };
+  };
 
-      if ($contextMenu.matchElementWidth) {
-        width = buttonBoundingRect.width;
-        left = buttonBoundingRect.left;
-        right = windowWidth - left - width;
-      } else if ($contextMenu.align === 'right') {
-        right =
-          windowWidth - buttonBoundingRect.left - buttonBoundingRect.width;
-      } else {
-        left = buttonBoundingRect.left;
-      }
-    } else if ($contextMenu?.coordinates) {
-      const spaceAbove = $contextMenu.coordinates.y;
-      const spaceBelow = windowHeight - spaceAbove;
+  const vertical = $derived.by(() => {
+    const anchor = getAnchor();
+    const offset = menu?.element ? ELEMENT_OFFSET : 0;
+    const spaceAbove = anchor.top;
+    const spaceBelow = windowHeight - anchor.bottom;
 
-      if (shouldRenderAbove(spaceBelow, spaceAbove)) {
-        bottom = spaceBelow;
-        maxHeight = spaceAbove - SPACE_AROUND;
-      } else {
-        top = spaceAbove;
-        maxHeight = spaceBelow - SPACE_AROUND;
-      }
+    return spaceBelow < menuHeight && spaceAbove > spaceBelow
+      ? {
+          bottom: windowHeight - anchor.top + offset,
+          maxHeight: spaceAbove - SPACE_AROUND,
+        }
+      : {
+          top: anchor.bottom + offset,
+          maxHeight: spaceBelow - SPACE_AROUND,
+        };
+  });
 
-      if (
-        $contextMenu.align === 'right' ||
-        windowWidth - $contextMenu.coordinates.x < menuWidth
-      ) {
-        right = windowWidth - $contextMenu.coordinates.x;
-      } else {
-        left = $contextMenu.coordinates.x;
-      }
-    }
-  }
+  const horizontal = $derived.by(() => {
+    const anchor = getAnchor();
+    const spaceRight = windowWidth - anchor.left;
 
-  function getStyleDeclaration(property, value) {
-    if (typeof value === 'string') return `${property}: ${value};`;
-    return `${property}: ${value}px;`;
-  }
+    if (menu?.element) return { left: anchor.left, width: anchor.width };
+    return spaceRight < menuWidth
+      ? { right: spaceRight }
+      : { left: anchor.left };
+  });
 
-  function shouldRenderAbove(spaceBelow, spaceAbove) {
-    return spaceBelow < menuHeight && spaceAbove > spaceBelow;
-  }
+  // The full height, because the visible height depends on the position
+  $effect(() => {
+    if (!menu || !menuElement) return;
 
-  function handleKeydown(event) {
-    if (event.keyCode !== 27) return;
-    contextMenu.close();
-  }
+    menuHeight = menuElement.scrollHeight;
+    menuWidth = menuElement.offsetWidth;
+  });
 
-  function onItemClick(callback, args, { shouldClose = true } = {}) {
-    if (shouldClose) {
-      contextMenu.close();
-    }
-    callback(...args);
-  }
+  const toPixels = (value?: number) =>
+    value === undefined ? undefined : `${value}px`;
 </script>
 
-<svelte:window
-  on:keydown={handleKeydown}
-  bind:innerHeight={windowHeight}
-  bind:innerWidth={windowWidth}
-/>
+<svelte:window bind:innerHeight={windowHeight} bind:innerWidth={windowWidth} />
 
-{#if $contextMenu?.component}
+{#if menu}
   <ul
-    style={[
-      getStyleDeclaration('top', top),
-      getStyleDeclaration('bottom', bottom),
-      getStyleDeclaration('max-height', maxHeight),
-      getStyleDeclaration('width', width),
-      getStyleDeclaration('left', left),
-      getStyleDeclaration('right', right),
-    ].join(' ')}
-    bind:offsetHeight={menuHeight}
-    bind:offsetWidth={menuWidth}
-    use:clickOutside={contextMenu.close}
+    bind:this={menuElement}
+    style:top={toPixels(vertical.top)}
+    style:bottom={toPixels(vertical.bottom)}
+    style:max-height={toPixels(vertical.maxHeight)}
+    style:left={toPixels(horizontal.left)}
+    style:right={toPixels(horizontal.right)}
+    style:width={toPixels(horizontal.width)}
+    {@attach clickOutside(contextMenu.close)}
+    {@attach escapeKey(contextMenu.close)}
     transition:fly={{ duration: 125, y: -20 }}
   >
-    <svelte:component
-      this={$contextMenu.component}
-      {...$contextMenu.props}
-      onItemClick={onItemClick}
-    />
+    <menu.component {...menu.props} />
   </ul>
 {/if}
 

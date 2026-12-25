@@ -1,7 +1,11 @@
-<script>
-  export let value = 0;
-  export let connected = 0;
-  export let torrentStatusClass = null;
+<script lang="ts">
+  type Props = {
+    // Undefined for a moment after its column is enabled
+    value: number | undefined;
+    connected: number | undefined;
+  };
+
+  let { value = 0, connected = 0 }: Props = $props();
 </script>
 
 {value}

@@ -1,42 +1,35 @@
-<script>
+<script lang="ts">
   import { sessionStats, session } from '~helpers/stores';
   import { getSize } from '~helpers/sizeHelper';
   import {
-    SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SIZE,
+    SESSION_COLUMN,
     SESSION_STATS_CUMULATIVE_STATS,
-    SESSION_STATS_TOTAL_UPLOAD,
     SESSION_STATS_TOTAL_DOWNLOAD,
+    SESSION_STATS_TOTAL_UPLOAD,
   } from '~helpers/constants/columns';
+  import type { SpeedDirection } from '~types/speed';
 
-  export let direction;
-  export let hidden = false;
+  type Props = {
+    direction: SpeedDirection;
+    hidden: boolean;
+  };
 
-  if (!['upload', 'download'].includes(direction)) {
-    throw new Error(
-      `[Graph/Bytes] unrecognized direction. ${direction} not one of ['upload', 'download']`
-    );
-  }
+  let { direction, hidden }: Props = $props();
 
-  $: valueColumn =
+  const valueColumn = $derived(
     direction === 'upload'
       ? SESSION_STATS_TOTAL_UPLOAD
-      : SESSION_STATS_TOTAL_DOWNLOAD;
-
-  $: ({ value, size } = getSize(
-    $sessionStats[SESSION_STATS_CUMULATIVE_STATS]?.[valueColumn],
-    {
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-    }
-  ));
+      : SESSION_STATS_TOTAL_DOWNLOAD
+  );
+  const { value, size } = $derived(
+    getSize(
+      sessionStats.value[SESSION_STATS_CUMULATIVE_STATS]?.[valueColumn] ?? 0,
+      session.value?.[SESSION_COLUMN.UNITS]
+    )
+  );
 </script>
 
-<div
-  class="bytes"
-  class:upload={direction === 'upload'}
-  class:download={direction === 'download'}
-  class:hidden={hidden}
->
+<div class={['bytes', direction, { hidden }]}>
   {value}
   <span class="bytes__size">{size}</span>
 </div>

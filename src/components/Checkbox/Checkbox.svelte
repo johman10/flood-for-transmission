@@ -1,39 +1,29 @@
-<script context="module">
-  let num = 0;
-</script>
-
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
 
-  export let label = null;
-  export let checked = false;
-  export let group = null;
-  export let value = null;
-  export let hint = null;
+  type Props = {
+    checked: boolean;
+    onchange?: (checked: boolean) => void;
+    label?: string;
+    hint?: string;
+  };
 
-  num += 1;
-  const id = `input-checkbox-${num}`;
+  const id = $props.id();
+
+  let { checked = $bindable(), onchange, label, hint }: Props = $props();
 </script>
 
 <div class="checkbox">
   <label for={id} tabindex="0">
-    {#if group && value}
-      <input
-        type="checkbox"
-        bind:group={group}
-        value={value}
-        id={id}
-        on:change
-      />
-      <div class="indicator" class:checked={group.includes(value)}>
-        <Icon name="CheckboxCheckmark" viewBox="0 0 18 18" />
-      </div>
-    {:else}
-      <input type="checkbox" bind:checked={checked} id={id} on:change />
-      <div class="indicator" class:checked={checked}>
-        <Icon name="CheckboxCheckmark" viewBox="0 0 18 18" />
-      </div>
-    {/if}
+    <input
+      type="checkbox"
+      id={id}
+      bind:checked={checked}
+      onchange={(event) => onchange?.(event.currentTarget.checked)}
+    />
+    <div class={['indicator', { checked }]}>
+      <Icon name="CheckboxCheckmark" viewBox="0 0 18 18" />
+    </div>
     {#if label}<div class="label">{label}</div>{/if}
   </label>
   {#if hint}<div class="hint">{hint}</div>{/if}

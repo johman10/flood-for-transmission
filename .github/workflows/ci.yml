@@ -23,6 +23,11 @@ jobs:
           # Use head SHA for forked PRs, otherwise use head_ref for internal PRs
           ref: ${{ github.event.pull_request.head.sha || github.head_ref }}
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+
       - name: Cache node modules
         uses: actions/cache@v4
         env:
@@ -38,15 +43,18 @@ jobs:
       - name: Install modules
         run: npm ci
 
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run ESLint
+        run: npm run lint
+
       - name: Build
         run: npm run build
 
       - name: Prettify code
         uses: creyD/prettier_action@v3.1
         with:
-          prettier_options: --write ./src/**/*.{js,svelte}
+          prettier_options: --write ./src/**/*.{js,svelte,ts}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Run ESLint
-        run: npm run lint

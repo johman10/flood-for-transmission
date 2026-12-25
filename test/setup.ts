@@ -18,6 +18,16 @@ function isolate(): void {
   }));
 }
 
+// Also not available in jsdom. Animations are done right away.
+HTMLElement.prototype.showPopover = () => {};
+Element.prototype.animate = () =>
+  ({
+    cancel: () => {},
+    set onfinish(callback: () => void) {
+      queueMicrotask(callback);
+    },
+  }) as unknown as Animation;
+
 isolate();
 
 beforeEach(() => {

@@ -1,81 +1,86 @@
-<script>
+<script lang="ts">
+  import type { InputAddon, TextInputProps } from '~types/input';
   import Input from '~components/Input';
 
-  export let values;
-  export let type = 'text';
-  export let label = null;
+  type Props = Omit<
+    TextInputProps,
+    'value' | 'id' | 'addons' | 'input' | 'onpaste'
+  > & {
+    values: string[];
+  };
 
-  $: {
-    if (!values.length) {
-      values = [''];
-    }
-  }
+  const id = $props.id();
 
-  function handlePaste(index, e) {
+  let { values = $bindable(), label, ...rest }: Props = $props();
+
+  // Always show at least one row, without changing the values of the parent
+  const rows = $derived(values.length ? values : ['']);
+
+  const setRow = (index: number, value: string | null) => {
+    values = rows.map((row, i) => (i === index ? (value ?? '') : row));
+  };
+
+  const addEmptyRow = (index: number) => {
+    values = [...rows.slice(0, index + 1), '', ...rows.slice(index + 1)];
+  };
+
+  const removeRow = (index: number) => {
+    values = rows.filter((_, i) => i !== index);
+  };
+
+  const handlePaste = (index: number, event: ClipboardEvent) => {
     // Prevent the original value from actually being pasted
-    e.preventDefault();
+    event.preventDefault();
 
-    const pastedValues = e.clipboardData
-      .getData('text')
+    const pastedValues = (event.clipboardData?.getData('text') ?? '')
       .split('\n')
-      .map((url) => url.trim())
+      .map((value) => value.trim())
       .filter(Boolean);
-    const clonedValues = [...values];
-    if (clonedValues[index]) {
-      clonedValues.splice(index + 1, 0, ...pastedValues);
-    } else {
-      clonedValues.splice(index, 1, ...pastedValues);
-    }
-    values = clonedValues;
-  }
+    // Keep the current row when it's filled, replace it when it's empty
+    const keepUntil = rows[index] ? index + 1 : index;
+    values = [
+      ...rows.slice(0, keepUntil),
+      ...pastedValues,
+      ...rows.slice(index + 1),
+    ];
+  };
 
-  function getAddons(index) {
-    const addons = [
+  const getAddons = (index: number): InputAddon[] => {
+    const addAddon: InputAddon = {
+      iconName: 'Add',
+      label: 'Add a row',
+      onclick: () => addEmptyRow(index),
+      iconSize: '14px',
+    };
+    if (index === 0) return [addAddon];
+
+    return [
       {
-        iconName: 'Add',
-        onClick: addEmptyItem.bind(this, index),
+        iconName: 'Remove',
+        label: 'Remove this row',
+        onclick: () => removeRow(index),
         iconSize: '14px',
       },
+      addAddon,
     ];
-
-    if (index !== 0) {
-      addons.unshift({
-        iconName: 'Remove',
-        onClick: removeItem.bind(this, index),
-        iconSize: '14px',
-      });
-    }
-
-    return addons;
-  }
-
-  function addEmptyItem(index) {
-    const clonedValues = [...values];
-    clonedValues.splice(index + 1, 0, '');
-    values = clonedValues;
-  }
-
-  function removeItem(index) {
-    const clonedValues = [...values];
-    clonedValues.splice(index, 1);
-    values = clonedValues;
-  }
+  };
 </script>
 
 <div class="list">
   {#if label}
-    <label class="label" for="input-multiple-{values.length - 1}">
+    <label class="label" for="{id}-{rows.length - 1}">
       {label}
     </label>
   {/if}
-  {#each values as value, index (index)}
+  <!-- Rows are plain text, so there is nothing to identify them by -->
+  <!-- eslint-disable-next-line svelte/require-each-key -->
+  {#each rows as row, index}
     <Input
-      id="input-multiple-{index}"
-      type={type}
-      bind:value={value}
+      {...rest}
+      id="{id}-{index}"
+      bind:value={() => row, (value: string | null) => setRow(index, value)}
       addons={getAddons(index)}
-      on:paste={(e) => handlePaste(index, e)}
-      {...$$restProps}
+      onpaste={(event: ClipboardEvent) => handlePaste(index, event)}
     />
   {/each}
 </div>

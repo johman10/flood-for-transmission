@@ -1,39 +1,29 @@
-<script context="module">
-  let num = 0;
-</script>
-
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
 
-  export let label = null;
-  export let checked = false;
-  export let group = null;
-  export let value = null;
-  export let hint = null;
+  type Props = {
+    checked: boolean;
+    onchange?: (checked: boolean) => void;
+    label?: string;
+    hint?: string;
+  };
 
-  num += 1;
-  const id = `input-checkbox-${num}`;
+  const id = $props.id();
+
+  let { checked = $bindable(), onchange, label, hint }: Props = $props();
 </script>
 
 <div class="checkbox">
-  <label for={id} tabindex="0">
-    {#if group && value}
-      <input
-        type="checkbox"
-        bind:group={group}
-        value={value}
-        id={id}
-        on:change
-      />
-      <div class="indicator" class:checked={group.includes(value)}>
-        <Icon name="CheckboxCheckmark" viewBox="0 0 18 18" />
-      </div>
-    {:else}
-      <input type="checkbox" bind:checked={checked} id={id} on:change />
-      <div class="indicator" class:checked={checked}>
-        <Icon name="CheckboxCheckmark" viewBox="0 0 18 18" />
-      </div>
-    {/if}
+  <label for={id}>
+    <input
+      type="checkbox"
+      id={id}
+      bind:checked={checked}
+      onchange={(event) => onchange?.(event.currentTarget.checked)}
+    />
+    <div class={['indicator', { checked }]}>
+      <Icon name="CheckboxCheckmark" viewBox="0 0 18 18" />
+    </div>
     {#if label}<div class="label">{label}</div>{/if}
   </label>
   {#if hint}<div class="hint">{hint}</div>{/if}
@@ -51,8 +41,9 @@
     transition: color 0.25s ease-in-out;
   }
 
+  /* Invisible instead of hidden, because it still has to get the focus */
   input {
-    visibility: hidden;
+    opacity: 0;
     position: absolute;
   }
 
@@ -85,13 +76,12 @@
     opacity: 1;
   }
 
-  .checkbox:focus,
   .checkbox:active {
     color: var(--color-checkbox-text-active);
   }
 
   .checkbox:active .indicator,
-  .checkbox:focus .indicator {
+  input:focus-visible + .indicator {
     background-color: var(--color-checkbox-background-active);
     border-color: var(--color-checkbox-border-active);
     fill: var(--color-checkbox-mark-active);

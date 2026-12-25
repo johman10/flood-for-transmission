@@ -1,26 +1,26 @@
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
 
-  export let value;
-  export let torrentStatusClass = null;
+  type Props = {
+    // In seconds, negative when it's unknown. Undefined for a moment after its
+    // column is enabled.
+    value: number | undefined;
+  };
 
-  let seconds;
-  let minutes;
-  let hours;
-  let days;
+  let { value }: Props = $props();
 
-  $: {
-    seconds = Math.floor(value % 60);
-    if (seconds < 10) seconds = `0${seconds}`;
-    minutes = Math.floor((value / 60) % 60);
-    if (minutes < 10) minutes = `0${minutes}`;
-    hours = Math.floor((value / 60 / 60) % 24);
-    days = Math.floor(value / 60 / 60 / 24);
-  }
+  const pad = (part: number) => part.toString().padStart(2, '0');
+
+  const seconds = $derived(Math.floor((value ?? 0) % 60));
+  const minutes = $derived(Math.floor(((value ?? 0) / 60) % 60));
+  const hours = $derived(Math.floor(((value ?? 0) / 60 / 60) % 24));
+  const days = $derived(Math.floor((value ?? 0) / 60 / 60 / 24));
 </script>
 
 <span>
-  {#if value <= 0}
+  {#if value === undefined}
+    <!-- Nothing to show yet -->
+  {:else if value <= 0}
     <Icon name="InfinityIcon" />
   {:else if days}
     {days}
@@ -30,14 +30,14 @@
   {:else if hours}
     {hours}
     <em>hr</em>
-    {minutes}
+    {pad(minutes)}
     <em>m</em>
-  {:else if minutes}
-    {minutes}
+  {:else}
+    {pad(minutes)}
     <em>m</em>
-    {seconds}
+    {pad(seconds)}
     <em>s</em>
-  {:else}{seconds} <em>s</em>{/if}
+  {/if}
 </span>
 
 <style>

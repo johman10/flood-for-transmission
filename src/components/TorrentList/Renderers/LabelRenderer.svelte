@@ -1,11 +1,16 @@
-<script>
+<script lang="ts">
   import Badge from '~components/Badge';
+  import type { TorrentStatusClass } from '~helpers/classHelper';
 
-  export let value;
-  export let torrentStatusClass = null;
+  type Props = {
+    value: string[];
+    torrentStatusClass: TorrentStatusClass;
+  };
+
+  let { value, torrentStatusClass }: Props = $props();
 </script>
 
-<div class="labels {torrentStatusClass}">
+<div class={['labels', torrentStatusClass]}>
   {#each value as label (label)}
     <Badge>{label}</Badge>
   {/each}

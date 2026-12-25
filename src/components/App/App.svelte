@@ -1,22 +1,34 @@
-<script>
+<script lang="ts">
   import TopBar from '~components/TopBar';
   import Panel from '~components/Panel';
   import TorrentList from '~components/TorrentList';
   import Modal from '~components/Modal';
   import ContextMenu from '~components/ContextMenu';
   import Alerts from '~components/Alerts';
-  import { panel, darkMode, switchSpeedColors } from '~helpers/stores';
+  import UnsupportedVersion from '~components/UnsupportedVersion';
+  import {
+    darkMode,
+    panel,
+    switchSpeedColors,
+    torrents,
+  } from '~helpers/stores';
 </script>
 
 <main
-  class:panel={$panel}
-  class:dark-mode={$darkMode}
-  class:switch-speed-colors={$switchSpeedColors}
+  class={{
+    'panel': panel.value,
+    'dark-mode': darkMode.isEnabled,
+    'switch-speed-colors': switchSpeedColors.value,
+  }}
 >
   <Panel />
   <div class="content">
     <TopBar />
-    <TorrentList />
+    {#if torrents.isVersionSupported}
+      <TorrentList />
+    {:else}
+      <UnsupportedVersion />
+    {/if}
     <Modal />
     <ContextMenu />
     <Alerts />

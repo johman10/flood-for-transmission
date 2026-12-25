@@ -6,6 +6,9 @@ on:
     types: [opened, synchronize]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   # Set the job key. The key is displayed as the job name
   # when a job name is not provided
@@ -18,13 +21,18 @@ jobs:
     steps:
       # Checks out a copy of your repository on the ubuntu-latest machine
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # Use head SHA for forked PRs, otherwise use head_ref for internal PRs
           ref: ${{ github.event.pull_request.head.sha || github.head_ref }}
 
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .tool-versions
+
       - name: Cache node modules
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         env:
           cache-name: cache-node-modules
         with:
@@ -38,15 +46,53 @@ jobs:
       - name: Install modules
         run: npm ci
 
-      - name: Build
-        run: npm run build
-
-      - name: Prettify code
-        uses: creyD/prettier_action@v3.1
-        with:
-          prettier_options: --write ./src/**/*.{js,svelte}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Typecheck
+        run: npm run typecheck
 
       - name: Run ESLint
         run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Check formatting
+        run: |
+          if ! npm run prettier:check; then
+            echo "::error::Run 'npm run prettier' to fix the formatting."
+            exit 1
+          fi
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checks out a copy of your repository on the ubuntu-latest machine
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Use head SHA for forked PRs, otherwise use head_ref for internal PRs
+          ref: ${{ github.event.pull_request.head.sha || github.head_ref }}
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .tool-versions
+
+      - name: Cache node modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        env:
+          cache-name: cache-node-modules
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ env.cache-name }}-
+            ${{ runner.os }}-build-
+            ${{ runner.os }}-
+
+      - name: Install modules
+        run: npm ci
+
+      - name: Run tests
+        run: npm test

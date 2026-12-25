@@ -1,24 +1,39 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import type { MouseEventHandler } from 'svelte/elements';
   import Icon from '~components/Icon';
 
-  const dispatch = createEventDispatcher();
-
-  export let priority = 'primary';
-  export let type = 'button';
-  export let loading = false;
-
-  const handleClick = (event) => {
-    if (loading) return;
-    dispatch('click', event);
+  type Props = {
+    priority?: 'primary' | 'secondary' | 'tertiary' | 'quaternary';
+    type?: 'button' | 'submit';
+    loading?: boolean;
+    disabled?: boolean;
+    onclick?: MouseEventHandler<HTMLButtonElement>;
+    children: Snippet;
   };
+
+  let {
+    priority = 'primary',
+    type = 'button',
+    loading = false,
+    disabled = false,
+    onclick,
+    children,
+  }: Props = $props();
 </script>
 
-<button type={type} class="button {priority}" on:click={handleClick}>
+<!-- Disabled while loading, so that a form can't be submitted twice -->
+<button
+  type={type}
+  class={['button', priority, { disabled }]}
+  disabled={disabled || loading}
+  onclick={onclick}
+>
+  <!-- Keeps its space while loading. Otherwise the buttons next to it move, and
+  the second click of a double click ends up on one of those. -->
+  <span class={['label', { hidden: loading }]}>{@render children()}</span>
   {#if loading}
-    <Icon name="SpinnerIcon" />
-  {:else}
-    <slot />
+    <span class="spinner"><Icon name="SpinnerIcon" /></span>
   {/if}
 </button>
 
@@ -27,7 +42,6 @@
     border-radius: 4px;
     border: solid 1px currentColor;
     color: #fff;
-    cursor: pointer;
     font-size: 14px;
     font-weight: 500;
     height: 34px;
@@ -37,6 +51,31 @@
     user-select: none;
     fill: currentColor;
     white-space: nowrap;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  button.disabled {
+    opacity: 0.5;
+  }
+
+  /* Lets other components lay out the contents, like Select */
+  .label {
+    display: contents;
+  }
+
+  .hidden {
+    visibility: hidden;
+  }
+
+  .spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   button :global(.icon) {

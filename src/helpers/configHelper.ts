@@ -1,0 +1,79 @@
+import {
+  isBoolean,
+  isList,
+  isListOf,
+  isOneOf,
+  isRecord,
+  isString,
+  type Check,
+} from '~helpers/checkHelper';
+import { getConfigColumns, UI_COLUMNS } from '~helpers/columnHelper';
+import { DEFAULT_SORT_COLUMN_ID } from '~helpers/constants/columns';
+import defaults from '~helpers/constants/defaultConfig.json';
+import type { Sorting } from '~types/config';
+
+export const isDarkMode = isOneOf(['auto', 'enabled', 'disabled']);
+export const isSortDirection = isOneOf(['asc', 'desc']);
+
+const fetchUserConfig = async (): Promise<Record<string, unknown>> => {
+  try {
+    const response = await fetch('./config.json');
+    if (!response.ok) {
+      console.info(
+        'No config.json found, using default values:\nSee https://github.com/johman10/flood-for-transmission#customization'
+      );
+      return {};
+    }
+
+    const userConfig: unknown = await response.json();
+    if (isRecord(userConfig)) return userConfig;
+    console.warn('config.json must be an object, using default values');
+  } catch (error) {
+    console.error('Something went wrong while fetching config.json', error);
+  }
+  return {};
+};
+
+const userConfig = await fetchUserConfig();
+
+Object.keys(userConfig)
+  .filter((name) => !Object.hasOwn(defaults, name))
+  .forEach((name) => console.warn(`${name} in config.json is unknown`));
+
+const getOption = <T>(name: keyof typeof defaults, check: Check<T>): T => {
+  const value = userConfig[name];
+  if (check(value)) return value;
+  if (value !== undefined) {
+    console.warn(`${name} in config.json is invalid, using its default value`);
+  }
+
+  const defaultValue: unknown = defaults[name];
+  if (check(defaultValue)) return defaultValue;
+  throw Error(`The default value of ${name} is invalid`);
+};
+
+const getSorting = (): Sorting => {
+  const label = getOption(
+    'SORT_COLUMN',
+    isOneOf(UI_COLUMNS.map((column) => column.label))
+  );
+  return {
+    id:
+      UI_COLUMNS.find((column) => column.label === label)?.id ??
+      DEFAULT_SORT_COLUMN_ID,
+    direction: getOption('SORT_DIRECTION', isSortDirection),
+  };
+};
+
+export const PANEL_SHOWN_DEFAULT = window.outerWidth > 550;
+
+export default {
+  DARK_MODE: getOption('DARK_MODE', isDarkMode),
+  SWITCH_COLORS: getOption('SWITCH_COLORS', isBoolean),
+  NOTATION_24H: getOption('NOTATION_24H', isBoolean),
+  WRAP_HEADER: getOption('WRAP_HEADER', isBoolean),
+  COMMON_PATH: getOption('COMMON_PATH', isListOf(isString)),
+  COLUMNS: getConfigColumns(getOption('COLUMNS', isList)),
+  SORTING: getSorting(),
+  SHOW_DISK_USAGE: getOption('SHOW_DISK_USAGE', isBoolean),
+};

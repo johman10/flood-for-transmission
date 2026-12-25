@@ -1,120 +1,54 @@
-<script>
-  import InputPath from '~components/InputPath';
+<script lang="ts">
   import Checkbox from '~components/Checkbox';
-  import Button from '~components/Button';
-  import Icon from '~components/Icon';
-  import {
-    modals,
-    torrents,
-    alerts,
-    selectedTorrents,
-    session,
-  } from '~helpers/stores';
-  import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
-  import { SESSION_COLUMN_DOWNLOAD_DIR } from '~helpers/constants/columns';
+  import InputPath from '~components/InputPath';
+  import ActionForm from '~components/Modal/ActionForm.svelte';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
+  import { alerts, session, torrents } from '~helpers/stores';
+  import type { TorrentId } from '~types/transmission';
 
-  let loadingInitial = true;
-  let loadingSubmit = false;
-  let location = null;
-  let moveData = true;
+  type Props = {
+    ids: TorrentId[];
+  };
 
-  session
-    .addColumns([SESSION_COLUMN_DOWNLOAD_DIR])
-    .then(($session) => {
-      location = $session[SESSION_COLUMN_DOWNLOAD_DIR];
-    })
-    .finally(() => {
-      loadingInitial = false;
-    });
+  let { ids }: Props = $props();
 
-  const handleLocation = () => {
-    if (loadingSubmit) return;
+  let loading = $state(true);
+  let location = $state<string | null>(null);
+  let moveData = $state(true);
 
-    loadingSubmit = true;
-    if (!$selectedTorrents.length) {
-      loadingSubmit = false;
-      alerts.add('Select at least one torrent to continue', 'negative');
-      return;
+  const loadDefaults = async () => {
+    try {
+      const data = await session.addColumns([SESSION_COLUMN.DOWNLOAD_DIR]);
+      location = data[SESSION_COLUMN.DOWNLOAD_DIR] ?? null;
+    } catch (error) {
+      console.error(error);
+      alerts.add('Failed to load the default destination', 'negative');
+    } finally {
+      loading = false;
     }
+  };
+  void loadDefaults();
 
-    torrents
-      .setLocation($selectedTorrents, location, moveData)
-      .then(() => {
-        alerts.add('Succesfully set location');
-        modals.close();
-      })
-      .catch(() => {
-        alerts.add('Failed to set location', 'negative');
-        loadingSubmit = false;
-      });
+  const handleSubmit = async () => {
+    await torrents.setLocation(ids, location ?? '', moveData);
+    alerts.add('Successfully set location');
   };
 </script>
 
-<h1>Set torrent location</h1>
-
-<div class="content" class:loading-initial={loadingInitial}>
-  <Icon name="SpinnerIcon" />
-  <form on:submit|preventDefault={handleLocation}>
-    <InputPath
-      type="text"
-      bind:value={location}
-      placeholder="Destination"
-      label="Torrent location"
-      pattern={PATH_VALIDATION_REGEX}
-      validationMessage="Destination must be an absolute path."
-      required
-    />
-    <div class="button-group">
-      <Checkbox label="Move data" bind:checked={moveData} />
-      <Button priority="tertiary" on:click={modals.close}>Cancel</Button>
-      <Button priority="primary" loading={loadingSubmit} type="submit">
-        Set torrent location
-      </Button>
-    </div>
-  </form>
-</div>
-
-<style>
-  h1 {
-    color: var(--color-modal-header);
-    font-size: 20px;
-    font-weight: 500;
-    padding: 20px 25px 0;
-  }
-
-  .content {
-    overflow-y: auto;
-    padding: 20px 25px 20px 25px;
-    color: var(--color-modal-text);
-  }
-
-  .content.loading-initial {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    fill: var(--color-modal-loading);
-  }
-
-  .content > :global(.icon) {
-    position: absolute;
-    height: 30px;
-    width: 30px;
-    display: none;
-  }
-
-  .content.loading-initial > :global(.icon) {
-    display: inherit;
-  }
-
-  .content.loading-initial form {
-    visibility: hidden;
-  }
-
-  .button-group {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    margin-top: 25px;
-    gap: 10px;
-  }
-</style>
+<ActionForm
+  title="Set torrent location"
+  submitLabel="Set torrent location"
+  errorMessage="Failed to set location"
+  loading={loading}
+  onsubmit={handleSubmit}
+>
+  <InputPath
+    bind:value={location}
+    placeholder="Destination"
+    label="Torrent location"
+    required
+  />
+  {#snippet options()}
+    <Checkbox label="Move data" bind:checked={moveData} />
+  {/snippet}
+</ActionForm>

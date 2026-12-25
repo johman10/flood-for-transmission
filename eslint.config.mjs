@@ -1,43 +1,36 @@
-import globals from 'globals';
-import babelParser from '@babel/eslint-parser';
-import svelte from 'eslint-plugin-svelte';
-import parser from 'svelte-eslint-parser';
 import js from '@eslint/js';
+import svelte from 'eslint-plugin-svelte';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import ts from 'typescript-eslint';
 
-export default [
+export default defineConfig(
+  globalIgnores(['dist']),
   js.configs.recommended,
-  ...svelte.configs.recommended,
+  ts.configs.recommendedTypeChecked,
+  svelte.configs.recommended,
   {
     languageOptions: {
-      globals: {
-        ...globals.browser,
-        __TRANSMISSION_HOST__: 'readonly',
-        __TRANSMISSION_PORT__: 'readonly',
-        __TRANSMISSION_USERNAME__: 'readonly',
-        __TRANSMISSION_PATH__: 'readonly',
-        __TRANSMISSION_PASSWORD__: 'readonly',
-        __TRANSMISSION_SSL__: 'readonly',
-        __ENV__: 'readonly',
-      },
-      parser: babelParser,
-      ecmaVersion: 2021,
-      sourceType: 'module',
-    },
-
-    rules: {
-      'svelte/valid-compile': [
-        'error',
-        {
-          ignoreWarnings: true,
+      globals: globals.browser,
+      parserOptions: {
+        projectService: {
+          // Not in tsconfig.json, because they don't run in the app
+          allowDefaultProject: ['*.config.mjs', '*.config.mts'],
         },
-      ],
+        extraFileExtensions: ['.svelte'],
+      },
     },
+    // The rule doesn't use the warningFilter in svelte.config.mts, svelte-check
+    // shows the other warnings
+    rules: { 'svelte/valid-compile': ['error', { ignoreWarnings: true }] },
   },
   {
-    files: ['**/*.svelte'],
-
-    languageOptions: {
-      parser: parser,
-    },
+    files: ['**/*.svelte', '**/*.svelte.ts'],
+    languageOptions: { parserOptions: { parser: ts.parser } },
   },
-];
+  {
+    // Plain JavaScript for a service worker, which has no types
+    files: ['public/sw.js'],
+    extends: [ts.configs.disableTypeChecked],
+  }
+);

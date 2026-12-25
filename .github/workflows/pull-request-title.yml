@@ -1,0 +1,38 @@
+name: Pull request title
+
+# The title becomes the commit on master, which the version and the release
+# notes are based on. The same rules in cliff.toml apply to both.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Title
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .tool-versions
+
+      - name: Install modules
+        run: npm ci
+
+      # Only reads the title: HEAD..HEAD leaves out the existing commits, and
+      # --context skips the notes, which need tags
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! npx git-cliff --offline --context HEAD..HEAD --with-commit "$TITLE" > /dev/null; then
+            echo "::error::Start the title with a type, for example 'fix: keep the list when a tracker URL is broken'. See https://github.com/$GITHUB_REPOSITORY#pull-request-titles"
+            exit 1
+          fi

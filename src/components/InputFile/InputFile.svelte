@@ -1,87 +1,87 @@
-<script context="module">
-  let num = 0;
-</script>
-
-<script>
+<script lang="ts">
+  import type {
+    DragEventHandler,
+    FormEventHandler,
+    HTMLInputAttributes,
+  } from 'svelte/elements';
   import Icon from '~components/Icon';
-  import { areAllFilesValid } from '~helpers/fileHelper';
+  import { areAllFilesValid, getUniqueFiles } from '~helpers/fileHelper';
 
-  export let files;
-  export let label;
-  export let accept = null;
-  export let required = false;
-  export let multiple = false;
+  type Props = Omit<
+    HTMLInputAttributes,
+    'type' | 'id' | 'value' | 'files' | 'oninput'
+  > & {
+    files: File[];
+    label: string;
+    accept: string;
+    required?: boolean;
+    multiple?: boolean;
+  };
 
-  if (accept.indexOf('*') > -1) {
-    console.warn(
-      '<InputFile> received an non allowed wildcard in the accept value.'
-    );
-  }
+  const id = $props.id();
 
-  $: acceptList = accept
-    ? accept
-        .split(',')
-        .filter(Boolean)
-        .map((type) => type.trim())
-    : null;
+  let {
+    files = $bindable(),
+    label,
+    accept,
+    required = false,
+    multiple = false,
+    ...rest
+  }: Props = $props();
 
-  let hovering = false;
-  let invalid = false;
-  let input;
+  let hovering = $state(false);
+  let invalid = $state(false);
 
-  num += 1;
-  const id = `file-input-${num}`;
+  const acceptList = $derived(
+    accept
+      .split(',')
+      .map((type) => type.trim())
+      .filter(Boolean)
+  );
 
-  const handleDragOver = () => {
+  const handleFiles = (fileList?: FileList | null) => {
+    const newFiles = Array.from(fileList ?? []);
+    if (!newFiles.length) return;
+
+    invalid = !areAllFilesValid(newFiles, acceptList);
+    if (invalid) return;
+
+    files = multiple
+      ? getUniqueFiles([...files, ...newFiles])
+      : newFiles.slice(0, 1);
+  };
+
+  const handleDragOver: DragEventHandler<HTMLElement> = (event) => {
+    event.preventDefault();
     hovering = true;
   };
 
-  const handleDragLeave = () => {
+  const handleDragLeave: DragEventHandler<HTMLElement> = (event) => {
+    event.preventDefault();
     hovering = false;
   };
 
-  const handleFiles = (newFiles) => {
-    const fileList = Array.from(newFiles);
-    if (acceptList) {
-      const allFilesValid = areAllFilesValid(fileList, acceptList);
-
-      if (!allFilesValid) {
-        invalid = true;
-        return;
-      }
-    }
-
-    invalid = false;
-    if (multiple) {
-      files = files ? [...files, ...fileList] : fileList;
-    } else {
-      files = [fileList[0]];
-    }
-    return files;
-  };
-
-  const handleDrop = (event) => {
+  const handleDrop: DragEventHandler<HTMLElement> = (event) => {
+    event.preventDefault();
     hovering = false;
-
-    const { dataTransfer } = event;
-    handleFiles(dataTransfer.files);
-    event.target.value = '';
+    handleFiles(event.dataTransfer?.files);
   };
 
-  const handleChange = (event) => {
-    handleFiles(event.target.files);
-    event.target.value = '';
+  const handleInput: FormEventHandler<HTMLInputElement> = (event) => {
+    handleFiles(event.currentTarget.files);
+    // Allows selecting the same file again after removing it
+    event.currentTarget.value = '';
   };
 
-  const removeFile = (removeFile) => {
-    files = files.filter((file) => removeFile !== file);
+  const removeFile = (removedFile: File) => {
+    files = files.filter((file) => file !== removedFile);
   };
 </script>
 
 <label class="label-text" for={id}>{label}</label>
-{#if files && files.length}
+{#if files.length}
   <ul class="file-list">
-    {#each files as file (file.name)}
+    {#each files as file (file)}
       <li class="file-item">
         <span class="file-label">
           <Icon name="File" />
@@ -90,7 +90,8 @@
         <button
           class="remove-file-button"
           type="button"
-          on:click={() => removeFile(file)}
+          aria-label="Remove {file.name}"
+          onclick={() => removeFile(file)}
         >
           <Icon name="Close" />
         </button>
@@ -100,14 +101,11 @@
 {/if}
 <label
   for={id}
-  class="zone"
-  class:invalid={invalid}
-  class:file={files}
-  class:hovering={hovering}
-  on:dragenter|preventDefault={handleDragOver}
-  on:dragover|preventDefault={handleDragOver}
-  on:dragleave|preventDefault={handleDragLeave}
-  on:drop|preventDefault={handleDrop}
+  class={['zone', { invalid, file: files.length, hovering }]}
+  ondragenter={handleDragOver}
+  ondragover={handleDragOver}
+  ondragleave={handleDragLeave}
+  ondrop={handleDrop}
 >
   <Icon name="Files" />
   {#if invalid}
@@ -116,13 +114,13 @@
     Drop some files here, or click to browse.
   {/if}
   <input
+    {...rest}
     type="file"
     id={id}
-    on:input|preventDefault={handleChange}
-    bind:this={input}
-    required={required && (!files || !files.length)}
+    accept={accept}
+    required={required && !files.length}
     multiple={multiple}
-    {...$$restProps}
+    oninput={handleInput}
   />
 </label>
 
@@ -185,13 +183,11 @@
   }
 
   .remove-file-button {
-    border: 0;
     border-radius: 3px;
     padding: 3px;
     display: flex;
     fill: var(--color-input-file-remove-icon);
     background-color: var(--color-input-file-remove-background);
-    cursor: pointer;
   }
 
   .remove-file-button > :global(.icon) {

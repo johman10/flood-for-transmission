@@ -1,120 +1,87 @@
-<script>
-  /* eslint svelte/no-reactive-reassign: 0 */
+<script lang="ts">
   import { scaleLinear } from 'd3-scale';
   import { line, area, curveMonotoneX } from 'd3-shape';
   import { max } from 'd3-array';
+  import type { MouseEventHandler } from 'svelte/elements';
   import { rateData, session, torrents } from '~helpers/stores';
   import Icon from '~components/Icon';
   import Bytes from '~components/Graph/Bytes.svelte';
   import SpeedLimit from '~components/Graph/SpeedLimit.svelte';
   import { relativeTime } from '~helpers/timeHelper';
-  import { getSize } from '~helpers/sizeHelper';
-  import {
-    SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SIZE,
-  } from '~helpers/constants/columns';
+  import { getSpeed } from '~helpers/sizeHelper';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
 
-  let mouseX = 0;
-  let hovering = false;
-  const margin = { bottom: 10, top: 10 };
-  const totalRateStore = torrents.totalRate;
+  const WIDTH = 240;
+  const HEIGHT = 150;
+  const MARGIN = 10;
 
-  const setInspectorCoordinates = (data, defaultTransform) => {
-    if (!xScale || !hovering) {
-      return {
-        circleTransform: defaultTransform,
-        speed: null,
-        timestamp: null,
-      };
-    }
-    const hoverPoint = xScale.invert(mouseX);
-    const upperSpeed = data[Math.ceil(hoverPoint)];
-    const lowerSpeed = data[Math.floor(hoverPoint)];
+  const id = $props.id();
+  const uploadGradientId = `${id}-upload`;
+  const downloadGradientId = `${id}-download`;
 
-    const delta = upperSpeed - lowerSpeed;
-    const speed = lowerSpeed + delta * (hoverPoint % 1);
-    const timestamp = $rateData.timestamps[Math.round(hoverPoint)];
+  let hovering = $state(false);
+  // Kept after hovering, so that the circles fade out where they are
+  let mouseX = $state(0);
 
-    const x = xScale(hoverPoint);
-    const y = yScale(speed);
+  const { upload, download, timestamps } = $derived(rateData.value);
 
-    return {
-      circleTransform: `translate(${x},${y})`,
-      speed,
-      timestamp,
-    };
-  };
+  // Clamped, because the mouse can be outside of the range of the data
+  const xScale = $derived(
+    scaleLinear()
+      .domain([0, download.length - 1])
+      .range([0, WIDTH])
+      .clamp(true)
+  );
+  const yScale = $derived(
+    scaleLinear()
+      .domain([0, max([...download, ...upload]) || 1])
+      .range([HEIGHT - MARGIN, MARGIN])
+  );
 
-  $: downloadLinePath = linePath($rateData.download);
-  $: downloadAreaPath = areaPath($rateData.download);
-  $: uploadLinePath = linePath($rateData.upload);
-  $: uploadAreaPath = areaPath($rateData.upload);
-  $: ({
-    circleTransform: uploadCircleTransform,
-    speed: uploadSpeed,
-    timestamp,
-  } = setInspectorCoordinates($rateData.upload));
-  $: ({ circleTransform: downloadCircleTransform, speed: downloadSpeed } =
-    setInspectorCoordinates($rateData.download));
+  const linePath = $derived(
+    line<number>()
+      .x((_, index) => xScale(index))
+      .y((speed) => yScale(speed))
+      .curve(curveMonotoneX)
+  );
+  const areaPath = $derived(
+    area<number>()
+      .x((_, index) => xScale(index))
+      .y0(HEIGHT)
+      .y1((speed) => yScale(speed))
+      .curve(curveMonotoneX)
+  );
 
-  $: ({ value: displayUploadSpeed, size: displayUploadSize } = getSize(
-    uploadSpeed !== null ? uploadSpeed : $totalRateStore.upload,
-    {
-      isSpeed: true,
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-    }
-  ));
-  $: ({ value: displayDownloadSpeed, size: displayDownloadSize } = getSize(
-    downloadSpeed !== null ? downloadSpeed : $totalRateStore.download,
-    {
-      isSpeed: true,
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
-    }
-  ));
+  const hoverPoint = $derived(xScale.invert(mouseX));
+  const hoverUpload = $derived(getSpeedAt(upload, hoverPoint));
+  const hoverDownload = $derived(getSpeedAt(download, hoverPoint));
+  const hoverTimestamp = $derived(timestamps[Math.round(hoverPoint)]);
 
-  $: xScale = scaleLinear()
-    .domain([0, $rateData.download.length - 1])
-    .range([0, 240]);
+  const units = $derived(session.value?.[SESSION_COLUMN.UNITS]);
+  const displayUpload = $derived(
+    getSpeed(hovering ? hoverUpload : torrents.totalRate.upload, units)
+  );
+  const displayDownload = $derived(
+    getSpeed(hovering ? hoverDownload : torrents.totalRate.download, units)
+  );
 
-  $: yScale = scaleLinear()
-    .domain([
-      0,
-      max($rateData.download, (dataPoint, index) =>
-        Math.max(dataPoint, $rateData.upload[index])
-      ) || 1,
-    ])
-    .range([150 - margin.top, margin.bottom]);
+  // The mouse is mostly in between two data points
+  function getSpeedAt(speeds: number[], point: number): number {
+    const lowerSpeed = speeds[Math.floor(point)];
+    const upperSpeed = speeds[Math.ceil(point)];
+    return lowerSpeed + (upperSpeed - lowerSpeed) * (point % 1);
+  }
 
-  $: linePath = line()
-    .x((dataPoint, index) => xScale(index))
-    .y(yScale)
-    .curve(curveMonotoneX);
+  const getCircleTransform = (speed: number) =>
+    `translate(${xScale(hoverPoint)},${yScale(speed)})`;
 
-  $: areaPath = area()
-    .x((dataPoint, index) => xScale(index))
-    .y0(150)
-    .y1(yScale)
-    .curve(curveMonotoneX);
-
-  const handleMouseMove = (event) => {
+  const handleMouseMove: MouseEventHandler<SVGSVGElement> = (event) => {
     hovering = true;
-    const rect = event.target.getBoundingClientRect();
-    mouseX = event.clientX - rect.left;
-    ({
-      circleTransform: uploadCircleTransform,
-      speed: uploadSpeed,
-      timestamp,
-    } = setInspectorCoordinates($rateData.upload));
-    ({ circleTransform: downloadCircleTransform, speed: downloadSpeed } =
-      setInspectorCoordinates($rateData.download));
+    mouseX = event.clientX - event.currentTarget.getBoundingClientRect().left;
   };
 
   const handleMouseLeave = () => {
     hovering = false;
-    ({ speed: uploadSpeed, timestamp } = setInspectorCoordinates(
-      $rateData.upload
-    ));
-    ({ speed: downloadSpeed } = setInspectorCoordinates($rateData.download));
   };
 </script>
 
@@ -123,8 +90,8 @@
     <Icon name="Download" />
     <div class="data">
       <div class="speed speed--download">
-        {displayDownloadSpeed}
-        <span class="speed__size">{displayDownloadSize}</span>
+        {displayDownload.value}
+        <span class="speed__size">{displayDownload.size}</span>
       </div>
       <Bytes direction="download" hidden={hovering} />
       <SpeedLimit direction="download" hidden={hovering} />
@@ -134,56 +101,46 @@
     <Icon name="Upload" />
     <div class="data">
       <div class="speed speed--upload">
-        {displayUploadSpeed}
-        <span class="speed__size">{displayUploadSize}</span>
+        {displayUpload.value}
+        <span class="speed__size">{displayUpload.size}</span>
       </div>
       <Bytes direction="upload" hidden={hovering} />
       <SpeedLimit direction="upload" hidden={hovering} />
     </div>
   </div>
-  <div class="timestamp" class:hidden={!hovering}>
-    {relativeTime(timestamp)}
+  <div class={['timestamp', { hidden: !hovering }]}>
+    {relativeTime(hoverTimestamp)}
   </div>
 </div>
 
 <svg
   class="graph"
-  on:mousemove={handleMouseMove}
-  on:mouseleave={handleMouseLeave}
+  onmousemove={handleMouseMove}
+  onmouseleave={handleMouseLeave}
 >
   <defs>
-    <linearGradient id="gradient--upload" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id={uploadGradientId} x1="0%" y1="0%" x2="0%" y2="100%">
       <stop class="top upload" offset="0%"></stop>
       <stop class="bottom upload" offset="100%"></stop>
     </linearGradient>
-    <linearGradient id="gradient--download" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id={downloadGradientId} x1="0%" y1="0%" x2="0%" y2="100%">
       <stop class="top download" offset="0%"></stop>
       <stop class="bottom download" offset="100%"></stop>
     </linearGradient>
   </defs>
-  <path
-    class="area area--download"
-    fill="url(#gradient--download)"
-    d={downloadAreaPath}
-  ></path>
-  <path
-    class="area area--upload"
-    fill="url(#gradient--upload)"
-    d={uploadAreaPath}
-  ></path>
-  <path class="line line--download" d={downloadLinePath}></path>
-  <path class="line line--upload" d={uploadLinePath}></path>
+  <path fill="url(#{downloadGradientId})" d={areaPath(download)}></path>
+  <path fill="url(#{uploadGradientId})" d={areaPath(upload)}></path>
+  <path class="line line--download" d={linePath(download)}></path>
+  <path class="line line--upload" d={linePath(upload)}></path>
   <circle
     r="2.5"
-    class="circle circle--download"
-    class:circle--active={hovering}
-    transform={downloadCircleTransform}
+    class={['circle circle--download', { 'circle--active': hovering }]}
+    transform={getCircleTransform(hoverDownload)}
   ></circle>
   <circle
     r="2.5"
-    class="circle circle--upload"
-    class:circle--active={hovering}
-    transform={uploadCircleTransform}
+    class={['circle circle--upload', { 'circle--active': hovering }]}
+    transform={getCircleTransform(hoverUpload)}
   ></circle>
 </svg>
 

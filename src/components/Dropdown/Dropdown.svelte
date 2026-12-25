@@ -1,61 +1,75 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
+<script lang="ts" generics="Option extends { name: string; selected: boolean }">
+  import type { Snippet } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { clickOutside } from '~helpers/actions';
+  import { clickOutside, escapeKey } from '~helpers/attachments';
 
-  const dispatch = createEventDispatcher();
+  type Props = {
+    header: string;
+    lists: Record<string, Option[]>;
+    onselect: (option: Option) => void;
+    trigger: Snippet;
+    bottom?: Snippet;
+  };
 
-  export let header;
-  export let lists;
+  let { header, lists, onselect, trigger, bottom }: Props = $props();
 
-  let open = false;
+  let open = $state(false);
 
-  const toggleOpen = (onlyClose) => {
-    if (onlyClose) {
-      open = false;
-      return;
-    }
+  const close = () => {
+    open = false;
+  };
 
+  const toggle = () => {
     open = !open;
   };
 
-  const optionSelect = (option) => {
-    if (option.selected) return;
-    dispatch('select', option);
+  const handleSelect = (option: Option) => {
+    close();
+    if (!option.selected) onselect(option);
   };
 </script>
 
 <div
   class="wrapper"
-  use:clickOutside={toggleOpen.bind(null, true)}
-  on:click={toggleOpen.bind(null, false)}
+  {@attach clickOutside(close)}
+  {@attach open && escapeKey(close)}
 >
-  <slot name="trigger" />
+  <button
+    type="button"
+    aria-label={header}
+    aria-expanded={open}
+    onclick={toggle}
+  >
+    {@render trigger()}
+  </button>
 
   {#if open}
     <div class="menu" transition:fade={{ duration: 250 }}>
-      <div class="header">
-        <slot name="trigger" />
+      <button type="button" class="header" onclick={toggle}>
+        {@render trigger()}
         <span>{header}</span>
-      </div>
+      </button>
       <div class="lists">
         {#each Object.entries(lists) as [listHeader, options] (listHeader)}
           <div class="list">
             <span class="list-header">{listHeader}</span>
             <ul>
               {#each options as option (option.name)}
-                <li
-                  class:selected={option.selected}
-                  on:click={optionSelect(option)}
-                >
-                  {option.name}
+                <li>
+                  <button
+                    type="button"
+                    class={['option', { selected: option.selected }]}
+                    onclick={() => handleSelect(option)}
+                  >
+                    {option.name}
+                  </button>
                 </li>
               {/each}
             </ul>
           </div>
         {/each}
       </div>
-      <slot name="bottom" />
+      {@render bottom?.()}
     </div>
   {/if}
 </div>
@@ -63,6 +77,11 @@
 <style>
   .wrapper {
     position: relative;
+  }
+
+  button {
+    display: block;
+    width: 100%;
   }
 
   .menu {
@@ -83,7 +102,6 @@
     opacity: 0.7;
     font-size: 13px;
     border-bottom: solid 1px rgba(41, 51, 65, 0.05);
-    cursor: pointer;
     transition:
       color 250ms,
       fill 250ms;
@@ -112,16 +130,15 @@
     list-style: none;
   }
 
-  li {
+  .option {
     padding: 5px 15px;
     font-size: 13px;
-    cursor: pointer;
     transition:
       background-color 0.25s,
       color 0.25s;
   }
 
-  li:hover {
+  .option:hover {
     background-color: rgba(233, 238, 242, 0.4);
   }
 

@@ -4,7 +4,7 @@
 
 Flood for Transmission is an alternative Web UI for [Transmission](https://transmissionbt.com/). It's a frontend web app that doesn't require any extra service running to communicate with Transmission. Even though it's a work-in-progress, it's definitely good enough to use.
 
-Flood for Transmission is a clone of [Flood](https://github.com/Flood-UI/flood), which is originally build for rTorrent. All design and feature credit goes out to the creators of that. The code however is not a copy at all, it's been build from the ground up to make it work with Transmission.
+Flood for Transmission is a clone of [Flood](https://github.com/Flood-UI/flood), which is originally built for rTorrent. All design and feature credit goes out to the creators of that. The code however is not a copy at all, it's been built from the ground up to make it work with Transmission.
 
 #### Feedback
 
@@ -22,7 +22,7 @@ How this project is different from jesec's version:
 
 #### Screenshots
 
-Curious what it looks like? Do check out the [screenshots folder](screenshots#readme) but here is also a small sneak peak:
+Curious what it looks like? Do check out the [screenshots folder](screenshots#readme) but here is also a small sneak peek:
 
 ![Main](screenshots/Main.png)
 
@@ -30,16 +30,16 @@ Curious what it looks like? Do check out the [screenshots folder](screenshots#re
 
 ### Pre-Requisites
 
-1. [Transmission](https://transmissionbt.com/) needs to be installed and running. When on Linux the transmission-daemon is enough to get this to work.
-   - As of now it's not possible to run Flood for Transmission on a separate machine, and frankly there would be little need for it since this project doesn't require it's own process to be running.
-1. Usage of an evergreen browser such as [Chrome](https://www.google.com/chrome/), [Firefox](https://www.mozilla.org/en-US/firefox/new/) or [Edge](https://www.microsoft.com/en-us/edge). This project does not aim to support older browsers.
+1. [Transmission](https://transmissionbt.com/) 4.1.0 or newer needs to be installed and running. When on Linux the transmission-daemon is enough to get this to work.
+   - As of now it's not possible to run Flood for Transmission on a separate machine, and frankly there would be little need for it since this project doesn't require its own process to be running.
+1. Usage of an evergreen browser such as [Chrome](https://www.google.com/chrome/), [Firefox](https://www.mozilla.org/en-US/firefox/new/) or [Edge](https://www.microsoft.com/en-us/edge). This project does not aim to support older browsers. Safari needs to be version 17 or newer.
 
 ### Installation
 
 1. Download the latest release with: `curl -OL https://github.com/johman10/flood-for-transmission/releases/latest/download/flood-for-transmission.zip`
 1. Unpack with: `unzip flood-for-transmission.zip`. This should end up with a folder called `flood-for-transmission` in the current working directory.
 1. Remove the now redundant zip file: `rm flood-for-transmission.zip`
-1. Now tell Transmission to use Flood for Transmission, on Linux and Windows this can by done by using an environment variable, on Mac you will have to copy the extracted folder to the Tranmission app.
+1. Now tell Transmission to use Flood for Transmission, on Linux and Windows this can be done by using an environment variable, on Mac you will have to copy the extracted folder to the Transmission app.
    - On **Linux** you can set the environment for systemd by running: `systemctl edit transmission-daemon.service`. In the opened file ensure it contains at least:
      ```
      [Service]
@@ -47,15 +47,15 @@ Curious what it looks like? Do check out the [screenshots folder](screenshots#re
      ```
      Any other configuration can be added as you wish.
    - On **Windows** (untested) you have to set an environment variable to do this, open the start menu and type "environment". Click on "Edit this system environment variables". In the newly opened window choose "new" and fill in the "Variable name" `TRANSMISSION_WEB_HOME` and the "Variable value" to `C:\path\to\flood-for-transmission`.
-   - On **Mac** create a backup of the folder at `/Applications/Transmission.app/Contents/Resources/public_html` with `cp /Applications/Transmission.app/Contents/Resources/public_html /Applications/Transmission.app/Contents/Resources/public_html.default`. Then copy the latest release folder to `/Applications/Transmission.app/Contents/Resources/public_html` like so `cp ~/Download/flood-for-transmission /Applications/Transmission.app/Contents/Resources/public_html`. Whenever you update Tranmission you will have to follow this procedure again. Note: there might be a way to do this with environment variables as well, [but as of now I don't know how to do it](https://github.com/johman10/flood-for-transmission/issues/330). If you know, please open an issue so that this can be updated.
+   - On **Mac** rename the folder at `/Applications/Transmission.app/Contents/Resources/public_html` to keep it as a backup, with `mv /Applications/Transmission.app/Contents/Resources/public_html /Applications/Transmission.app/Contents/Resources/public_html.default`. Then copy the latest release folder to `/Applications/Transmission.app/Contents/Resources/public_html` like so `cp -r ~/Downloads/flood-for-transmission /Applications/Transmission.app/Contents/Resources/public_html`. Whenever you update Transmission you will have to follow this procedure again. Note: there might be a way to do this with environment variables as well, [but as of now I don't know how to do it](https://github.com/johman10/flood-for-transmission/issues/330). If you know, please open an issue so that this can be updated.
 1. Restart Transmission
-1. Access transmission as you usually do, By default this would be by opening `http://localhost:9091`.
+1. Access transmission as you usually do. By default this would be by opening `http://localhost:9091`.
 
-_Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also run this interface like any other app by installing it as a PWA. For more instructions on that see the [Chrome docs](https://support.google.com/chrome/answer/9658361).
+_Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also run this interface like any other app by installing it as a PWA. For more instructions on that see the [Chrome docs](https://support.google.com/chrome/answer/9658361). On a computer, the installed app can also open magnet links. Chrome asks for permission the first time you click one.
 
-### [BETA] Customization
+### Customization
 
-1. All user interface defaults can be customized in `/flood-for-transmission/public/config.json`, `cp config.json.defaults config.json` to get started. The `config.json.defaults` file also illustrates the default configuration.
+1. All user interface defaults can be customized in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. When you run the project from its source code, the file belongs in the `public` folder, and the example is `src/helpers/constants/defaultConfig.json`. The `config.json.defaults` file also illustrates the default configuration.
 
 - `"DARK_MODE"`
   - Type: String e.g. `"auto"` or `"enabled"` or `"disabled"`
@@ -68,18 +68,20 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
 - `"COMMON_PATH"`
   - Type: Array of Strings e.g. `["/downloads/expeliarmus", "/downloads/lumos"]`
 - `"COLUMNS"`
-  - Type: Array of Objects e.g. `[{ label: "Name", width: 400, enabled: true }, { label: "Progress", width: 600 }, { label: "Ratio", width: 0, enabled: false }]`
+  - Type: Array of column names and/or Objects e.g. `["Name", "Progress", { "label": "Ratio", "width": 60 }]`
   - Comments:
-    - Omitting a key from a column object will fall back to the default value
-    - Omitting `enabled` will assume the value to be `true`, and still show the column
+    - Only the name of a column is enough, use an object when you want to change its `"width"`
+    - Columns that you leave out are hidden, adding `"enabled": false` to an object does the same
     - Note that you can control the order of the columns by the order of the array
+    - The possible labels are: `Activity`, `Added`, `Base Path`, `Comment`, `Creation Date`, `Done`, `Download Speed`, `Downloaded`, `Downloading from`, `Error`, `ETA`, `File Size`, `Hash`, `Labels`, `Name`, `Percent Complete`, `Private`, `Progress`, `Queue Position`, `Ratio`, `Seeding to`, `Status`, `Total Leechers`, `Total Seeders`, `Trackers`, `Upload Speed` and `Uploaded`
 - `"SORT_COLUMN"`
   - Type: String e.g. `"Ratio"`
+  - Comments:
+    - The list is sorted by the first visible column when this column is hidden
 - `"SORT_DIRECTION"`
   - Type: String `"asc"` or `"desc"`
 - `"SHOW_DISK_USAGE"`
   - Type: Boolean e.g. `true` or `false`
-  - Will only show for Transmission 4 and higher
 - `"DELETE_LOCAL_DATA_BY_DEFAULT"`
   - Type: Boolean e.g. `true` or `false`
   - Whether the "Delete local data" checkbox is checked by default when removing torrents
@@ -88,18 +90,44 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
 
 To update follow the following steps (feel free to write a cron job script for this):
 
+1. If you have a `config.json`, keep a copy of it: `cp flood-for-transmission/config.json .`
 1. Remove the last version: `rm -r flood-for-transmission`
 1. Download the latest release with: `curl -OL https://github.com/johman10/flood-for-transmission/releases/latest/download/flood-for-transmission.zip`
 1. Unpack with: `unzip flood-for-transmission.zip`. This should end up with a folder called `flood-for-transmission` in the current working directory.
 1. Remove the now redundant zip file: `rm flood-for-transmission.zip`
+1. Put your `config.json` back, if you have one: `mv config.json flood-for-transmission/`
 1. Restart Transmission.
 
 ### Local Development
 
 1. Run `npm install`.
-1. Copy `.env.template` to `.env` and edit the values to represent your Transmission configuration.
+1. Copy `.env.template` to `.env.development.local` and edit the values to represent your Transmission configuration.
 1. Run `npm start`.
 1. Access the UI in your browser. Defaults to `localhost:8080`.
+
+Don't put these settings in a file named `.env`. That's also used by `npm run build`, so your password would end up in the built files.
+
+`npm run build` puts the finished app in the `dist` folder.
+
+Before you open a pull request, format your code with `npm run prettier`, and check your changes with `npm run typecheck`, `npm run lint` and `npm test`.
+
+Do you want to add an option? See [Adding an option](docs/adding-an-option.md).
+
+#### Pull request titles
+
+The title and description of a pull request become one commit. The version number and the release notes are based on that commit, so the title has to follow [Conventional Commits](https://www.conventionalcommits.org). For example: `fix: keep the list when a tracker URL is broken`.
+
+| Title starts with                                                             | Use it for                | Heading in the release notes |
+| ----------------------------------------------------------------------------- | ------------------------- | ---------------------------- |
+| `feat:`                                                                       | Something new             | New                          |
+| `fix:`                                                                        | A bug that is solved      | Fixed                        |
+| `perf:`                                                                       | Something that got faster | Faster                       |
+| `chore(deps):`                                                                | Updated dependencies      | Dependencies                 |
+| `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `revert:`, `style:`, `test:` | Everything else           | Other changes                |
+
+Does someone who installs or packages the app have to do something after updating, or do they lose something they had? Then it's a [breaking change](GLOSSARY.md). Add a `!` before the colon, for example `feat!: require Transmission 4.1.0`. If the title doesn't say what people have to do, add a separate paragraph to the description that starts with `BREAKING CHANGE: `. It ends up in the release notes.
+
+You can name the commits in your branch however you like.
 
 If you're running Transmission on a different machine behind Nginx or similar you may have to allow for CORS request. You can do this by adding the code below to your Transmission location block.
 

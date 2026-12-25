@@ -1,0 +1,51 @@
+# Checks the titles of pull requests, works out the version and writes the notes
+# of a release, see docs/releasing.md
+
+[changelog]
+# The numbers put the headings in order and don't end up in the notes. GitHub
+# shows every line break in the notes, so a paragraph has to be on one line.
+body = """
+{% macro line(commit) %}
+- {{ commit.message | split(pat="\n") | first | trim | upper_first }}\
+{% if commit.remote.pr_author %} by @{{ commit.remote.pr_author }}{% endif %}\
+{% if commit.breaking and commit.breaking_description != commit.message %}. \
+{{ commit.breaking_description | replace(from="\r", to="") | split(pat="\n\n") | first | replace(from="\n", to=" ") }}\
+{% endif %}\
+{% endmacro line %}\
+{% set breaking = commits | filter(attribute="breaking", value=true) %}\
+{% if breaking %}
+## Breaking changes
+{% for commit in breaking %}{{ self::line(commit=commit) }}{% endfor %}
+{% endif %}\
+{% for group, commits in commits | filter(attribute="breaking", value=false) | group_by(attribute="group") %}
+## {{ group | striptags | trim }}
+{% for commit in commits %}{{ self::line(commit=commit) }}{% endfor %}
+{% endfor %}\
+{% set newcomers = github.contributors | filter(attribute="is_first_time", value=true) %}\
+{% if newcomers %}
+## New contributors
+{% for contributor in newcomers %}
+- @{{ contributor.username }} made their first contribution in #{{ contributor.pr_number }}\
+{% endfor %}
+{% endif %}
+**Full changelog**: https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}/compare/{{ previous.version }}...{{ version }}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+# Fail on a commit without a type, or with one that isn't listed below
+require_conventional = true
+fail_on_unmatched_commit = true
+tag_pattern = "^v[0-9]"
+commit_parsers = [
+  { message = '^(build|chore|fix)\(deps[^)]*\)!?: ', group = "<!-- 4 -->Dependencies" },
+  { message = '^feat(\([^)]+\))?!?: ', group = "<!-- 1 -->New" },
+  { message = '^fix(\([^)]+\))?!?: ', group = "<!-- 2 -->Fixed" },
+  { message = '^perf(\([^)]+\))?!?: ', group = "<!-- 3 -->Faster" },
+  { message = '^(build|chore|ci|docs|refactor|revert|style|test)(\([^)]+\))?!?: ', group = "<!-- 5 -->Other changes" },
+]
+
+[remote.github]
+owner = "johman10"
+repo = "flood-for-transmission"

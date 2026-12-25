@@ -7,14 +7,18 @@ const createFile = (name: string, content = 'content') =>
   new File([content], name, { lastModified: 0 });
 
 const renderFiles = async (props: { multiple?: boolean } = {}) => {
-  const result = await renderComponent(() => import('~components/InputFile'), {
+  const initialProps = {
     label: 'Torrents',
     accept: '.torrent, application/x-bittorrent',
     files: [] as File[],
     required: true,
     multiple: true,
     ...props,
-  });
+  };
+  const result = await renderComponent<typeof initialProps>(
+    () => import('~components/InputFile'),
+    initialProps
+  );
   const input = result.getByLabelText<HTMLInputElement>('Torrents');
   const pick = (...files: File[]) => result.user.upload(input, files);
   const getNames = () => result.props.files.map((file) => file.name);

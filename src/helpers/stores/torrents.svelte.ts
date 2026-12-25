@@ -49,31 +49,23 @@ type TotalRate = {
 
 type SortValue = string | number | undefined;
 
-const sortColumns: Record<number, readonly (keyof Torrent)[] | undefined> =
+type SortColumn = (typeof COLUMN_MAP)[keyof typeof COLUMN_MAP][number];
+
+const sortColumns: Record<number, readonly SortColumn[] | undefined> =
   COLUMN_MAP;
 
 function getSortValue(
   torrent: Torrent,
-  column: keyof Torrent,
+  column: SortColumn,
   sortingId: number
 ): SortValue {
   // TODO: consider some way of setting a sorting value/key per column so that this can be abstracted
-  if (sortingId === UI_COLUMN.TOTAL_SEEDERS.id) {
-    return (
-      getHighestPeerCount(
-        torrent[TRANSMISSION_COLUMN.TRACKER_STATS],
-        'seeder_count'
-      ) ?? -1
-    );
-  }
-
-  if (sortingId === UI_COLUMN.TOTAL_LEECHERS.id) {
-    return (
-      getHighestPeerCount(
-        torrent[TRANSMISSION_COLUMN.TRACKER_STATS],
-        'leecher_count'
-      ) ?? -1
-    );
+  if (column === TRANSMISSION_COLUMN.TRACKER_STATS) {
+    const key =
+      sortingId === UI_COLUMN.TOTAL_SEEDERS.id
+        ? 'seeder_count'
+        : 'leecher_count';
+    return getHighestPeerCount(torrent[column], key) ?? -1;
   }
 
   const value =

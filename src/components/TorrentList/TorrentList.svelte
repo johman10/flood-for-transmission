@@ -102,8 +102,9 @@
           torrent={torrent}
           columns={activeColumns}
           selected={selectedTorrents.value.has(torrent.id)}
-          onclick={(event) => handleClick(event, torrent.id)}
-          oncontextmenu={(event) => handleContextMenu(event, torrent.id)}
+          onclick={(event: MouseEvent) => handleClick(event, torrent.id)}
+          oncontextmenu={(event: MouseEvent) =>
+            handleContextMenu(event, torrent.id)}
         />
       {/each}
     </tbody>

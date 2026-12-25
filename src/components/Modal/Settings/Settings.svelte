@@ -37,7 +37,7 @@
   <Menu
     items={menuItems}
     activeId={activePageId}
-    onselect={(id) => (activePageId = id)}
+    onselect={(id: PageId) => (activePageId = id)}
   />
   <div class="content">
     <Page />

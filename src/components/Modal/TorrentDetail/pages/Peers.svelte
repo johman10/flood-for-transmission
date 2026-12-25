@@ -5,6 +5,7 @@
   import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { getSpeed } from '~helpers/sizeHelper';
   import { getTorrentDetails, ipAddress, session } from '~helpers/stores';
+  import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
   import type { TorrentPeersFrom } from '~types/transmission';
 
   const torrentDetails = getTorrentDetails();
@@ -13,6 +14,7 @@
     TRANSMISSION_COLUMN.PEERS,
     TRANSMISSION_COLUMN.PEERS_FROM,
   ] as const;
+  type Column = (typeof COLUMNS)[number];
 
   const SOURCES: Record<keyof TorrentPeersFrom, string> = {
     from_tracker: 'trackers',
@@ -39,7 +41,7 @@
 
 <div class="container">
   <TorrentData columns={COLUMNS}>
-    {#snippet children(torrent)}
+    {#snippet children(torrent: LoadedTorrent<Column>)}
       {const peers = $derived(torrent[TRANSMISSION_COLUMN.PEERS])}
       {const sources = $derived(
         getSources(torrent[TRANSMISSION_COLUMN.PEERS_FROM])

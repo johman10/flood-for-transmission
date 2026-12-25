@@ -11,6 +11,7 @@
   import { PRIORITY_LABELS } from '~helpers/priorityHelper';
   import { updateSelection } from '~helpers/selectionHelper';
   import { alerts, getTorrentDetails, session } from '~helpers/stores';
+  import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
   import type { FilePriority } from '~types/priority';
 
   const torrentDetails = getTorrentDetails();
@@ -20,6 +21,7 @@
     TRANSMISSION_COLUMN.FILE_STATS,
     TRANSMISSION_COLUMN.DOWNLOAD_DIR,
   ] as const;
+  type Column = (typeof COLUMNS)[number];
 
   const PRIORITIES: FilePriority[] = ['unwanted', -1, 0, 1];
   const PRIORITY_OPTIONS = PRIORITIES.map((priority) => ({
@@ -42,7 +44,7 @@
 </script>
 
 <TorrentData columns={COLUMNS}>
-  {#snippet children(torrent)}
+  {#snippet children(torrent: LoadedTorrent<Column>)}
     <!-- On its own, because the rest of the torrent changes every second -->
     {const files = $derived(torrent[TRANSMISSION_COLUMN.FILES])}
     {const structure = $derived(getFolderStructure(files))}
@@ -62,7 +64,7 @@
           units={session.value?.units}
           selectedFiles={selectedFiles}
           onselect={handleSelect}
-          onprioritychange={(fileIndex, priority) =>
+          onprioritychange={(fileIndex: number, priority: FilePriority) =>
             setPriority([fileIndex], priority)}
           isMain
         />
@@ -77,7 +79,8 @@
           <Select
             options={PRIORITY_OPTIONS}
             placeholder="Set priority"
-            onchange={(priority) => setPriority([...selectedFiles], priority)}
+            onchange={(priority: FilePriority) =>
+              setPriority([...selectedFiles], priority)}
           />
         </div>
       {/snippet}

@@ -1,74 +1,36 @@
-import globals from 'globals';
-import typescriptParser from '@typescript-eslint/parser';
-import svelte from 'eslint-plugin-svelte';
-import parser from 'svelte-eslint-parser';
 import js from '@eslint/js';
+import svelte from 'eslint-plugin-svelte';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import ts from 'typescript-eslint';
 
-export default [
+export default defineConfig(
+  globalIgnores(['dist']),
   js.configs.recommended,
-  ...svelte.configs.recommended,
+  ts.configs.recommendedTypeChecked,
+  svelte.configs.recommended,
   {
     languageOptions: {
       globals: globals.browser,
-      ecmaVersion: 2021,
-      sourceType: 'module',
-    },
-
-    rules: {
-      'svelte/valid-compile': [
-        'error',
-        {
-          ignoreWarnings: true,
+      parserOptions: {
+        projectService: {
+          // Not in tsconfig.json, because they don't run in the app
+          allowDefaultProject: ['*.config.mjs', '*.config.mts'],
         },
-      ],
-    },
-  },
-  {
-    files: ['**/*.ts'],
-
-    languageOptions: {
-      parser: typescriptParser,
-    },
-
-    // These don't understand types and overloads, `npm run typecheck` covers them
-    rules: {
-      'no-redeclare': 'off',
-      'no-undef': 'off',
-      'no-unused-vars': 'off',
-    },
-  },
-  {
-    files: ['**/*.svelte'],
-
-    languageOptions: {
-      parser: parser,
-      parserOptions: {
-        parser: typescriptParser,
+        extraFileExtensions: ['.svelte'],
       },
     },
-
-    // Parameter names in types are reported as unused otherwise
-    rules: {
-      'no-unused-vars': ['error', { args: 'none' }],
-    },
+    // The rule doesn't use the warningFilter in svelte.config.mts, svelte-check
+    // shows the other warnings
+    rules: { 'svelte/valid-compile': ['error', { ignoreWarnings: true }] },
   },
   {
-    files: ['**/*.svelte.js'],
-
-    languageOptions: {
-      parser: parser,
-      ecmaVersion: 2022,
-    },
+    files: ['**/*.svelte', '**/*.svelte.ts'],
+    languageOptions: { parserOptions: { parser: ts.parser } },
   },
   {
-    files: ['**/*.svelte.ts'],
-
-    languageOptions: {
-      parser: parser,
-      parserOptions: {
-        parser: typescriptParser,
-      },
-      ecmaVersion: 2022,
-    },
-  },
-];
+    // Plain JavaScript for a service worker, which has no types
+    files: ['public/sw.js'],
+    extends: [ts.configs.disableTypeChecked],
+  }
+);

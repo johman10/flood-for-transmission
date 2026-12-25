@@ -9,6 +9,7 @@
   import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { updateSelection } from '~helpers/selectionHelper';
   import { alerts, getTorrentDetails } from '~helpers/stores';
+  import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
   import {
     getNewTrackerError,
     getTrackerList,
@@ -22,6 +23,7 @@
     TRANSMISSION_COLUMN.TRACKERS,
     TRANSMISSION_COLUMN.TRACKER_STATS,
   ] as const;
+  type Column = (typeof COLUMNS)[number];
 
   // The announce URLs, because the ids change along with the list.
   // Always replaced as a whole and never mutated, so deep reactivity is not needed.
@@ -67,7 +69,7 @@
 </script>
 
 <TorrentData columns={COLUMNS}>
-  {#snippet children(torrent)}
+  {#snippet children(torrent: LoadedTorrent<Column>)}
     {const trackers = $derived(torrent[TRANSMISSION_COLUMN.TRACKERS])}
     {const stats = $derived(
       new Map(
@@ -99,7 +101,8 @@
               <td>
                 <div class="tracker">
                   <Checkbox
-                    onchange={(checked) => handleSelect(announce, checked)}
+                    onchange={(checked: boolean) =>
+                      handleSelect(announce, checked)}
                     checked={selectedTrackers.has(announce)}
                   />
                   <div>
@@ -129,7 +132,7 @@
             name="tracker"
             type="url"
             placeholder="Tracker announce URL"
-            validate={(value) => getNewTrackerError(value, trackers)}
+            validate={(value: string) => getNewTrackerError(value, trackers)}
             required
           />
           <Button type="submit" loading={saving}>Add tracker</Button>

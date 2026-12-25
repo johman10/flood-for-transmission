@@ -6,6 +6,7 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_PEER_LIMIT } from '~helpers/constants/limits';
   import { alerts, session } from '~helpers/stores';
+  import type { SaveSettings, SettingsValues } from '~types/settings';
   import Header from '~components/Modal/Settings/Header.svelte';
   import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
 
@@ -19,6 +20,7 @@
     SESSION_COLUMN.BLOCKLIST_ENABLED,
     SESSION_COLUMN.BLOCKLIST_URL,
   ] as const;
+  type Column = (typeof COLUMNS)[number];
   const READONLY_COLUMNS = [SESSION_COLUMN.BLOCKLIST_SIZE] as const;
 
   const ENCRYPTION_OPTIONS = [
@@ -62,7 +64,10 @@
   columns={COLUMNS}
   readonlyColumns={READONLY_COLUMNS}
 >
-  {#snippet children(values, save)}
+  {#snippet children(
+    values: SettingsValues<Column>,
+    save: SaveSettings<Column>
+  )}
     <Header text="Connections" />
     <Input
       bind:value={values[SESSION_COLUMN.PEER_LIMIT_PER_TORRENT]}

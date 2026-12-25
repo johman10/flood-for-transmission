@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { IconProps } from '~types/icons';
+  import type { Component } from 'svelte';
+  import type { IconName, IconProps } from '~types/icons';
   import Active from './Active.svelte';
   import Add from './Add.svelte';
   import All from './All.svelte';
@@ -35,7 +36,7 @@
   import StopIcon from './StopIcon.svelte';
   import Upload from './Upload.svelte';
 
-  const iconMap = {
+  const iconMap: Record<IconName, Component<IconProps>> = {
     Active,
     Add,
     All,
@@ -74,7 +75,7 @@
 
   type Props = Omit<IconProps, 'viewBox'> & {
     viewBox?: string;
-    name: keyof typeof iconMap;
+    name: IconName;
   };
 
   let { viewBox = '0 0 60 60', name, onclick }: Props = $props();

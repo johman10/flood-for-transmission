@@ -29,7 +29,7 @@
 
   // Doesn't close the menu, since it can take multiple clicks
   const raisePriority = () => {
-    torrents.setPriority(
+    void torrents.setPriority(
       [...selectedTorrents.value],
       getNextPriority(priority)
     );

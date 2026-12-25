@@ -1,3 +1,4 @@
+import { callMethod, resetTransmission } from '~test/transmission';
 import type { JsonRpcRequest } from '~types/transmission';
 
 const CONFIG_URL = './config.json';
@@ -14,17 +15,12 @@ type FakeRpcResponse = (request: RpcRequest) => ReturnType<FakeResponse>;
 
 const missingConfig: FakeResponse = () => new Response(null, { status: 404 });
 
-// What Transmission answers when it has no torrents
-const EMPTY_RESULTS: Record<string, unknown> = {
-  torrent_get: { torrents: [], removed: [] },
-};
-
 const getInitialState = () => ({
   configResponse: missingConfig,
   rpcUrl: RPC_URL,
   rpcRequests: [] as RpcRequest[],
   rpcResponses: {} as Record<string, FakeRpcResponse>,
-  rpcResults: EMPTY_RESULTS,
+  rpcResults: {} as Record<string, unknown>,
   sessionToken: 'token',
   unexpectedRequests: [] as string[],
 });
@@ -33,6 +29,7 @@ let state = getInitialState();
 
 export function resetRequests(): void {
   state = getInitialState();
+  resetTransmission();
 }
 
 export function setConfigResponse(response: FakeResponse): void {
@@ -49,8 +46,9 @@ export function setSessionToken(token: string): void {
   state.sessionToken = token;
 }
 
+// Always gives this result, instead of what Transmission has
 export function setRpcResult(method: string, result: unknown): void {
-  state.rpcResults = { ...state.rpcResults, [method]: result };
+  state.rpcResults[method] = result;
 }
 
 // For anything but a normal answer. The method is empty when the app asks for a
@@ -103,7 +101,8 @@ function answerRpc(init: RequestInit): Response | Promise<Response> {
   return Response.json({
     jsonrpc: '2.0',
     id: body.id,
-    result: state.rpcResults[body.method] ?? {},
+    result:
+      state.rpcResults[body.method] ?? callMethod(body.method, body.params),
   });
 }
 

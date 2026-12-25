@@ -34,27 +34,35 @@
   {@attach clickOutside(close)}
   {@attach open && escapeKey(close)}
 >
-  <div onclick={toggle}>
+  <button
+    type="button"
+    aria-label={header}
+    aria-expanded={open}
+    onclick={toggle}
+  >
     {@render trigger()}
-  </div>
+  </button>
 
   {#if open}
     <div class="menu" transition:fade={{ duration: 250 }}>
-      <div class="header" onclick={toggle}>
+      <button type="button" class="header" onclick={toggle}>
         {@render trigger()}
         <span>{header}</span>
-      </div>
+      </button>
       <div class="lists">
         {#each Object.entries(lists) as [listHeader, options] (listHeader)}
           <div class="list">
             <span class="list-header">{listHeader}</span>
             <ul>
               {#each options as option (option.name)}
-                <li
-                  class={{ selected: option.selected }}
-                  onclick={() => handleSelect(option)}
-                >
-                  {option.name}
+                <li>
+                  <button
+                    type="button"
+                    class={['option', { selected: option.selected }]}
+                    onclick={() => handleSelect(option)}
+                  >
+                    {option.name}
+                  </button>
                 </li>
               {/each}
             </ul>
@@ -69,6 +77,11 @@
 <style>
   .wrapper {
     position: relative;
+  }
+
+  button {
+    display: block;
+    width: 100%;
   }
 
   .menu {
@@ -89,7 +102,6 @@
     opacity: 0.7;
     font-size: 13px;
     border-bottom: solid 1px rgba(41, 51, 65, 0.05);
-    cursor: pointer;
     transition:
       color 250ms,
       fill 250ms;
@@ -118,16 +130,15 @@
     list-style: none;
   }
 
-  li {
+  .option {
     padding: 5px 15px;
     font-size: 13px;
-    cursor: pointer;
     transition:
       background-color 0.25s,
       color 0.25s;
   }
 
-  li:hover {
+  .option:hover {
     background-color: rgba(233, 238, 242, 0.4);
   }
 

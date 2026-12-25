@@ -122,11 +122,6 @@
   }
 
   button {
-    background: none;
-    border: 0;
-    cursor: pointer;
-    font-family: inherit;
-    text-align: left;
     padding: 5px 10px 5px 25px;
     font-size: 13px;
     line-height: 1.25;

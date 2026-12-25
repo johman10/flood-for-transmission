@@ -4,6 +4,8 @@ import type { IconName } from '~types/icons';
 export type InputAddon = {
   iconName: IconName;
   iconSize: string;
+  // Only the icon is visible, this is for screen readers
+  label: string;
   onclick: () => void;
 };
 

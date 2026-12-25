@@ -86,7 +86,11 @@
     {#snippet bottom()}
       <div class="alt-speed-row">
         Alternative speeds
-        <Switch checked={altSpeedEnabled} onchange={toggleAltSpeeds} />
+        <Switch
+          label="Alternative speeds"
+          checked={altSpeedEnabled}
+          onchange={toggleAltSpeeds}
+        />
       </div>
     {/snippet}
   </Dropdown>

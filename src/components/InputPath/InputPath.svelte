@@ -40,5 +40,12 @@
   validationMessage={validationMessage}
   bind:input={input}
   bind:value={value}
-  addons={[{ iconName: 'Search', onclick: openPathMenu, iconSize: '18px' }]}
+  addons={[
+    {
+      iconName: 'Search',
+      label: 'Choose a common path',
+      onclick: openPathMenu,
+      iconSize: '18px',
+    },
+  ]}
 />

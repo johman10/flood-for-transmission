@@ -91,9 +91,13 @@
       transition:fly={{ duration: 125, y: -20 }}
     >
       {#each options as option (option.value)}
-        <div class="option" onclick={() => handleSelect(option.value)}>
+        <button
+          type="button"
+          class="option"
+          onclick={() => handleSelect(option.value)}
+        >
           {option.label}
-        </div>
+        </button>
       {/each}
     </div>
   {/if}
@@ -169,7 +173,8 @@
   }
 
   .option {
-    cursor: pointer;
+    display: block;
+    width: 100%;
     padding: 6px 12px;
     transition: background-color 0.125s;
     font-size: 14px;

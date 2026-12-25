@@ -42,7 +42,6 @@
     border-radius: 4px;
     border: solid 1px currentColor;
     color: #fff;
-    cursor: pointer;
     font-size: 14px;
     font-weight: 500;
     height: 34px;

@@ -36,7 +36,8 @@
   };
 </script>
 
-<div
+<button
+  type="button"
   class="priority-indicator"
   onclick={handleClick}
   style:--levels={props.allowUnwanted ? 4 : 3}
@@ -44,7 +45,7 @@
 >
   <div class="slider level-{props.value}"></div>
   {#if props.showLabel}<span class="label">{label}</span>{/if}
-</div>
+</button>
 
 <style>
   .priority-indicator {

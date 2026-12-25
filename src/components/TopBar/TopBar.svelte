@@ -101,12 +101,9 @@
   }
 
   .button {
-    background-color: transparent;
-    border: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
     width: 46px;
   }
 

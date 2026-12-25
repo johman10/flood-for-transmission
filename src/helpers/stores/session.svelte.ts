@@ -1,3 +1,4 @@
+import { undoChange } from '~helpers/changeHelper';
 import Transmission from '~helpers/Transmission';
 import {
   SESSION_BASE_COLUMNS,
@@ -23,6 +24,9 @@ class SessionStore {
   #state = $state.raw<SessionData>({});
   #hasBaseColumns = $state(false);
   #updateSessionTimeout: ReturnType<typeof setTimeout> | undefined;
+  // Counts the starts and ends of changes. An answer to a request from before
+  // the last one can have old values, so it's ignored.
+  #changeCount = 0;
 
   constructor() {
     this.updateSession();
@@ -90,21 +94,12 @@ class SessionStore {
         ? { [enabledKey]: false }
         : { [enabledKey]: true, [limitKey]: limit };
 
-    this.#state = { ...state, ...data };
-    transmission.setSession(data).catch(() => {
-      this.#state = state;
-    });
+    this.#updateOptimistically(data);
   }
 
   toggleAltSpeeds(enabled: boolean): void {
-    const state = this.#state;
-    const data: SessionUpdate = {
+    this.#updateOptimistically({
       [SESSION_COLUMN.ALT_SPEED_ENABLED]: enabled,
-    };
-
-    this.#state = { ...state, ...data };
-    transmission.setSession(data).catch(() => {
-      this.#state = state;
     });
   }
 
@@ -114,12 +109,31 @@ class SessionStore {
 
   async updateBlocklist(): Promise<void> {
     const size = await transmission.updateBlocklist();
-    this.#state = { ...this.#state, [SESSION_COLUMN.BLOCKLIST_SIZE]: size };
+    this.#change({ [SESSION_COLUMN.BLOCKLIST_SIZE]: size });
   }
 
   async update(data: SessionUpdate): Promise<void> {
     await transmission.setSession(data);
+    this.#change(data);
+  }
+
+  #change(data: SessionData): void {
+    this.#changeCount += 1;
     this.#state = { ...this.#state, ...data };
+  }
+
+  // Shows the change right away and undoes it when the request fails
+  #updateOptimistically(data: SessionUpdate): void {
+    const previousState = this.#state;
+    this.#change(data);
+    transmission
+      .setSession(data)
+      .catch(() => {
+        this.#state = undoChange<SessionData>(this.#state, previousState, data);
+      })
+      .finally(() => {
+        this.#changeCount += 1;
+      });
   }
 
   private updateSession = (): void => {
@@ -127,9 +141,12 @@ class SessionStore {
       clearTimeout(this.#updateSessionTimeout);
     }
 
+    const changeCount = this.#changeCount;
     transmission
       .getSession(SESSION_BASE_COLUMNS)
       .then((result) => {
+        if (changeCount !== this.#changeCount) return;
+
         this.#state = {
           ...this.#state,
           ...result,

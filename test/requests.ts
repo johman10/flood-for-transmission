@@ -57,6 +57,22 @@ export function setRpcResponse(method: string, response: FakeResponse): void {
   state.rpcResponses[method] = response;
 }
 
+export const createRpcResponse = (result: unknown = {}): Response =>
+  Response.json({ jsonrpc: '2.0', id: 0, result });
+
+// Lets the next request wait until the returned function is called
+export function holdRpcResponse(method: string): (response: Response) => void {
+  let resolve!: (response: Response) => void;
+  const promise = new Promise<Response>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  setRpcResponse(method, () => {
+    delete state.rpcResponses[method];
+    return promise;
+  });
+  return resolve;
+}
+
 export const getRpcRequests = (): RpcRequest[] => state.rpcRequests;
 
 export const getUnexpectedRequests = (): string[] => state.unexpectedRequests;

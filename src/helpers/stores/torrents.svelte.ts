@@ -11,6 +11,7 @@ import {
 } from '~helpers/constants/columns';
 import type { TransmissionColumn } from '~helpers/constants/columns';
 import type { Sorting } from '~types/config';
+import { undoChange } from '~helpers/changeHelper';
 import { copyToClipboard } from '~helpers/copyHelper';
 import {
   searchFilter,
@@ -129,6 +130,9 @@ class TorrentsStore {
   #updateTorrentsTimeout: ReturnType<typeof setTimeout> | undefined;
   // Columns that are known for every torrent, not only recently active ones.
   #fetchedColumns: Set<TransmissionColumn> = new Set();
+  // Counts the starts and ends of changes. An answer to a request from before
+  // the last one can have old values, so it's ignored.
+  #changeCount = 0;
 
   #filtered = $derived.by(() => {
     const { search, status, label, tracker, priority } = filters.value;
@@ -228,7 +232,7 @@ class TorrentsStore {
 
   async setTorrents(ids: TorrentId[], data: TorrentSetData): Promise<void> {
     await transmission.setTorrents(ids, data);
-    this.#updateTorrents(ids, data);
+    this.#changeTorrents(ids, data);
   }
 
   async setLocation(
@@ -237,7 +241,7 @@ class TorrentsStore {
     move: boolean
   ): Promise<void> {
     await transmission.setTorrentsLocation(ids, location, move);
-    this.#updateTorrents(ids, {
+    this.#changeTorrents(ids, {
       [TRANSMISSION_COLUMN.DOWNLOAD_DIR]: location,
     });
   }
@@ -269,6 +273,7 @@ class TorrentsStore {
       ids,
       delete_local_data: deleteLocalData,
     });
+    this.#changeCount += 1;
     this.#state = this.#state.filter(({ id }) => !ids.includes(id));
   }
 
@@ -278,7 +283,8 @@ class TorrentsStore {
     return transmission.addTorrent(data);
   }
 
-  #updateTorrents(ids: TorrentId[], data: Partial<Torrent>): void {
+  #changeTorrents(ids: TorrentId[], data: Partial<Torrent>): void {
+    this.#changeCount += 1;
     this.#state = this.#state.map((torrent) =>
       ids.includes(torrent.id) ? { ...torrent, ...data } : torrent
     );
@@ -290,14 +296,23 @@ class TorrentsStore {
     data: Partial<Torrent>,
     request: Promise<unknown>
   ): Promise<boolean> {
-    const state = this.#state;
-    this.#updateTorrents(ids, data);
+    const previousTorrents = new Map(
+      this.#state
+        .filter(({ id }) => ids.includes(id))
+        .map((torrent) => [torrent.id, torrent])
+    );
+    this.#changeTorrents(ids, data);
     try {
       await request;
       return true;
     } catch {
-      this.#state = state;
+      this.#state = this.#state.map((torrent) => {
+        const previous = previousTorrents.get(torrent.id);
+        return previous ? undoChange(torrent, previous, data) : torrent;
+      });
       return false;
+    } finally {
+      this.#changeCount += 1;
     }
   }
 
@@ -308,6 +323,7 @@ class TorrentsStore {
 
   #getAllTorrents = async (): Promise<void> => {
     const requestedColumns = columns.transmissionColumns;
+    const changeCount = this.#changeCount;
 
     try {
       const torrents = await transmission.getTorrents(undefined, [
@@ -315,6 +331,11 @@ class TorrentsStore {
       ]);
 
       this.#isVersionSupported = true;
+      if (changeCount !== this.#changeCount) {
+        this.#scheduleUpdate(this.#getAllTorrents);
+        return;
+      }
+
       this.#state = torrents;
       this.#fetchedColumns = requestedColumns;
       this.#scheduleUpdate(this.#getRecentlyActiveTorrents);
@@ -338,12 +359,15 @@ class TorrentsStore {
       return this.#getAllTorrents();
     }
 
+    const changeCount = this.#changeCount;
     try {
       const result = await transmission.getTorrents('recently_active', [
         ...requestedColumns,
       ]);
 
-      this.#mergeTorrents(result.torrents, result.removed);
+      if (changeCount === this.#changeCount) {
+        this.#mergeTorrents(result.torrents, result.removed);
+      }
 
       // Without a column its values go stale, so it has to be fetched again when re-added.
       this.#fetchedColumns = requestedColumns;

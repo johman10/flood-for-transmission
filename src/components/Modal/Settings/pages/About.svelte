@@ -1,5 +1,22 @@
 <script lang="ts">
   import Header from '~components/Modal/Settings/Header.svelte';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
+  import { session } from '~helpers/stores';
+
+  // The name of the git tag, for example v2.0.0
+  const releaseTag = __VERSION__;
+
+  let transmissionVersion = $state<string>();
+
+  const loadTransmissionVersion = async () => {
+    try {
+      const data = await session.addColumns([SESSION_COLUMN.VERSION]);
+      transmissionVersion = data[SESSION_COLUMN.VERSION];
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  void loadTransmissionVersion();
 </script>
 
 <Header text="Flood Transmission" />
@@ -15,6 +32,25 @@
   is originally built for rTorrent. All design and feature credit goes out to
   the creators of that. The code however is not a copy at all, it's been built
   from the ground up to make it work with Transmission.
+</p>
+
+<Header text="Version" />
+<p>
+  Flood for Transmission:
+  {#if releaseTag}
+    <a
+      href="https://github.com/johman10/flood-for-transmission/releases/tag/{releaseTag}"
+      target="_blank"
+    >
+      {releaseTag.replace(/^v/, '')}
+    </a>
+  {:else}
+    Development build
+  {/if}
+  {#if transmissionVersion}
+    <br />
+    Transmission: {transmissionVersion}
+  {/if}
 </p>
 
 <Header text="Feedback" />

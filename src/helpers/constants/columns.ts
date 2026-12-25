@@ -115,6 +115,7 @@ export const SESSION_COLUMN = {
   SPEED_LIMIT_UP: 'speed_limit_up',
   START_ADDED: 'start_added_torrents',
   UNITS: 'units',
+  VERSION: 'version',
 } as const;
 
 export const SESSION_BASE_COLUMNS = [

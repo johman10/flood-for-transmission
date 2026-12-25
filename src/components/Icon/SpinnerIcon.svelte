@@ -1,15 +1,10 @@
-<script context="module">
-  let num = 0;
+<script lang="ts">
+  import type { IconProps } from '~types/icons';
+  let { onclick }: IconProps = $props();
+  const id = $props.id();
 </script>
 
-<script>
-  export let viewBox = null;
-
-  num += 1;
-  const id = num;
-</script>
-
-<svg on:click class="icon" viewBox="0 0 128 128">
+<svg class="icon" viewBox="0 0 128 128" onclick={onclick}>
   <defs>
     <mask
       id="spinner-{id}"

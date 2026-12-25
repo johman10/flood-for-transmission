@@ -1,14 +1,18 @@
-<script>
-  export let progress = 0;
+<script lang="ts">
+  type Props = {
+    progress: number;
+  };
+
+  let { progress }: Props = $props();
 </script>
 
 <div class="fill-wrapper">
-  <div class="fill" style="width: {progress}%"></div>
+  <div class="fill" style:width="{progress}%"></div>
 </div>
 
 <style>
   .fill {
-    background: var(--progess-color);
+    background: var(--progress-color);
     display: block;
     height: 3px;
     width: 100%;

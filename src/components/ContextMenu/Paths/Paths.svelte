@@ -1,26 +1,33 @@
-<script>
+<script lang="ts">
   import { paths, modals, contextMenu } from '~helpers/stores';
   import { Settings } from '~components/Modal';
 
-  export let onPathSelect;
-  export let onItemClick;
+  type Props = {
+    onPathSelect: (path: string) => void;
+  };
 
-  function onFallbackClick() {
+  let { onPathSelect }: Props = $props();
+
+  const selectPath = (path: string) => {
+    // The props are gone once the menu is closed
+    onPathSelect(path);
+    contextMenu.close();
+  };
+
+  const openSettings = () => {
+    contextMenu.close();
     modals.open({
       component: Settings,
       large: true,
       props: { activePageId: 'user-interface' },
     });
-    contextMenu.close();
-  }
+  };
 </script>
 
-{#if $paths.length}
-  {#each $paths as path (path)}
-    <li on:click={onItemClick(onPathSelect, [path])}>{path}</li>
-  {/each}
+{#each paths.value as path (path)}
+  <li onclick={() => selectPath(path)}>{path}</li>
 {:else}
-  <li on:click={onFallbackClick}>
+  <li onclick={openSettings}>
     No common paths configured yet, click here to add some.
   </li>
-{/if}
+{/each}

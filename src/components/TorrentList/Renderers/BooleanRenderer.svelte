@@ -1,8 +1,12 @@
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
 
-  export let value = false;
-  export let torrentStatusClass = null;
+  type Props = {
+    // Undefined for a moment after its column is enabled
+    value: boolean | undefined;
+  };
+
+  let { value }: Props = $props();
 </script>
 
 <div>

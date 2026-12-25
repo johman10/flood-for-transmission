@@ -1,26 +1,25 @@
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
   import Dropdown from '~components/Dropdown';
   import Switch from '~components/Switch';
   import { Settings } from '~components/Modal';
-  import { getSize } from '~helpers/sizeHelper';
+  import { getSpeed, getSpeedPerSize } from '~helpers/sizeHelper';
   import { session, modals } from '~helpers/stores';
-  import {
-    SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SPEED,
-    SESSION_COLUMN_ALT_SPEED_ENABLED,
-  } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
+  import type { SpeedDirection } from '~types/speed';
 
-  const LIST_NAMES = ['download', 'upload'];
-  const downloadSpeedLimit = session.speedLimit('download');
-  const uploadSpeedLimit = session.speedLimit('upload');
-  let altSpeedEnabled = $session[SESSION_COLUMN_ALT_SPEED_ENABLED] || false;
+  type SpeedLimitOption = {
+    name: string;
+    // In kB/s, null means unlimited
+    value: number | null;
+    direction: SpeedDirection;
+    selected: boolean;
+  };
 
-  $: speedLimitLists = LIST_NAMES.reduce((acc, listName) => {
-    const currentLimit =
-      listName === 'upload' ? $uploadSpeedLimit : $downloadSpeedLimit;
-    const perSize =
-      $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED];
+  const getOptions = (direction: SpeedDirection): SpeedLimitOption[] => {
+    const currentLimit = session.speedLimit(direction);
+    const units = session.value?.[SESSION_COLUMN.UNITS];
+    const perSize = getSpeedPerSize(units);
     const speedLimits = [
       1,
       10,
@@ -32,70 +31,66 @@
       10 * perSize,
     ];
 
-    acc[listName] = [];
+    return [
+      ...speedLimits.map((speedLimit) => {
+        const { value, size } = getSpeed(speedLimit, units, 'kB');
 
-    speedLimits.forEach((speedLimit) => {
-      const { value, size } = getSize(speedLimit, {
-        isSpeed: true,
-        startSize: 'kB',
-        perSize,
-      });
+        return {
+          name: `${value}${size}`,
+          value: speedLimit,
+          direction,
+          selected: currentLimit === speedLimit,
+        };
+      }),
+      {
+        name: 'Unlimited',
+        value: null,
+        direction,
+        selected: currentLimit === null,
+      },
+    ];
+  };
 
-      acc[listName].push({
-        name: `${value}${size}`,
-        value: speedLimit,
-        list: listName,
-        selected: currentLimit === speedLimit,
-      });
-    });
-
-    acc[listName].push({
-      name: 'Unlimited',
-      value: null,
-      list: listName,
-      selected: currentLimit === null,
-    });
-
-    return acc;
-  }, {});
+  const speedLimitLists = $derived({
+    download: getOptions('download'),
+    upload: getOptions('upload'),
+  });
+  const altSpeedEnabled = $derived(
+    session.value?.[SESSION_COLUMN.ALT_SPEED_ENABLED] ?? false
+  );
 
   const openSettings = () => {
     modals.open({ component: Settings, large: true });
   };
 
-  const handleSelect = ({ detail: option }) => {
-    const enabled = !!option.value;
-    session.updateSpeedLimit(
-      option.list,
-      enabled,
-      option.value,
-      altSpeedEnabled
-    );
+  const handleSelect = ({ direction, value }: SpeedLimitOption) => {
+    session.updateSpeedLimit(direction, value);
   };
 
-  const toggleAltSpeedEnabled = ({ detail: newAltSpeedEnabled }) => {
-    session.toggleAltSpeeds(newAltSpeedEnabled);
+  const toggleAltSpeeds = (enabled: boolean) => {
+    session.toggleAltSpeeds(enabled);
   };
 </script>
 
 <div class="actions">
   <Dropdown
     header="Speed Limits"
-    on:select={handleSelect}
+    onselect={handleSelect}
     lists={speedLimitLists}
   >
-    <div slot="trigger" class="trigger">
-      <Icon name="Limits" />
-    </div>
-    <div slot="bottom" class="alt-speed-row" on:click|stopPropagation>
-      Alternative speeds
-      <Switch
-        bind:checked={altSpeedEnabled}
-        on:change={toggleAltSpeedEnabled}
-      />
-    </div>
+    {#snippet trigger()}
+      <div class="trigger">
+        <Icon name="Limits" />
+      </div>
+    {/snippet}
+    {#snippet bottom()}
+      <div class="alt-speed-row">
+        Alternative speeds
+        <Switch checked={altSpeedEnabled} onchange={toggleAltSpeeds} />
+      </div>
+    {/snippet}
   </Dropdown>
-  <Icon name="SettingsIcon" on:click={openSettings} />
+  <Icon name="SettingsIcon" onclick={openSettings} />
 </div>
 
 <style>

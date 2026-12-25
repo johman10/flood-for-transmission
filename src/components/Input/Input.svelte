@@ -1,88 +1,63 @@
-<script context="module">
-  let num = 0;
-</script>
-
-<script>
+<script lang="ts">
+  import type { FormEventHandler } from 'svelte/elements';
+  import type { InputProps } from '~types/input';
   import Icon from '~components/Icon';
 
-  num += 1;
+  const defaultId = $props.id();
 
-  export let label = null;
-  export let value;
-  export let type = 'text';
-  export let hint = null;
-  export let validationMessage = '';
-  export let addons = [];
-  export let input = null;
-  export let id = `input-text-${num}`;
-  export let disabled = false;
+  let {
+    label,
+    value = $bindable(),
+    type = 'text',
+    hint,
+    validationMessage,
+    validate,
+    addons = [],
+    input = $bindable(),
+    id = defaultId,
+    disabled = false,
+    class: className,
+    ...rest
+  }: InputProps = $props();
 
-  const handleInvalid = (e) => {
-    if (!validationMessage) return;
-    e.target.setCustomValidity(validationMessage);
+  // Also used on input, because invalid numbers don't change the value
+  const updateValidity = () => {
+    input?.setCustomValidity(validate?.(input.value) ?? '');
+  };
+
+  // The value can also change without an input event, e.g. by selecting a path
+  $effect(() => {
+    void value;
+    updateValidity();
+  });
+
+  const handleInvalid: FormEventHandler<HTMLInputElement> = (event) => {
+    const { patternMismatch } = event.currentTarget.validity;
+    if (!validationMessage || !patternMismatch) return;
+    event.currentTarget.setCustomValidity(validationMessage);
   };
 </script>
 
 <div class="input-container">
   {#if label}<label class="label" for={id}>{label}</label>{/if}
   <div class="input-wrapper" style="--addon-count: {addons.length};">
-    {#if type === 'text'}
-      <input
-        class="input"
-        id={id}
-        type="text"
-        bind:this={input}
-        on:invalid={handleInvalid}
-        on:input={(e) => e.target.setCustomValidity('')}
-        on:paste
-        bind:value={value}
-        disabled={disabled}
-        {...$$restProps}
-      />
-    {:else if type === 'number'}
-      <input
-        class="input"
-        id={id}
-        type="number"
-        bind:this={input}
-        on:invalid={handleInvalid}
-        on:input={(e) => e.target.setCustomValidity('')}
-        on:paste
-        bind:value={value}
-        disabled={disabled}
-        {...$$restProps}
-      />
-    {:else if type === 'time'}
-      <input
-        class="input"
-        id={id}
-        type="time"
-        bind:this={input}
-        on:invalid={handleInvalid}
-        on:input={(e) => e.target.setCustomValidity('')}
-        on:paste
-        bind:value={value}
-        disabled={disabled}
-        {...$$restProps}
-      />
-    {:else if type === 'url'}
-      <input
-        class="input"
-        id={id}
-        type="url"
-        bind:this={input}
-        on:invalid={handleInvalid}
-        on:input={(e) => e.target.setCustomValidity('')}
-        on:paste
-        bind:value={value}
-        disabled={disabled}
-        {...$$restProps}
-      />
-    {:else}{console.error(`Invalid type received, ${type}`)}{/if}
+    <!-- Transmission doesn't have any negative settings -->
+    <input
+      min={type === 'number' ? 0 : undefined}
+      {...rest}
+      class={['input', className]}
+      id={id}
+      type={type}
+      disabled={disabled}
+      oninvalid={handleInvalid}
+      oninput={updateValidity}
+      bind:this={input}
+      bind:value={value}
+    />
     {#each addons as addon, index (addon.iconName)}
       <div
         class="addon"
-        on:click={!disabled ? addon.onClick : undefined}
+        onclick={disabled ? undefined : addon.onclick}
         style="--index: {index}; --icon-size: {addon.iconSize};"
       >
         <Icon name={addon.iconName} />

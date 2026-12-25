@@ -1,29 +1,31 @@
-<script>
+<script lang="ts">
   import { scale, fade } from 'svelte/transition';
   import { cubicInOut } from 'svelte/easing';
   import { modals } from '~helpers/stores';
 
-  const handleKeydown = (event) => {
-    if (event.keyCode !== 27) return;
-    modals.close();
+  const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') modals.close();
   };
 </script>
 
-<svelte:window on:keydown={handleKeydown} />
+<svelte:window onkeydown={handleKeydown} />
 
-{#if $modals && $modals.component}
+{#if modals.value}
   <div class="modal">
     <div
       class="backdrop"
-      on:click={modals.close}
+      onclick={modals.close}
       transition:fade={{ duration: 250, easing: cubicInOut }}
     ></div>
     <div
-      class="content"
-      class:large={$modals.large}
+      class={['content', { large: modals.value.large }]}
       transition:scale={{ duration: 250, easing: cubicInOut }}
     >
-      <svelte:component this={$modals.component} {...$modals.props || {}} />
+      <!-- Without the key, a modal gets the props of the modal that replaces it -->
+      {#key modals.value}
+        {@const { component: Content, props } = modals.value}
+        <Content {...props} />
+      {/key}
     </div>
   </div>
 {/if}

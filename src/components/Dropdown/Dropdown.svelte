@@ -1,41 +1,47 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
+<script lang="ts" generics="Option extends { name: string; selected: boolean }">
+  import type { Snippet } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { clickOutside } from '~helpers/actions';
+  import { clickOutside, escapeKey } from '~helpers/attachments';
 
-  const dispatch = createEventDispatcher();
+  type Props = {
+    header: string;
+    lists: Record<string, Option[]>;
+    onselect: (option: Option) => void;
+    trigger: Snippet;
+    bottom?: Snippet;
+  };
 
-  export let header;
-  export let lists;
+  let { header, lists, onselect, trigger, bottom }: Props = $props();
 
-  let open = false;
+  let open = $state(false);
 
-  const toggleOpen = (onlyClose) => {
-    if (onlyClose) {
-      open = false;
-      return;
-    }
+  const close = () => {
+    open = false;
+  };
 
+  const toggle = () => {
     open = !open;
   };
 
-  const optionSelect = (option) => {
-    if (option.selected) return;
-    dispatch('select', option);
+  const handleSelect = (option: Option) => {
+    close();
+    if (!option.selected) onselect(option);
   };
 </script>
 
 <div
   class="wrapper"
-  use:clickOutside={toggleOpen.bind(null, true)}
-  on:click={toggleOpen.bind(null, false)}
+  {@attach clickOutside(close)}
+  {@attach open && escapeKey(close)}
 >
-  <slot name="trigger" />
+  <div onclick={toggle}>
+    {@render trigger()}
+  </div>
 
   {#if open}
     <div class="menu" transition:fade={{ duration: 250 }}>
-      <div class="header">
-        <slot name="trigger" />
+      <div class="header" onclick={toggle}>
+        {@render trigger()}
         <span>{header}</span>
       </div>
       <div class="lists">
@@ -45,8 +51,8 @@
             <ul>
               {#each options as option (option.name)}
                 <li
-                  class:selected={option.selected}
-                  on:click={optionSelect(option)}
+                  class={{ selected: option.selected }}
+                  onclick={() => handleSelect(option)}
                 >
                   {option.name}
                 </li>
@@ -55,7 +61,7 @@
           </div>
         {/each}
       </div>
-      <slot name="bottom" />
+      {@render bottom?.()}
     </div>
   {/if}
 </div>

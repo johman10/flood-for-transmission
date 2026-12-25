@@ -1,174 +1,123 @@
-<script>
+<script lang="ts">
+  import Checkbox from '~components/Checkbox';
+  import InputFile from '~components/InputFile';
   import InputMultiple from '~components/InputMultiple';
   import InputPath from '~components/InputPath';
-  import InputFile from '~components/InputFile';
-  import Icon from '~components/Icon';
-  import Checkbox from '~components/Checkbox';
-  import Button from '~components/Button';
-  import { modals, torrents, alerts, session } from '~helpers/stores';
-  import { isValidUrl } from '~helpers/urlHelper';
-  import {
-    SESSION_COLUMN_DOWNLOAD_DIR,
-    SESSION_COLUMN_START_ADDED,
-  } from '~helpers/constants/columns';
-  import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
-  import {
-    getFileAddBody,
-    handleTorrentAddResponses,
-  } from '~helpers/fileHelper';
+  import ActionForm from '~components/Modal/ActionForm.svelte';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
+  import { addTorrents, getFileAddBody } from '~helpers/fileHelper';
+  import { alerts, session } from '~helpers/stores';
+  import { getTorrentUrl } from '~helpers/urlHelper';
 
-  const TORRENT_HASH_REGEX = /^[\da-f]{40}$/i;
-
-  export let fileNames = [];
-
-  let loadingInitial = true;
-  let loadingSubmit = false;
-  let tab = 'url';
-  let files = null;
-  let destination = null;
-  let start = null;
-
-  $: cleanFileNames = fileNames
-    .map((fileName) => fileName.trim())
-    .filter(Boolean);
-
-  session
-    .addColumns([SESSION_COLUMN_DOWNLOAD_DIR, SESSION_COLUMN_START_ADDED])
-    .then(($session) => {
-      destination = $session[SESSION_COLUMN_DOWNLOAD_DIR];
-      start = $session[SESSION_COLUMN_START_ADDED];
-    })
-    .finally(() => {
-      loadingInitial = false;
-    });
-
-  const validateInputs = (formElement) => {
-    const inputs = Array.from(
-      formElement.querySelectorAll('.torrent-url-hash-input')
-    );
-    const validity = inputs.map(
-      (input) => TORRENT_HASH_REGEX.test(input.value) || isValidUrl(input.value)
-    );
-    const invalidIndex = validity.indexOf(false);
-
-    if (invalidIndex === -1) return false;
-
-    // Set errors for the first invalid input
-    inputs[invalidIndex].setCustomValidity(
-      'Invalid URL, magnet or torrent hash'
-    );
-    formElement.reportValidity();
-    return true;
+  type Props = {
+    urls?: string[];
   };
 
-  const handleUrlSubmit = (event) => {
-    if (validateInputs(event.target)) {
-      return Promise.reject();
+  let { urls = [] }: Props = $props();
+
+  let loading = $state(true);
+  let tab = $state<'url' | 'file'>('url');
+  let files = $state.raw<File[]>([]);
+  let destination = $state<string | null>(null);
+  let start = $state(true);
+
+  // Empty rows are skipped
+  const filledUrls = $derived(urls.map((url) => url.trim()).filter(Boolean));
+
+  const loadDefaults = async () => {
+    try {
+      const data = await session.addColumns([
+        SESSION_COLUMN.DOWNLOAD_DIR,
+        SESSION_COLUMN.START_ADDED,
+      ]);
+      destination = data[SESSION_COLUMN.DOWNLOAD_DIR] ?? null;
+      start = data[SESSION_COLUMN.START_ADDED] ?? true;
+    } catch (error) {
+      console.error(error);
+      alerts.add('Failed to load the default destination', 'negative');
+    } finally {
+      loading = false;
     }
+  };
+  void loadDefaults();
 
-    const dataItems = cleanFileNames.map((filename) => {
-      let hashUrl;
-      if (TORRENT_HASH_REGEX.test(filename)) {
-        hashUrl = `magnet:?xt=urn:btih:${filename}`;
-      }
+  const validateUrl = (value: string) =>
+    value.trim() && getTorrentUrl(value) === undefined
+      ? 'Invalid URL, magnet, torrent hash or path'
+      : undefined;
 
-      return {
-        'filename': hashUrl || filename,
-        'paused': !start,
-        'download-dir': destination,
-      };
-    });
-    return Promise.resolve(dataItems);
+  const submitUrls = async () => {
+    const submittedUrls = filledUrls;
+    const added = await addTorrents(
+      submittedUrls.map((url) => ({
+        // Only valid URLs can be submitted
+        filename: getTorrentUrl(url) ?? url,
+        paused: !start,
+        download_dir: destination ?? undefined,
+      }))
+    );
+    urls = submittedUrls.filter((_, index) => !added[index]);
+    return { keepOpen: urls.length > 0 };
   };
 
-  const handleSubmit = (event) => {
-    loadingSubmit = true;
-
-    let promise;
-    if (tab === 'file') {
-      promise = getFileAddBody(files, start, destination);
-    } else if (tab === 'url') {
-      promise = handleUrlSubmit(event);
-    } else {
-      throw new Error('<Add> Unexpected tab');
-    }
-
-    promise
-      .then((dataItems) => {
-        return Promise.all(dataItems.map((item) => torrents.add(item)));
-      })
-      .then((responses) => {
-        handleTorrentAddResponses(responses);
-
-        modals.close();
-      })
-      .catch((e) => {
-        if (e) {
-          console.error(e);
-          alerts.add(
-            'Failed to add some torrent, please try again',
-            'negative'
-          );
-        }
-        loadingSubmit = false;
-      });
+  const submitFiles = async () => {
+    const submittedFiles = files;
+    const added = await addTorrents(
+      await getFileAddBody(submittedFiles, start, destination ?? '')
+    );
+    files = submittedFiles.filter((_, index) => !added[index]);
+    return { keepOpen: files.length > 0 };
   };
 </script>
 
-<h1>Add Torrents</h1>
-<ul class="tabs">
-  <li on:click={() => (tab = 'url')} class:active={tab === 'url'}>
-    By URL or hash
-  </li>
-  <li on:click={() => (tab = 'file')} class:active={tab === 'file'}>By File</li>
-</ul>
+<ActionForm
+  title="Add Torrents"
+  submitLabel="Add Torrent"
+  errorMessage="Failed to add some torrent, please try again"
+  loading={loading}
+  onsubmit={tab === 'url' ? submitUrls : submitFiles}
+>
+  {#snippet header()}
+    <ul class="tabs">
+      <li onclick={() => (tab = 'url')} class={{ active: tab === 'url' }}>
+        By URL or hash
+      </li>
+      <li onclick={() => (tab = 'file')} class={{ active: tab === 'file' }}>
+        By File
+      </li>
+    </ul>
+  {/snippet}
 
-<div class="content" class:loading-initial={loadingInitial}>
-  <Icon name="SpinnerIcon" />
-  <form on:submit|preventDefault={handleSubmit}>
-    {#if tab === 'url'}
-      <InputMultiple
-        label="Torrents"
-        class="torrent-url-hash-input"
-        placeholder="Torrent URL, Magnet Link or hash"
-        bind:values={fileNames}
-        required={!cleanFileNames.length}
-      />
-    {:else if tab === 'file'}
-      <InputFile
-        label="Torrents"
-        bind:files={files}
-        multiple
-        required
-        accept=".torrent,application/x-bittorrent"
-      />
-    {/if}
-    <InputPath
-      label="Destination"
-      placeholder="Destination"
-      bind:value={destination}
-      pattern={PATH_VALIDATION_REGEX}
-      validationMessage="Destination must be an absolute path."
-      required
+  {#if tab === 'url'}
+    <InputMultiple
+      label="Torrents"
+      placeholder="Torrent URL, Magnet Link or hash"
+      bind:values={urls}
+      validate={validateUrl}
+      required={!filledUrls.length}
     />
-    <div class="button-group">
-      <Checkbox label="Start Torrent" bind:checked={start} />
-      <Button priority="tertiary" on:click={modals.close}>Cancel</Button>
-      <Button priority="primary" loading={loadingSubmit} type="submit">
-        Add Torrent
-      </Button>
-    </div>
-  </form>
-</div>
+  {:else}
+    <InputFile
+      label="Torrents"
+      bind:files={files}
+      multiple
+      required
+      accept=".torrent,application/x-bittorrent"
+    />
+  {/if}
+  <InputPath
+    label="Destination"
+    placeholder="Destination"
+    bind:value={destination}
+    required
+  />
+
+  {#snippet options()}
+    <Checkbox label="Start Torrent" bind:checked={start} />
+  {/snippet}
+</ActionForm>
 
 <style>
-  h1 {
-    color: var(--color-modal-header);
-    font-size: 20px;
-    font-weight: 500;
-    padding: 20px 25px 0;
-  }
-
   ul {
     color: var(--color-modal-tab-label);
     font-size: 13px;
@@ -199,41 +148,5 @@
     left: 0;
     position: absolute;
     right: 0;
-  }
-
-  .content {
-    overflow-y: auto;
-    padding: 20px 25px 20px 25px;
-    color: var(--color-modal-text);
-    position: relative;
-  }
-
-  .content.loading-initial {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    fill: var(--color-modal-loading);
-  }
-
-  .content > :global(.icon) {
-    position: absolute;
-    height: 30px;
-    width: 30px;
-    display: none;
-  }
-
-  .content.loading-initial > :global(.icon) {
-    display: inherit;
-  }
-
-  .content.loading-initial form {
-    visibility: hidden;
-  }
-
-  .button-group {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 25px;
-    gap: 10px;
   }
 </style>

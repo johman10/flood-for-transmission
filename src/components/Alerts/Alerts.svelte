@@ -1,12 +1,12 @@
-<script>
+<script lang="ts">
   import { fade } from 'svelte/transition';
   import { alerts } from '~helpers/stores';
   import Icon from '~components/Icon';
 </script>
 
-{#if $alerts.length}
+{#if alerts.list.length}
   <ul class="alert-container" transition:fade={{ duration: 250 }}>
-    {#each $alerts as alert (alert.id)}
+    {#each alerts.list as alert (alert.id)}
       <li class="alert {alert.type}">
         <Icon
           name={alert.type === 'positive'

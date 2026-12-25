@@ -1,5 +1,9 @@
-<script>
-  export let text;
+<script lang="ts">
+  type Props = {
+    text: string;
+  };
+
+  let { text }: Props = $props();
 </script>
 
 <h2>{text}</h2>

@@ -31,7 +31,7 @@
   {@attach longPress}
 >
   {#each columns as column (column.id)}
-    {@const cell = CELLS[column.id]}
+    {const cell = $derived(CELLS[column.id])}
     <td>
       <cell.component
         {...cell.getProps({ torrent, torrentStatusClass, units })}

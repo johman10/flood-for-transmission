@@ -40,8 +40,10 @@
 <div class="container">
   <TorrentData columns={COLUMNS}>
     {#snippet children(torrent)}
-      {@const peers = torrent[TRANSMISSION_COLUMN.PEERS]}
-      {@const sources = getSources(torrent[TRANSMISSION_COLUMN.PEERS_FROM])}
+      {const peers = $derived(torrent[TRANSMISSION_COLUMN.PEERS])}
+      {const sources = $derived(
+        getSources(torrent[TRANSMISSION_COLUMN.PEERS_FROM])
+      )}
       {#if sources}<p class="sources">{sources}</p>{/if}
       <table>
         <thead>
@@ -60,7 +62,7 @@
         </thead>
         <tbody>
           {#each peers as peer (`${peer.address} ${peer.port}`)}
-            {@const country = ipAddress.list[peer.address]}
+            {const country = $derived(ipAddress.list[peer.address])}
             <tr>
               <td class="address-cell" title="Port {peer.port}">
                 {#if country}
@@ -108,7 +110,7 @@
 </div>
 
 {#snippet speed(rate: number)}
-  {@const { value, size } = getSpeed(rate, session.value?.units)}
+  {const { value, size } = $derived(getSpeed(rate, session.value?.units))}
   <td>{value}<em class="unit">{size}</em></td>
 {/snippet}
 

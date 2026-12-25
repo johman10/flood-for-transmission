@@ -84,9 +84,10 @@
 <div class="header">
   <TorrentData columns={COLUMNS}>
     {#snippet children(torrent)}
-      {@const name = torrent[TRANSMISSION_COLUMN.NAME]}
-      {@const isStopped =
-        STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]] === STATUS_STOPPED}
+      {const name = $derived(torrent[TRANSMISSION_COLUMN.NAME])}
+      {const isStopped = $derived(
+        STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]] === STATUS_STOPPED
+      )}
       <div class="name">
         <h1
           class={{ editing: newName !== undefined }}
@@ -163,8 +164,8 @@
 </div>
 
 {#snippet transfer(type: 'Download' | 'Upload', rate: number, total: number)}
-  {@const speed = getSpeed(rate, units)}
-  {@const size = getSize(total, units)}
+  {const speed = $derived(getSpeed(rate, units))}
+  {const size = $derived(getSize(total, units))}
   <li
     title="{type} speed"
     class={{ active: speed.value > 0, downloading: type === 'Download' }}

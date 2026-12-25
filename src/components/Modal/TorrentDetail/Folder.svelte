@@ -90,8 +90,8 @@
     />
   {/each}
   {#each structure.files as file (file.index)}
-    {@const selected = selectedFiles.has(file.index)}
-    {@const size = getSize(file.length, units)}
+    {const selected = $derived(selectedFiles.has(file.index))}
+    {const size = $derived(getSize(file.length, units))}
     <div
       class="file"
       style:margin-left="{(level + 1) * 8}px"

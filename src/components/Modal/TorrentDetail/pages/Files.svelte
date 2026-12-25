@@ -44,8 +44,8 @@
 <TorrentData columns={COLUMNS}>
   {#snippet children(torrent)}
     <!-- On its own, because the rest of the torrent changes every second -->
-    {@const files = torrent[TRANSMISSION_COLUMN.FILES]}
-    {@const structure = getFolderStructure(files)}
+    {const files = $derived(torrent[TRANSMISSION_COLUMN.FILES])}
+    {const structure = $derived(getFolderStructure(files))}
     <ActionBarView
       selectedCount={selectedFiles.size}
       itemName="file"

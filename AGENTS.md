@@ -15,6 +15,10 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
     - `stores` - All Svelte stores
   - `main.ts` - The entry point for the Svelte code
 
+## Adding or changing an option
+
+Every option must be available in both `config.json` and the UI. Follow `docs/adding-an-option.md`.
+
 ## Agent skills
 
 ### Issue tracker

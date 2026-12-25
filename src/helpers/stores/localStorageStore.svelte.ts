@@ -1,43 +1,51 @@
-import { z } from 'zod';
-import type { Updater } from 'svelte/store';
+import type { Check } from '~helpers/checkHelper';
 
-export abstract class LocalStorageStore<Schema extends z.ZodDefault> {
-  #state: z.output<Schema>;
+// Returns undefined when the stored value can't be used
+type Read<T> = (storedValue: unknown) => T | undefined;
+
+export const ifValid =
+  <T>(check: Check<T>): Read<T> =>
+  (value) =>
+    check(value) ? value : undefined;
+
+const getStoredValue = (storageKey: string): unknown => {
+  const storedValue = window.localStorage.getItem(storageKey);
+  if (storedValue === null) return undefined;
+
+  try {
+    return JSON.parse(storedValue);
+  } catch {
+    // Older versions stored text without quotes
+    return storedValue;
+  }
+};
+
+export class LocalStorageStore<T> {
+  // Always replaced as a whole and never mutated, so deep reactivity is not
+  // needed.
+  #state: T;
   #storageKey: string;
-  #schema: z.ZodType<z.output<Schema>>;
 
-  protected constructor(storageKey: string, schema: Schema) {
+  constructor(storageKey: string, defaultValue: T, read: Read<T>) {
     this.#storageKey = storageKey;
-    this.#schema = schema.catch(schema.parse(undefined));
-    this.#state = $state(this.getStoredValue());
+    this.#state = $state.raw(read(getStoredValue(storageKey)) ?? defaultValue);
   }
 
-  get value(): z.output<Schema> {
+  get value(): T {
     return this.#state;
   }
 
-  set(value: unknown): void {
-    const nextValue = this.#schema.parse(value);
-    const serializedValue = JSON.stringify(nextValue);
+  set(value: T): void {
+    const serializedValue = JSON.stringify(value);
     // Only store what is changed, everything else keeps following config.json
     if (serializedValue === JSON.stringify(this.#state)) return;
 
     window.localStorage.setItem(this.#storageKey, serializedValue);
-    this.#state = nextValue;
+    // A copy, because a form can keep changing the value it passed
+    this.#state = $state.snapshot(value) as T;
   }
 
-  update(updater: Updater<z.output<Schema>>): void {
+  update(updater: (value: T) => T): void {
     this.set(updater(this.#state));
-  }
-
-  private getStoredValue(): z.output<Schema> {
-    try {
-      const storedValue = window.localStorage.getItem(this.#storageKey);
-      return this.#schema.parse(
-        storedValue === null ? undefined : JSON.parse(storedValue)
-      );
-    } catch {
-      return this.#schema.parse(undefined);
-    }
   }
 }

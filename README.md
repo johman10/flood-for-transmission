@@ -53,7 +53,7 @@ Curious what it looks like? Do check out the [screenshots folder](screenshots#re
 
 _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also run this interface like any other app by installing it as a PWA. For more instructions on that see the [Chrome docs](https://support.google.com/chrome/answer/9658361).
 
-### [BETA] Customization
+### Customization
 
 1. All user interface defaults can be customized in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. When you run the project from its source code, the file belongs in the `public` folder. The `config.json.defaults` file also illustrates the default configuration.
 
@@ -68,10 +68,10 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
 - `"COMMON_PATH"`
   - Type: Array of Strings e.g. `["/downloads/expeliarmus", "/downloads/lumos"]`
 - `"COLUMNS"`
-  - Type: Array of Objects e.g. `[{ label: "Name", width: 400, enabled: true }, { label: "Progress", width: 600 }, { label: "Ratio", width: 0, enabled: false }]`
+  - Type: Array of column names and/or Objects e.g. `["Name", "Progress", { "label": "Ratio", "width": 60 }]`
   - Comments:
-    - Omitting a key from a column object will fall back to the default value
-    - Omitting `enabled` will assume the value to be `true`, and still show the column
+    - Only the name of a column is enough, use an object when you want to change its `"width"`
+    - Columns that you leave out are hidden, adding `"enabled": false` to an object does the same
     - Note that you can control the order of the columns by the order of the array
     - The possible labels are: `Activity`, `Added`, `Base Path`, `Comment`, `Creation Date`, `Done`, `Download Speed`, `Downloaded`, `Downloading from`, `Error`, `ETA`, `File Size`, `Hash`, `Labels`, `Name`, `Percent Complete`, `Private`, `Progress`, `Queue Position`, `Ratio`, `Seeding to`, `Status`, `Total Leechers`, `Total Seeders`, `Trackers`, `Upload Speed` and `Uploaded`
 - `"SORT_COLUMN"`
@@ -101,6 +101,8 @@ To update follow the following steps (feel free to write a cron job script for t
 1. Access the UI in your browser. Defaults to `localhost:8080`.
 
 Before you open a pull request, check your changes with `npm run typecheck` and `npm run lint`.
+
+Do you want to add an option? See [Adding an option](docs/adding-an-option.md).
 
 If you're running Transmission on a different machine behind Nginx or similar you may have to allow for CORS request. You can do this by adding the code below to your Transmission location block.
 

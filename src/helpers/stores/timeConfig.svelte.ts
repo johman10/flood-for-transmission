@@ -1,14 +1,12 @@
-import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
+import { isBoolean } from '~helpers/checkHelper';
 import config from '~helpers/configHelper';
-import { notation24hSchema } from '~helpers/configSchemas';
+import {
+  ifValid,
+  LocalStorageStore,
+} from '~helpers/stores/localStorageStore.svelte';
 
-const LOCAL_STORAGE_KEY = 'timeConfig';
-const schema = notation24hSchema.default(config.NOTATION_24H);
-
-class TimeConfigStore extends LocalStorageStore<typeof schema> {
-  constructor() {
-    super(LOCAL_STORAGE_KEY, schema);
-  }
-}
-
-export const timeConfig = new TimeConfigStore();
+export const timeConfig = new LocalStorageStore(
+  'timeConfig',
+  config.NOTATION_24H,
+  ifValid(isBoolean)
+);

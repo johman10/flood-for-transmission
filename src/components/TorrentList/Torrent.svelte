@@ -3,7 +3,7 @@
   import { CELLS } from '~components/TorrentList/Renderers/columns';
   import { longPress } from '~helpers/attachments';
   import { generateTorrentStatusClass } from '~helpers/classHelper';
-  import type { UiColumn } from '~helpers/configSchemas';
+  import type { UiColumn } from '~types/config';
   import { SESSION_COLUMN_UNITS } from '~helpers/constants/columns';
   import { session } from '~helpers/stores';
   import type { Torrent } from '~types/transmission';

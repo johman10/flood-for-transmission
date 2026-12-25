@@ -1,14 +1,12 @@
-import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
+import { isBoolean } from '~helpers/checkHelper';
 import config from '~helpers/configHelper';
-import { wrapHeaderSchema } from '~helpers/configSchemas';
+import {
+  ifValid,
+  LocalStorageStore,
+} from '~helpers/stores/localStorageStore.svelte';
 
-const LOCAL_STORAGE_KEY = 'tableHeaderConfig';
-const schema = wrapHeaderSchema.default(config.WRAP_HEADER);
-
-class TableHeaderConfigStore extends LocalStorageStore<typeof schema> {
-  constructor() {
-    super(LOCAL_STORAGE_KEY, schema);
-  }
-}
-
-export const tableHeaderConfig = new TableHeaderConfigStore();
+export const tableHeaderConfig = new LocalStorageStore(
+  'tableHeaderConfig',
+  config.WRAP_HEADER,
+  ifValid(isBoolean)
+);

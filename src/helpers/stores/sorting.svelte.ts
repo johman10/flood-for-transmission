@@ -1,22 +1,32 @@
+import { isOneOf, isRecord } from '~helpers/checkHelper';
+import { UI_COLUMNS } from '~helpers/columnHelper';
+import config, { isSortDirection } from '~helpers/configHelper';
+import type { UiColumnId } from '~helpers/constants/columns';
 import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
-import config from '~helpers/configHelper';
-import { sortingSchema } from '~helpers/configSchemas';
+import type { Sorting } from '~types/config';
 
 const SORTING_STORAGE_KEY = 'torrent-sorting';
-const schema = sortingSchema
-  .partial()
-  .transform((sorting) => ({
-    ...config.SORTING,
-    ...sorting,
-  }))
-  .default(config.SORTING);
 
-class SortingStore extends LocalStorageStore<typeof schema> {
+const isColumnId = isOneOf(UI_COLUMNS.map((column) => column.id));
+
+const getStoredSorting = (value: unknown): Sorting | undefined => {
+  if (!isRecord(value)) return undefined;
+
+  const { id, direction } = value;
+  return {
+    id: isColumnId(id) ? id : config.SORTING.id,
+    direction: isSortDirection(direction)
+      ? direction
+      : config.SORTING.direction,
+  };
+};
+
+class SortingStore extends LocalStorageStore<Sorting> {
   constructor() {
-    super(SORTING_STORAGE_KEY, schema);
+    super(SORTING_STORAGE_KEY, config.SORTING, getStoredSorting);
   }
 
-  updateToColumn(id: number): void {
+  updateToColumn(id: UiColumnId): void {
     this.update((sorting) => ({
       id,
       direction:

@@ -1,18 +1,19 @@
-import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
-import config from '~helpers/configHelper';
-import { darkModeSchema } from '~helpers/configSchemas';
+import {
+  ifValid,
+  LocalStorageStore,
+} from '~helpers/stores/localStorageStore.svelte';
+import config, { isDarkMode } from '~helpers/configHelper';
 
 const LOCAL_STORAGE_KEY = 'darkMode';
-const schema = darkModeSchema.default(config.DARK_MODE);
 const darkModeMediaQueryList = window.matchMedia(
   '(prefers-color-scheme: dark)'
 );
 
-class DarkModeStore extends LocalStorageStore<typeof schema> {
+class DarkModeStore extends LocalStorageStore<typeof config.DARK_MODE> {
   #prefersDarkMode = $state(darkModeMediaQueryList.matches);
 
   constructor() {
-    super(LOCAL_STORAGE_KEY, schema);
+    super(LOCAL_STORAGE_KEY, config.DARK_MODE, ifValid(isDarkMode));
     darkModeMediaQueryList?.addEventListener(
       'change',
       this.handleBrowserPreferenceChange
@@ -29,10 +30,6 @@ class DarkModeStore extends LocalStorageStore<typeof schema> {
     }
 
     return this.#prefersDarkMode;
-  }
-
-  set(value: unknown): void {
-    super.set(value);
   }
 
   private handleBrowserPreferenceChange = (event: MediaQueryListEvent) => {

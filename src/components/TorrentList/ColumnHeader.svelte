@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resizeColumn } from '~helpers/attachments';
-  import type { UiColumn } from '~helpers/configSchemas';
+  import type { UiColumn } from '~types/config';
   import { columns, sorting, tableHeaderConfig } from '~helpers/stores';
 
   type Props = {

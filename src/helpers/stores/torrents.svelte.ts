@@ -10,7 +10,7 @@ import {
   UI_COLUMN,
 } from '~helpers/constants/columns';
 import type { TransmissionColumn } from '~helpers/constants/columns';
-import type { Sorting } from '~helpers/configSchemas';
+import type { Sorting } from '~types/config';
 import { copyToClipboard } from '~helpers/copyHelper';
 import {
   searchFilter,

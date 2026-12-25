@@ -1,17 +1,25 @@
-import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
+import { isListOf, isString } from '~helpers/checkHelper';
 import config from '~helpers/configHelper';
-import { commonPathSchema } from '~helpers/configSchemas';
+import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
 
 const PATHS_STORAGE_KEY = 'paths';
-const schema = commonPathSchema.default(config.COMMON_PATH);
 
-class PathsStore extends LocalStorageStore<typeof schema> {
+const isPathList = isListOf(isString);
+
+// Without empty and duplicate paths
+const cleanPaths = (paths: string[]): string[] => [
+  ...new Set(paths.filter(Boolean)),
+];
+
+class PathsStore extends LocalStorageStore<string[]> {
   constructor() {
-    super(PATHS_STORAGE_KEY, schema);
+    super(PATHS_STORAGE_KEY, cleanPaths(config.COMMON_PATH), (value) =>
+      isPathList(value) ? cleanPaths(value) : undefined
+    );
   }
 
-  override set(value: unknown): void {
-    super.set(schema.parse(value));
+  override set(paths: string[]): void {
+    super.set(cleanPaths(paths));
   }
 }
 

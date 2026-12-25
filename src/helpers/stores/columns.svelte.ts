@@ -1,23 +1,18 @@
 import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
 import config from '~helpers/configHelper';
-import { uiColumnSchema, type UiColumn } from '~helpers/configSchemas';
-import type {
-  TransmissionColumn,
-  UiColumnDefinition,
+import { getStoredColumns, UI_COLUMNS } from '~helpers/columnHelper';
+import {
+  COLUMN_MAP,
+  TRANSMISSION_BASE_COLUMNS,
+  type TransmissionColumn,
 } from '~helpers/constants/columns';
-import * as columnConstants from '~helpers/constants/columns';
-import { z } from 'zod';
-
-const { TRANSMISSION_BASE_COLUMNS, COLUMN_MAP, UI_COLUMN } = columnConstants;
+import type { UiColumn } from '~types/config';
 
 const UI_COLUMNS_STORAGE_KEY = 'ui-columns';
 
-const uiColumnValues: UiColumnDefinition[] = Object.values(UI_COLUMN);
-const schema = z.array(uiColumnSchema).default(config.COLUMNS);
-
-class ColumnsStore extends LocalStorageStore<typeof schema> {
+class ColumnsStore extends LocalStorageStore<UiColumn[]> {
   constructor() {
-    super(UI_COLUMNS_STORAGE_KEY, schema);
+    super(UI_COLUMNS_STORAGE_KEY, config.COLUMNS, getStoredColumns);
   }
 
   get active(): UiColumn[] {
@@ -26,11 +21,6 @@ class ColumnsStore extends LocalStorageStore<typeof schema> {
 
   get totalSize(): number {
     return this.active.reduce((total, column) => total + column.width, 0);
-  }
-
-  override set(value: unknown): void {
-    const columns = schema.parse(value);
-    super.set(columns);
   }
 
   setWidth(id: number, width: number): void {
@@ -42,7 +32,7 @@ class ColumnsStore extends LocalStorageStore<typeof schema> {
   }
 
   getColumnLabel(id: number): string | undefined {
-    return uiColumnValues.find((column) => column.id === id)?.label;
+    return UI_COLUMNS.find((column) => column.id === id)?.label;
   }
 
   get transmissionColumns(): Set<TransmissionColumn> {

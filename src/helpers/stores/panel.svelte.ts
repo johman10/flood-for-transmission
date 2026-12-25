@@ -1,13 +1,15 @@
-import { LocalStorageStore } from '~helpers/stores/localStorageStore.svelte';
+import {
+  ifValid,
+  LocalStorageStore,
+} from '~helpers/stores/localStorageStore.svelte';
+import { isBoolean } from '~helpers/checkHelper';
 import { PANEL_SHOWN_DEFAULT } from '~helpers/configHelper';
-import { panelShownSchema } from '~helpers/configSchemas';
 
 const PANEL_SHOWN_STORAGE_KEY = 'panel-shown';
-const schema = panelShownSchema.default(PANEL_SHOWN_DEFAULT);
 
-class PanelStore extends LocalStorageStore<typeof schema> {
+class PanelStore extends LocalStorageStore<boolean> {
   constructor() {
-    super(PANEL_SHOWN_STORAGE_KEY, schema);
+    super(PANEL_SHOWN_STORAGE_KEY, PANEL_SHOWN_DEFAULT, ifValid(isBoolean));
   }
 
   toggle(): void {

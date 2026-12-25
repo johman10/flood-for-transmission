@@ -2,7 +2,7 @@ import Transmission from '~helpers/Transmission';
 import {
   SESSION_BASE_COLUMNS,
   SESSION_COLUMN,
-  SessionBaseColumn,
+  type SessionBaseColumn,
 } from '~helpers/constants/columns';
 import type {
   Session,

@@ -158,10 +158,9 @@
           </li>
         </ul>
       </div>
-      <ProgressRenderer
-        torrent={torrent}
-        torrentStatusClass={generateTorrentStatusClass(torrent)}
-      />
+      <div class={generateTorrentStatusClass(torrent)}>
+        <ProgressRenderer torrent={torrent} />
+      </div>
     {/snippet}
   </TorrentData>
 </div>

@@ -9,7 +9,6 @@ import {
   BooleanRenderer,
   LabelRenderer,
 } from '~components/TorrentList/Renderers';
-import type { TorrentStatusClass } from '~helpers/classHelper';
 import {
   TRANSMISSION_COLUMN,
   UI_COLUMN,
@@ -25,7 +24,6 @@ import type { SessionUnits, Torrent } from '~types/transmission';
 
 type CellContext = {
   torrent: Torrent;
-  torrentStatusClass: TorrentStatusClass;
   units: SessionUnits | undefined;
 };
 
@@ -44,9 +42,8 @@ const textCell = (
   getValue: (torrent: Torrent) => string | number | undefined,
   size?: 'normal' | 'big'
 ): Cell =>
-  cell(TextRenderer, ({ torrent, torrentStatusClass }) => ({
+  cell(TextRenderer, ({ torrent }) => ({
     value: getValue(torrent),
-    torrentStatusClass,
     size,
   }));
 
@@ -54,9 +51,8 @@ const sizeCell = (
   getValue: (torrent: Torrent) => number | undefined,
   options: { isSpeed?: boolean; isUpload?: boolean } = {}
 ): Cell =>
-  cell(SizeRenderer, ({ torrent, torrentStatusClass, units }) => ({
+  cell(SizeRenderer, ({ torrent, units }) => ({
     value: getValue(torrent),
-    torrentStatusClass,
     units,
     ...options,
   }));
@@ -103,13 +99,9 @@ export const CELLS: Record<UiColumnId, Cell> = {
     (torrent) => torrent[TRANSMISSION_COLUMN.SIZE]
   ),
   [UI_COLUMN.HASH.id]: textCell((torrent) => torrent[TRANSMISSION_COLUMN.HASH]),
-  [UI_COLUMN.LABELS.id]: cell(
-    LabelRenderer,
-    ({ torrent, torrentStatusClass }) => ({
-      value: torrent[TRANSMISSION_COLUMN.LABELS],
-      torrentStatusClass,
-    })
-  ),
+  [UI_COLUMN.LABELS.id]: cell(LabelRenderer, ({ torrent }) => ({
+    value: torrent[TRANSMISSION_COLUMN.LABELS],
+  })),
   [UI_COLUMN.NAME.id]: textCell(
     (torrent) => torrent[TRANSMISSION_COLUMN.NAME],
     'big'
@@ -124,10 +116,9 @@ export const CELLS: Record<UiColumnId, Cell> = {
   [UI_COLUMN.PRIVATE.id]: cell(BooleanRenderer, ({ torrent }) => ({
     value: torrent[TRANSMISSION_COLUMN.PRIVATE],
   })),
-  [UI_COLUMN.PROGRESS_BAR.id]: cell(
-    ProgressRenderer,
-    ({ torrent, torrentStatusClass }) => ({ torrent, torrentStatusClass })
-  ),
+  [UI_COLUMN.PROGRESS_BAR.id]: cell(ProgressRenderer, ({ torrent }) => ({
+    torrent,
+  })),
   [UI_COLUMN.QUEUE_POSITION.id]: textCell(
     (torrent) => torrent[TRANSMISSION_COLUMN.QUEUE_POSITION]
   ),

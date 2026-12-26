@@ -1,16 +1,14 @@
 <script lang="ts">
   import Badge from '~components/Badge';
-  import type { TorrentStatusClass } from '~helpers/classHelper';
 
   type Props = {
     value: string[];
-    torrentStatusClass: TorrentStatusClass;
   };
 
-  let { value, torrentStatusClass }: Props = $props();
+  let { value }: Props = $props();
 </script>
 
-<div class={['labels', torrentStatusClass]}>
+<div class="labels">
   {#each value as label (label)}
     <Badge>{label}</Badge>
   {/each}
@@ -26,12 +24,12 @@
     color: var(--color-label-text);
   }
 
-  .labels.selected > :global(.badge) {
+  :global(tr.selected) .labels > :global(.badge) {
     background-color: var(--color-label-background-selected);
     color: var(--color-label-text-selected);
   }
 
-  .labels.selected.error > :global(.badge) {
+  :global(tr.selected.error) .labels > :global(.badge) {
     background-color: var(--color-label-background-error);
     color: var(--color-label-text-error);
   }

@@ -1,7 +1,6 @@
 <script lang="ts">
   import Icon from '~components/Icon';
   import ProgressBar from '~components/ProgressBar';
-  import type { TorrentStatusClass } from '~helpers/classHelper';
   import {
     STATUSES,
     STATUS_STOPPED,
@@ -14,10 +13,9 @@
 
   type Props = {
     torrent: TorrentProgress;
-    torrentStatusClass: TorrentStatusClass;
   };
 
-  let { torrent, torrentStatusClass }: Props = $props();
+  let { torrent }: Props = $props();
 
   const iconName: IconName = $derived.by(() => {
     switch (STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]]) {
@@ -32,7 +30,7 @@
   });
 </script>
 
-<div class={['progress-renderer', torrentStatusClass]}>
+<div class="progress-renderer">
   <Icon name={iconName} />
   <ProgressBar progress={getProgress(torrent) * 100} />
 </div>
@@ -68,36 +66,36 @@
   7: selected inactive - opacite white
   */
 
-  .completed {
+  :global(.completed) .progress-renderer {
     --progress-color: var(--color-progress-bar-upload);
     --background-color: var(--color-progress-bar-upload-background);
   }
 
-  .stopped {
+  :global(.stopped) .progress-renderer {
     --progress-color: var(--color-progress-bar-stopped);
     --background-color: var(--color-progress-bar-stopped-background);
   }
 
-  .error {
+  :global(.error) .progress-renderer {
     --progress-color: var(--color-progress-bar-error);
     --background-color: var(--color-progress-bar-error-background);
   }
 
-  .checking,
-  .metadata {
+  :global(.checking) .progress-renderer,
+  :global(.metadata) .progress-renderer {
     --progress-color: var(--color-progress-bar-metadata);
     --background-color: var(--color-progress-bar-metadata-background);
   }
 
-  .selected.active,
-  .selected.metadata,
-  .selected.checking {
+  :global(.selected.active) .progress-renderer,
+  :global(.selected.metadata) .progress-renderer,
+  :global(.selected.checking) .progress-renderer {
     --progress-color: var(--color-progress-bar-selected-active);
     --background-color: var(--color-progress-bar-selected-active-background);
   }
 
-  .selected.error,
-  .selected.stopped {
+  :global(.selected.error) .progress-renderer,
+  :global(.selected.stopped) .progress-renderer {
     --progress-color: var(--color-progress-bar-selected-inactive);
     --background-color: var(--color-progress-bar-selected-inactive-background);
   }

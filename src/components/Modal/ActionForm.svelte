@@ -115,6 +115,7 @@
 
   .button-group {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     flex-wrap: wrap;
     margin-top: 25px;

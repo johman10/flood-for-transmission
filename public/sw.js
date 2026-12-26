@@ -12,5 +12,16 @@ self.addEventListener('activate', (event) => {
     await Promise.all(names.map((name) => caches.delete(name)));
   };
 
-  event.waitUntil(removeCaches().then(() => self.registration.unregister()));
+  // Open pages are still from the old version, which can't load its other files
+  // without the cache. This shows the new version instead.
+  const reloadPages = async () => {
+    const pages = await self.clients.matchAll({ type: 'window' });
+    await Promise.all(pages.map((page) => page.navigate(page.url)));
+  };
+
+  event.waitUntil(
+    removeCaches()
+      .then(() => self.registration.unregister())
+      .then(reloadPages)
+  );
 });

@@ -127,6 +127,7 @@
     padding: 10px 15px;
     font-size: 13px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
   }
 </style>

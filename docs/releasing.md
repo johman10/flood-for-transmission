@@ -33,6 +33,5 @@ To see the next version and its notes on your own computer, run `git fetch --tag
 - `.github/workflows/release.yml` checks, tests, builds and makes the draft.
 - `.github/workflows/pull-request-title.yml` checks the title of a pull request.
 - `cliff.toml` has the allowed types, the headings and the layout of the notes. The title check and the release both use it.
-- `.cliffignore` lists the commits from before the title format. It can be removed after v2.0.0.
 
 Pull requests can only be squashed. This is a setting of the repo on GitHub: merging in another way would put commits without the format on `master`.

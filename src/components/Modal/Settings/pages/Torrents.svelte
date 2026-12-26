@@ -6,6 +6,7 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_IDLE_MINUTES } from '~helpers/constants/limits';
   import { getTrackerListError } from '~helpers/trackerHelper';
+  import { t } from '~helpers/translationHelper';
   import type { SettingsValues } from '~types/settings';
   import Header from '~components/Modal/Settings/Header.svelte';
   import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
@@ -39,46 +40,50 @@
   type Column = (typeof COLUMNS)[number];
 </script>
 
-<TransmissionSettingsForm name="torrent" columns={COLUMNS}>
+<TransmissionSettingsForm
+  savedKey="settings.torrents.saved"
+  savingFailedKey="settings.torrents.savingFailed"
+  columns={COLUMNS}
+>
   {#snippet children(values: SettingsValues<Column>)}
-    <Header text="Downloading" />
+    <Header text={t('settings.torrents.downloading')} />
     <InputPath
-      label="Download to"
+      label={t('settings.torrents.downloadTo')}
       bind:value={values[SESSION_COLUMN.DOWNLOAD_DIR]}
-      hint="This will be used as the default location for Transmission when adding a new torrent."
+      hint={t('settings.torrents.downloadToHint')}
       required
     />
     <Checkbox
-      label="Start when added"
+      label={t('settings.torrents.start')}
       bind:checked={values[SESSION_COLUMN.START_ADDED]}
     />
     <Checkbox
-      label="Download pieces in order"
-      hint="The default for new torrents, this doesn't change existing ones."
+      label={t('settings.torrents.sequential')}
+      hint={t('settings.torrents.sequentialHint')}
       bind:checked={values[SESSION_COLUMN.SEQUENTIAL_DOWNLOAD]}
     />
     <Checkbox
-      label="Remove torrent file when added"
+      label={t('settings.torrents.removeFile')}
       bind:checked={values[SESSION_COLUMN.REMOVE_ADDED]}
     />
     <Checkbox
-      label="Append &quot;.part&quot; to incomplete files' names"
+      label={t('settings.torrents.renamePartial')}
       bind:checked={values[SESSION_COLUMN.RENAME_PARTIAL_FILES]}
     />
     <Checkbox
-      label="Incomplete directory:"
+      label={t('settings.torrents.incompleteDirectory')}
       bind:checked={values[SESSION_COLUMN.INCOMPLETE_DIR_ENABLED]}
     />
     <!-- Always required, because Transmission refuses an empty directory -->
     <InputPath
       bind:value={values[SESSION_COLUMN.INCOMPLETE_DIR]}
-      hint="Will default to the download directory when not enabled"
+      hint={t('settings.torrents.incompleteDirectoryHint')}
       required
     />
 
-    <Header text="Seeding" />
+    <Header text={t('settings.torrents.seeding')} />
     <Checkbox
-      label="Stop seeding at ratio:"
+      label={t('settings.torrents.stopAtRatio')}
       bind:checked={values[SESSION_COLUMN.SEED_RATIO_LIMITED]}
     />
     <Input
@@ -88,7 +93,7 @@
       required={values[SESSION_COLUMN.SEED_RATIO_LIMITED]}
     />
     <Checkbox
-      label="Stop seeding if idle for (min):"
+      label={t('settings.torrents.stopWhenIdle')}
       bind:checked={values[SESSION_COLUMN.IDLE_SEEDING_LIMIT_ENABLED]}
     />
     <Input
@@ -98,9 +103,9 @@
       required={values[SESSION_COLUMN.IDLE_SEEDING_LIMIT_ENABLED]}
     />
 
-    <Header text="Queue" />
+    <Header text={t('settings.torrents.queue')} />
     <Checkbox
-      label="Limit concurrent downloads:"
+      label={t('settings.torrents.limitDownloads')}
       bind:checked={values[SESSION_COLUMN.DOWNLOAD_QUEUE_ENABLED]}
     />
     <Input
@@ -109,7 +114,7 @@
       required={values[SESSION_COLUMN.DOWNLOAD_QUEUE_ENABLED]}
     />
     <Checkbox
-      label="Limit concurrent seeding:"
+      label={t('settings.torrents.limitSeeding')}
       bind:checked={values[SESSION_COLUMN.SEED_QUEUE_ENABLED]}
     />
     <Input
@@ -118,28 +123,28 @@
       required={values[SESSION_COLUMN.SEED_QUEUE_ENABLED]}
     />
     <Checkbox
-      label="Consider inactive after (minutes):"
+      label={t('settings.torrents.inactiveAfter')}
       bind:checked={values[SESSION_COLUMN.QUEUE_STALLED_ENABLED]}
     />
     <Input
       bind:value={values[SESSION_COLUMN.QUEUE_STALLED_MINUTES]}
       type="number"
-      hint="Torrents that are inactive for this amount of minutes will not be considered as a concurrent download/seed."
+      hint={t('settings.torrents.inactiveAfterHint')}
       required={values[SESSION_COLUMN.QUEUE_STALLED_ENABLED]}
     />
 
-    <Header text="Trackers" />
+    <Header text={t('settings.torrents.trackers')} />
     <Textarea
       bind:value={values[SESSION_COLUMN.DEFAULT_TRACKERS]}
-      label="Default trackers"
-      hint="All public torrents use these on top of their own trackers. Enter one per line. Trackers directly below each other are backups of one another, a blank line starts a new tier."
+      label={t('settings.torrents.defaultTrackers')}
+      hint={t('settings.torrents.defaultTrackersHint')}
       validate={getTrackerListError}
     />
 
-    <Header text="Scripts" />
+    <Header text={t('settings.torrents.scripts')} />
     <!-- Can also be the name of a script in the PATH of Transmission -->
     <Checkbox
-      label="When a torrent is added:"
+      label={t('settings.torrents.scriptAdded')}
       bind:checked={values[SESSION_COLUMN.SCRIPT_ADDED_ENABLED]}
     />
     <InputPath
@@ -148,7 +153,7 @@
       required={values[SESSION_COLUMN.SCRIPT_ADDED_ENABLED]}
     />
     <Checkbox
-      label="When a torrent is downloaded:"
+      label={t('settings.torrents.scriptDownloaded')}
       bind:checked={values[SESSION_COLUMN.SCRIPT_DONE_ENABLED]}
     />
     <InputPath
@@ -157,7 +162,7 @@
       required={values[SESSION_COLUMN.SCRIPT_DONE_ENABLED]}
     />
     <Checkbox
-      label="When a torrent is done seeding:"
+      label={t('settings.torrents.scriptSeeded')}
       bind:checked={values[SESSION_COLUMN.SCRIPT_DONE_SEEDING_ENABLED]}
     />
     <InputPath

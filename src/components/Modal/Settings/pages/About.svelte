@@ -1,7 +1,9 @@
 <script lang="ts">
   import Header from '~components/Modal/Settings/Header.svelte';
+  import Translation from '~components/Translation';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { session } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
 
   // The name of the git tag, for example v2.0.0
   const releaseTag = import.meta.env.VERSION;
@@ -21,20 +23,16 @@
 
 <Header text="Flood Transmission" />
 <p>
-  Flood for Transmission is an alternative Web UI for Transmission. It's a
-  frontend web app that doesn't require any extra service running to communicate
-  with Transmission. Even though it's a work-in-progress, it's definitely good
-  enough to use.
+  {t('settings.about.introduction')}
 </p>
 <p>
-  Flood for Transmission is a clone of
-  <a href="https://github.com/Flood-UI/flood" target="_blank">Flood</a>, which
-  is originally built for rTorrent. All design and feature credit goes out to
-  the creators of that. The code however is not a copy at all, it's been built
-  from the ground up to make it work with Transmission.
+  {#snippet floodLink(text: string)}
+    <a href="https://github.com/Flood-UI/flood" target="_blank">{text}</a>
+  {/snippet}
+  <Translation key="settings.about.origin" tags={{ link: floodLink }} />
 </p>
 
-<Header text="Version" />
+<Header text={t('settings.about.version')} />
 <p>
   Flood for Transmission:
   {#if releaseTag}
@@ -45,7 +43,7 @@
       {releaseTag.replace(/^v/, '')}
     </a>
   {:else}
-    Development build
+    {t('settings.about.developmentBuild')}
   {/if}
   {#if transmissionVersion}
     <br />
@@ -53,15 +51,17 @@
   {/if}
 </p>
 
-<Header text="Feedback" />
+<Header text={t('settings.about.feedback')} />
 <p>
-  If you have a specific issue or bug, please file a
-  <a
-    href="https://github.com/johman10/flood-for-transmission/issues/new"
-    target="_blank"
-  >
-    GitHub issue
-  </a>. Also feel free to bring up feature requests that way.
+  {#snippet issueLink(text: string)}
+    <a
+      href="https://github.com/johman10/flood-for-transmission/issues/new"
+      target="_blank"
+    >
+      {text}
+    </a>
+  {/snippet}
+  <Translation key="settings.about.feedbackText" tags={{ link: issueLink }} />
 </p>
 
 <style>

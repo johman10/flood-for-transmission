@@ -8,7 +8,8 @@ const renderForm = async () => {
   const result = await renderComponent(
     () => import('~components/Modal/Settings/SettingsForm.svelte'),
     {
-      name: 'speed',
+      savedKey: 'settings.speed.saved',
+      savingFailedKey: 'settings.speed.savingFailed',
       onsubmit: () =>
         new Promise<void>((resolve, reject) => {
           submits.push({ resolve, reject });
@@ -73,7 +74,7 @@ test('names the right settings when another page is open by then', async () => {
   const { getAlerts, setProps, save, submits } = await renderForm();
 
   await save();
-  setProps({ name: 'network' });
+  setProps({ savedKey: 'settings.network.saved' });
   submits[0].resolve();
   await passTime();
 

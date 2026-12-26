@@ -2,24 +2,24 @@
   import ActionForm from '~components/Modal/ActionForm.svelte';
   import { resetOptions } from '~helpers/optionHelper';
   import { alerts } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
 
   const handleSubmit = () => {
     resetOptions();
-    alerts.add('Successfully reset the interface settings');
+    alerts.add(t('resetInterface.succeeded'));
   };
 </script>
 
 <ActionForm
-  title="Reset interface settings"
-  submitLabel="Reset settings"
-  errorMessage="Failed to reset the interface settings"
+  title={t('resetInterface.title')}
+  submitLabel={t('resetInterface.submit')}
+  errorMessage={t('resetInterface.failed')}
   onsubmit={handleSubmit}
 >
   <p>
-    Are you sure you want to reset the interface settings for this browser? This
-    includes your columns, sorting and common paths.
+    {t('resetInterface.question')}
   </p>
-  <p>Your torrents and the settings of Transmission stay the same.</p>
+  <p>{t('resetInterface.unaffected')}</p>
 </ActionForm>
 
 <style>

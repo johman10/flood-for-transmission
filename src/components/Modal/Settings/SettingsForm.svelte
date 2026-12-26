@@ -3,16 +3,19 @@
   import type { EventHandler } from 'svelte/elements';
   import Button from '~components/Button';
   import { alerts, modals } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
+  import type { TranslationKey } from '~types/translations';
 
   type Props = {
-    // Used in the messages, for example "speed"
-    name: string;
+    // Keys, so that the text is in the language that is just saved
+    savedKey: TranslationKey;
+    savingFailedKey: TranslationKey;
     // Saves the settings, throws when that fails
     onsubmit: () => void | Promise<void>;
     children: Snippet;
   };
 
-  let { name, onsubmit, children }: Props = $props();
+  let { savedKey, savingFailedKey, onsubmit, children }: Props = $props();
 
   let submitting = $state(false);
 
@@ -23,17 +26,14 @@
     if (submitting) return;
 
     // The props are gone when another page is opened in the meantime
-    const settingsName = name;
+    const keys = { savedKey, savingFailedKey };
     submitting = true;
     try {
       await onsubmit();
-      alerts.add(`Successfully saved ${settingsName} settings`);
+      alerts.add(t(keys.savedKey));
     } catch (error) {
       console.error(error);
-      alerts.add(
-        `Failed saving ${settingsName} settings, please try again`,
-        'negative'
-      );
+      alerts.add(t(keys.savingFailedKey), 'negative');
     } finally {
       submitting = false;
     }
@@ -44,9 +44,11 @@
   {@render children()}
 
   <div class="buttons">
-    <Button priority="tertiary" onclick={modals.close}>Cancel</Button>
+    <Button priority="tertiary" onclick={modals.close}>
+      {t('common.cancel')}
+    </Button>
     <Button type="submit" priority="primary" loading={submitting}>
-      Save settings
+      {t('settings.save')}
     </Button>
   </div>
 </form>

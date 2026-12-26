@@ -4,6 +4,7 @@
   import Input from '~components/Input';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { minutesToTime, timeToMinutes } from '~helpers/timeHelper';
+  import { t } from '~helpers/translationHelper';
   import type { SettingsValues } from '~types/settings';
   import Header from '~components/Modal/Settings/Header.svelte';
   import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
@@ -29,12 +30,16 @@
     time ? timeToMinutes(time) : null;
 </script>
 
-<TransmissionSettingsForm name="speed" columns={COLUMNS}>
+<TransmissionSettingsForm
+  savedKey="settings.speed.saved"
+  savingFailedKey="settings.speed.savingFailed"
+  columns={COLUMNS}
+>
   {#snippet children(values: SettingsValues<Column>)}
-    <Header text="Speed Limits" />
+    <Header text={t('settings.speed.limits')} />
     <Checkbox
       bind:checked={values[SESSION_COLUMN.SPEED_LIMIT_UP_ENABLED]}
-      label="Upload (kB/s)"
+      label={t('settings.speed.upload')}
     />
     <Input
       bind:value={values[SESSION_COLUMN.SPEED_LIMIT_UP]}
@@ -44,7 +49,7 @@
 
     <Checkbox
       bind:checked={values[SESSION_COLUMN.SPEED_LIMIT_DOWN_ENABLED]}
-      label="Download (kB/s)"
+      label={t('settings.speed.download')}
     />
     <Input
       bind:value={values[SESSION_COLUMN.SPEED_LIMIT_DOWN]}
@@ -52,32 +57,32 @@
       required={values[SESSION_COLUMN.SPEED_LIMIT_DOWN_ENABLED]}
     />
 
-    <Header text="Alternative Speed Limits" />
+    <Header text={t('settings.speed.alternativeLimits')} />
     <Checkbox
       bind:checked={values[SESSION_COLUMN.ALT_SPEED_ENABLED]}
-      label="Alternative speeds enabled"
+      label={t('settings.speed.alternativeEnabled')}
     />
     <!-- Always required, because these can be enabled from the panel too -->
     <Input
       bind:value={values[SESSION_COLUMN.ALT_SPEED_UP]}
-      label="Upload (kB/s)"
+      label={t('settings.speed.upload')}
       type="number"
       required
     />
     <Input
       bind:value={values[SESSION_COLUMN.ALT_SPEED_DOWN]}
-      label="Download (kB/s)"
+      label={t('settings.speed.download')}
       type="number"
       required
     />
 
     <Checkbox
       bind:checked={values[SESSION_COLUMN.ALT_SPEED_TIME_ENABLED]}
-      label="Scheduled Times"
+      label={t('settings.speed.scheduled')}
     />
     <DayPicker
       bind:value={values[SESSION_COLUMN.ALT_SPEED_TIME_DAY]}
-      label="Days"
+      label={t('settings.speed.days')}
       required={values[SESSION_COLUMN.ALT_SPEED_TIME_ENABLED]}
     />
     <Input
@@ -86,7 +91,7 @@
         (time: string | null) =>
           (values[SESSION_COLUMN.ALT_SPEED_TIME_BEGIN] = toMinutes(time))
       }
-      label="From"
+      label={t('settings.speed.from')}
       type="time"
       required={values[SESSION_COLUMN.ALT_SPEED_TIME_ENABLED]}
     />
@@ -96,7 +101,7 @@
         (time: string | null) =>
           (values[SESSION_COLUMN.ALT_SPEED_TIME_END] = toMinutes(time))
       }
-      label="To"
+      label={t('settings.speed.to')}
       type="time"
       required={values[SESSION_COLUMN.ALT_SPEED_TIME_ENABLED]}
     />

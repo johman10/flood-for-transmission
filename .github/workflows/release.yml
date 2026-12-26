@@ -3,10 +3,6 @@ name: Release
 # Makes a draft, see docs/releasing.md
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: Only for the first release with this workflow, for example v2.0.0. Leave it empty to work it out from the commits.
-        required: false
 
 permissions:
   contents: write
@@ -42,10 +38,8 @@ jobs:
 
       # Every later step can use $VERSION, including the build
       - name: Work out the version
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          version="${INPUT_VERSION:-$(npx git-cliff --offline --unreleased --bumped-version)}"
+          version="$(npx git-cliff --offline --unreleased --bumped-version)"
           if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::'$version' is not a version like v2.0.0."
             exit 1

@@ -15,6 +15,7 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
     - `attachments` - Any Svelte attachments
     - `constants` - A reference of strings that are hardcoded to help with maintaining
     - `stores` - All Svelte stores
+  - `locales` - The translations, with a JSON file per language
   - `style` - Global styles, which end up in the same stylesheet as those of the components
   - `main.ts` - The entry point for the Svelte code
 - `test` - The setup and fakes that tests share, imported with `~test/`. The tests themselves are in `src`
@@ -29,6 +30,16 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
 - Test a component with `renderComponent()` from `test/component.ts`. Find elements like a user does, by their label, text or role. Add an accessible name when there is none, instead of looking for a class.
 - Stores and `configHelper` do their work on import. Import them inside a test, with `await import()`, to start fresh.
 - jsdom has no layout, drag and drop, popovers, animations or clipboard. Don't fake positions, sizes or dragging, check those by hand.
+
+## Text
+
+All text of the interface is in `src/locales/en.json`, including labels for screen readers. Add new text there and show it with `t()` from `translationHelper`, or with the `Translation` component when a part of the sentence is a link or has its own style.
+
+- Every sentence is one translation. Never build a sentence from translated parts, or change the case of a part.
+- Call `t()` when the text is shown, not once on import. Constants contain the key instead.
+- Write keys in full, so that they can be found by searching. Remove a translation when it's no longer used.
+- `timeHelper` formats durations and days in the right language, these don't need a translation.
+- Errors from Transmission, messages in the console, names in `config.json` and names such as "Flood for Transmission" stay out of the file.
 
 ## Adding or changing an option
 

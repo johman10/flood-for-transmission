@@ -70,8 +70,16 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
   - Type: String e.g. `"auto"` or `"enabled"` or `"disabled"`
 - `"SWITCH_COLORS"`
   - Type: Boolean e.g. `true` or `false`
-- `"NOTATION_24H"`
-  - Type: Boolean e.g. `true` or `false`
+- `"DATE_FORMAT"`
+  - Type: String e.g. `"auto"` or `"DD-MM-YYYY"`
+  - Comments:
+    - The possible formats are: `YYYY-MM-DD`, `YYYY/MM/DD`, `DD-MM-YYYY`, `DD/MM/YYYY`, `DD.MM.YYYY` and `MM/DD/YYYY`
+    - With `auto`, dates follow the language and region of the browser, not `LANGUAGE`
+- `"TIME_FORMAT"`
+  - Type: String e.g. `"auto"` or `"24h"` (15:04) or `"12h"` (03:04 p.m.)
+  - Comments:
+    - With `auto`, times follow the language and region of the browser, not `LANGUAGE`
+    - This replaces `NOTATION_24H`, which still works when `TIME_FORMAT` is left out. Use `"24h"` instead of `true` and `"12h"` instead of `false`
 - `"WRAP_HEADER"`
   - Type: Boolean e.g. `true` or `false`
 - `"COMMON_PATH"`

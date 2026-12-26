@@ -38,7 +38,7 @@ The example is a switch called `SHOW_DISK_USAGE`.
 
 People keep their `config.json` and stored choices when they update, so both must keep working:
 
-- Don't rename an option or its storage key.
+- To replace an option, keep reading its old name in `config.json` and move the stored choice to the new key. `TIME_FORMAT` does this for `NOTATION_24H`, see `getTimeFormat` in `src/helpers/configHelper.ts` and `migrate` in `src/helpers/stores/timeFormat.svelte.ts`.
 - When the format of a value changes, keep accepting the old one. `getConfigColumns` and `getStoredColumns` in `src/helpers/columnHelper.ts` show how.
 
 ## Checking it

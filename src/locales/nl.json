@@ -284,8 +284,6 @@
       "switchSpeedColors": "Kleuren van snelheden omwisselen",
       "switchSpeedColorsHint": "Dit wisselt de kleuren van upload en download om. Standaard is groen voor download en blauw voor upload.",
       "format": "Weergave",
-      "notation24h": "24-uursnotatie",
-      "notation24hHint": "Toont tijden met 24 uur als dit aan staat, en met 12 uur als het uit staat",
       "wrapHeaders": "Lange kolomkoppen over meerdere regels tonen",
       "wrapHeadersHint": "Anders wordt lange tekst afgekapt",
       "paths": "Veelgebruikte paden",

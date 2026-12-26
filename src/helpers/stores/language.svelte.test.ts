@@ -122,6 +122,27 @@ test('shows a missing translation in English', async () => {
   expect(t('trackers.seeds', { count: 2 })).toBe('2 seeds');
 });
 
+test('treats an empty translation as a missing one', async () => {
+  setDutchResponse(() =>
+    Response.json({
+      common: { cancel: '' },
+      trackers: {
+        seeds_one: '',
+        seeds_other: '{{count}} zaden',
+        leechers_one: '{{count}} zuiger',
+        leechers_other: '',
+      },
+    })
+  );
+  window.localStorage.setItem('language', '"nl"');
+  const { t } = await load();
+
+  expect(t('common.cancel')).toBe('Cancel');
+  expect(t('trackers.seeds', { count: 1 })).toBe('1 zaden');
+  expect(t('trackers.leechers', { count: 1 })).toBe('1 zuiger');
+  expect(t('trackers.leechers', { count: 2 })).toBe('2 leechers');
+});
+
 test('downloads a language once', async () => {
   const { language } = await load();
   await language.load('nl');

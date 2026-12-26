@@ -10,6 +10,10 @@ Flood for Transmission is a clone of [Flood](https://github.com/Flood-UI/flood),
 
 If you have a specific issue or bug, please file a [Github issue](https://github.com/johman10/flood-for-transmission/issues/new). Also feel free to bring up feature requests that way.
 
+#### Translations
+
+Do you want to use Flood for Transmission in your own language, or improve a translation? You can do that on [Weblate](https://hosted.weblate.org/engage/flood-for-transmission/), in your browser. People can choose a language once at least 90% of it is translated.
+
 #### Other P2P clients
 
 This project does not aim to support anything else than Transmission. If you're looking for other P2P client support check out [Flood by jesec](https://github.com/jesec/flood).

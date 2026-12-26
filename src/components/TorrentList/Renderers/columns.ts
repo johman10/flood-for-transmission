@@ -15,10 +15,11 @@ import {
   UI_COLUMN,
   type UiColumnId,
 } from '~helpers/constants/columns';
-import { STATUSES } from '~helpers/constants/statuses';
+import { STATUS_TRANSLATIONS, STATUSES } from '~helpers/constants/statuses';
 import { getProgress } from '~helpers/progressHelper';
 import { formatRatio } from '~helpers/ratioHelper';
 import { getHighestPeerCount, getTrackerDomains } from '~helpers/trackerHelper';
+import { t } from '~helpers/translationHelper';
 import type { SessionUnits, Torrent } from '~types/transmission';
 
 type CellContext = {
@@ -134,8 +135,8 @@ export const CELLS: Record<UiColumnId, Cell> = {
     value: torrent[TRANSMISSION_COLUMN.SEEDING_TO],
     connected: torrent[TRANSMISSION_COLUMN.PEERS_CONNECTED],
   })),
-  [UI_COLUMN.STATUS.id]: textCell(
-    (torrent) => STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]]
+  [UI_COLUMN.STATUS.id]: textCell((torrent) =>
+    t(STATUS_TRANSLATIONS[STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]]])
   ),
   [UI_COLUMN.TOTAL_LEECHERS.id]: textCell(
     (torrent) =>

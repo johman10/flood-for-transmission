@@ -73,6 +73,7 @@
   } from '~helpers/stores';
   import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
   import { formatDuration } from '~helpers/timeHelper';
+  import { t } from '~helpers/translationHelper';
 
   const torrentDetails = getTorrentDetails();
 
@@ -98,11 +99,11 @@
   ] as const;
 
   const CUSTOM = 1;
-  const SEED_MODE_OPTIONS = [
-    { label: 'Global', value: 0 },
-    { label: 'Custom', value: CUSTOM },
-    { label: 'Unlimited', value: 2 },
-  ];
+  const seedModeOptions = $derived([
+    { label: t('torrentDetails.details.seedModeGlobal'), value: 0 },
+    { label: t('torrentDetails.details.seedModeCustom'), value: CUSTOM },
+    { label: t('torrentDetails.details.seedModeUnlimited'), value: 2 },
+  ]);
 
   const getServerValues = () =>
     Object.fromEntries(
@@ -192,9 +193,9 @@
 
     submitting = true;
     if (await save()) {
-      alerts.add('Successfully saved torrent config');
+      alerts.add(t('torrentDetails.details.saved'));
     } else {
-      alerts.add('Failed saving torrent config, please try again', 'negative');
+      alerts.add(t('torrentDetails.details.savingFailed'), 'negative');
     }
     submitting = false;
   };
@@ -209,7 +210,9 @@
     const missing = torrent[TRANSMISSION_COLUMN.LEFT_UNTIL_DONE];
     if (missing === 0) return '-';
     const available = torrent[TRANSMISSION_COLUMN.AVAILABLE] / missing;
-    return `${Math.floor(available * 100)}% of the missing data`;
+    return t('torrentDetails.details.availabilityValue', {
+      percentage: Math.floor(available * 100),
+    });
   });
 
   const size = $derived.by(() => {
@@ -217,7 +220,10 @@
     const selected = torrent[TRANSMISSION_COLUMN.SIZE];
     return selected === total
       ? formatSize(total)
-      : `${formatSize(selected)} selected of ${formatSize(total)}`;
+      : t('torrentDetails.details.selectedSize', {
+          selected: formatSize(selected),
+          total: formatSize(total),
+        });
   });
 
   const pieces = $derived.by(() => {
@@ -237,29 +243,29 @@
 
 <form onsubmit={handleSubmit} class="content">
   <div class="info">
-    <h1 class="header no-padding-top">General</h1>
+    <h1 class="header no-padding-top">{t('torrentDetails.details.general')}</h1>
 
     {#snippet added()}
       <DateRenderer value={torrent[TRANSMISSION_COLUMN.ADDED]} />
     {/snippet}
-    {@render row('Added', added)}
+    {@render row(t('torrentDetails.details.added'), added)}
 
     {#snippet done()}
       <DateRenderer value={torrent[TRANSMISSION_COLUMN.DONE]} />
     {/snippet}
-    {@render row('Done', done)}
+    {@render row(t('torrentDetails.details.done'), done)}
 
     {#snippet activity()}
       <DateRenderer value={torrent[TRANSMISSION_COLUMN.ACTIVITY_DATE]} />
     {/snippet}
-    {@render row('Last activity', activity)}
+    {@render row(t('torrentDetails.details.lastActivity'), activity)}
 
     {@render row(
-      'Time downloading',
+      t('torrentDetails.details.timeDownloading'),
       formatDuration(torrent[TRANSMISSION_COLUMN.SECONDS_DOWNLOADING])
     )}
     {@render row(
-      'Time seeding',
+      t('torrentDetails.details.timeSeeding'),
       formatDuration(torrent[TRANSMISSION_COLUMN.SECONDS_SEEDING])
     )}
 
@@ -268,45 +274,57 @@
         <Badge>{label}</Badge>
       {/each}
     {/snippet}
-    {@render row('Labels', labels)}
+    {@render row(t('torrentDetails.details.labels'), labels)}
   </div>
 
   <div class="inputs">
     <div class="input-group">
       <InputPath
         bind:value={values[TRANSMISSION_COLUMN.DOWNLOAD_DIR]}
-        label="Download location"
+        label={t('torrentDetails.details.location')}
         required
       />
       <Checkbox
         bind:checked={moveData}
-        label="Move data"
-        hint="When the location changes. Disable this if you already moved the data yourself."
+        label={t('torrentDetails.details.moveData')}
+        hint={t('torrentDetails.details.moveDataHint')}
       />
     </div>
   </div>
 
   <div class="info">
-    <h1 class="header">Transfer</h1>
+    <h1 class="header">{t('torrentDetails.details.transfer')}</h1>
 
     {@render row(
-      'Download progress',
+      t('torrentDetails.details.progress'),
       `${Math.round(torrent[TRANSMISSION_COLUMN.DOWNLOAD_PROGRESS] * 10000) / 100}%`
     )}
-    {@render row('Availability', availability)}
+    {@render row(t('torrentDetails.details.availability'), availability)}
     {@render row(
-      'Downloaded',
+      t('torrentDetails.details.downloaded'),
       formatSize(torrent[TRANSMISSION_COLUMN.DOWNLOADED])
     )}
-    {@render row('Uploaded', formatSize(torrent[TRANSMISSION_COLUMN.UPLOADED]))}
-    {@render row('Corrupt', formatSize(torrent[TRANSMISSION_COLUMN.CORRUPT]))}
     {@render row(
-      'Downloading from',
-      `${torrent[TRANSMISSION_COLUMN.DOWNLOADING_FROM]} of ${torrent[TRANSMISSION_COLUMN.PEERS_CONNECTED]}`
+      t('torrentDetails.details.uploaded'),
+      formatSize(torrent[TRANSMISSION_COLUMN.UPLOADED])
     )}
     {@render row(
-      'Seeding to',
-      `${torrent[TRANSMISSION_COLUMN.SEEDING_TO]} of ${torrent[TRANSMISSION_COLUMN.PEERS_CONNECTED]}`
+      t('torrentDetails.details.corrupt'),
+      formatSize(torrent[TRANSMISSION_COLUMN.CORRUPT])
+    )}
+    {@render row(
+      t('torrentDetails.details.downloadingFrom'),
+      t('torrentDetails.details.connections', {
+        active: torrent[TRANSMISSION_COLUMN.DOWNLOADING_FROM],
+        connected: torrent[TRANSMISSION_COLUMN.PEERS_CONNECTED],
+      })
+    )}
+    {@render row(
+      t('torrentDetails.details.seedingTo'),
+      t('torrentDetails.details.connections', {
+        active: torrent[TRANSMISSION_COLUMN.SEEDING_TO],
+        connected: torrent[TRANSMISSION_COLUMN.PEERS_CONNECTED],
+      })
     )}
   </div>
 
@@ -314,7 +332,7 @@
     <div class="input-group">
       <Checkbox
         bind:checked={values[TRANSMISSION_COLUMN.DOWNLOAD_LIMIT_ENABLED]}
-        label="Download limit (kB/s)"
+        label={t('torrentDetails.details.downloadLimit')}
       />
       <Input
         bind:value={values[TRANSMISSION_COLUMN.DOWNLOAD_LIMIT]}
@@ -326,7 +344,7 @@
     <div class="input-group">
       <Checkbox
         bind:checked={values[TRANSMISSION_COLUMN.UPLOAD_LIMIT_ENABLED]}
-        label="Upload limit (kB/s)"
+        label={t('torrentDetails.details.uploadLimit')}
       />
       <Input
         bind:value={values[TRANSMISSION_COLUMN.UPLOAD_LIMIT]}
@@ -338,16 +356,16 @@
     <div class="input-group">
       <Checkbox
         bind:checked={values[TRANSMISSION_COLUMN.HONORS_SESSION_LIMITS]}
-        label="Honor session limits"
-        hint="Ignores the global session limit if disabled"
+        label={t('torrentDetails.details.honorSessionLimits')}
+        hint={t('torrentDetails.details.honorSessionLimitsHint')}
       />
     </div>
 
     <div class="input-group">
       <Checkbox
         bind:checked={values[TRANSMISSION_COLUMN.SEQUENTIAL_DOWNLOAD]}
-        label="Download pieces in order"
-        hint="Download file pieces from start to end instead of at random"
+        label={t('torrentDetails.details.sequential')}
+        hint={t('torrentDetails.details.sequentialHint')}
       />
     </div>
 
@@ -355,7 +373,7 @@
       <Input
         bind:value={values[TRANSMISSION_COLUMN.PEER_LIMIT]}
         type="number"
-        label="Maximum amount of peers"
+        label={t('torrentDetails.details.maxPeers')}
         max={MAX_PEER_LIMIT}
         required
       />
@@ -365,22 +383,22 @@
       <Input
         bind:value={values[TRANSMISSION_COLUMN.QUEUE_POSITION]}
         type="number"
-        label="Queue position"
+        label={t('torrentDetails.details.queuePosition')}
         required
       />
     </div>
 
     <div class="input-group">
       <Select
-        options={SEED_MODE_OPTIONS}
+        options={seedModeOptions}
         bind:value={values[TRANSMISSION_COLUMN.SEED_IDLE_MODE]}
         direction="below"
-        label="Seed idle mode"
+        label={t('torrentDetails.details.seedIdleMode')}
       />
       <Input
         bind:value={values[TRANSMISSION_COLUMN.SEED_IDLE_LIMIT]}
         type="number"
-        label="Seed idle limit (min)"
+        label={t('torrentDetails.details.seedIdleLimit')}
         max={MAX_IDLE_MINUTES}
         disabled={values[TRANSMISSION_COLUMN.SEED_IDLE_MODE] !== CUSTOM}
         required
@@ -389,15 +407,15 @@
 
     <div class="input-group">
       <Select
-        options={SEED_MODE_OPTIONS}
+        options={seedModeOptions}
         bind:value={values[TRANSMISSION_COLUMN.SEED_RATIO_MODE]}
         direction="below"
-        label="Seed ratio mode"
+        label={t('torrentDetails.details.seedRatioMode')}
       />
       <Input
         bind:value={values[TRANSMISSION_COLUMN.SEED_RATIO_LIMIT]}
         type="number"
-        label="Seed ratio limit"
+        label={t('torrentDetails.details.seedRatioLimit')}
         step="0.01"
         disabled={values[TRANSMISSION_COLUMN.SEED_RATIO_MODE] !== CUSTOM}
         required
@@ -406,17 +424,26 @@
   </div>
 
   <div class="info">
-    <h1 class="header">Torrent</h1>
+    <h1 class="header">{t('torrentDetails.details.torrent')}</h1>
 
-    {@render row('Comment', torrent[TRANSMISSION_COLUMN.COMMENT])}
-    {@render row('Created by', torrent[TRANSMISSION_COLUMN.CREATOR])}
+    {@render row(
+      t('torrentDetails.details.comment'),
+      torrent[TRANSMISSION_COLUMN.COMMENT]
+    )}
+    {@render row(
+      t('torrentDetails.details.createdBy'),
+      torrent[TRANSMISSION_COLUMN.CREATOR]
+    )}
 
     {#snippet created()}
       <DateRenderer value={torrent[TRANSMISSION_COLUMN.CREATED]} />
     {/snippet}
-    {@render row('Creation Date', created)}
+    {@render row(t('torrentDetails.details.creationDate'), created)}
 
-    {@render row('Hash', torrent[TRANSMISSION_COLUMN.HASH])}
+    {@render row(
+      t('torrentDetails.details.hash'),
+      torrent[TRANSMISSION_COLUMN.HASH]
+    )}
 
     {#snippet magnetLink()}
       <button
@@ -424,27 +451,35 @@
         class="link"
         onclick={() => torrents.copyMagnetLinks([torrent.id])}
       >
-        Copy magnet link
+        {t('torrentDetails.details.copyMagnetLink')}
       </button>
     {/snippet}
-    {@render row('Magnet link', magnetLink)}
+    {@render row(t('torrentDetails.details.magnetLink'), magnetLink)}
 
-    {@render row('Size', size)}
-    {@render row('Files', torrent[TRANSMISSION_COLUMN.FILE_COUNT])}
-    {@render row('Pieces', pieces)}
+    {@render row(t('torrentDetails.details.size'), size)}
+    {@render row(
+      t('torrentDetails.details.files'),
+      torrent[TRANSMISSION_COLUMN.FILE_COUNT]
+    )}
+    {@render row(t('torrentDetails.details.pieces'), pieces)}
 
     {#snippet isPrivate()}
       <BooleanRenderer value={torrent[TRANSMISSION_COLUMN.PRIVATE]} />
     {/snippet}
-    {@render row('Private', isPrivate)}
+    {@render row(t('torrentDetails.details.private'), isPrivate)}
 
-    {@render row('Error text', torrent[TRANSMISSION_COLUMN.ERROR_STRING])}
+    {@render row(
+      t('torrentDetails.details.errorText'),
+      torrent[TRANSMISSION_COLUMN.ERROR_STRING]
+    )}
   </div>
 
   <div class="buttons">
-    <Button priority="tertiary" onclick={reset}>Reset</Button>
+    <Button priority="tertiary" onclick={reset}>
+      {t('torrentDetails.details.reset')}
+    </Button>
     <Button type="submit" priority="primary" loading={submitting}>
-      Save config
+      {t('torrentDetails.details.save')}
     </Button>
   </div>
 </form>

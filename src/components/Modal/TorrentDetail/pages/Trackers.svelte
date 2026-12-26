@@ -15,6 +15,7 @@
     getTrackerList,
     getTrackerStatus,
   } from '~helpers/trackerHelper';
+  import { t } from '~helpers/translationHelper';
   import type { TorrentTracker } from '~types/transmission';
 
   const torrentDetails = getTorrentDetails();
@@ -39,7 +40,8 @@
     saving = true;
     const succeeded = await torrentDetails.setTrackers(trackers);
     saving = false;
-    if (!succeeded) alerts.add('Failed to save the trackers', 'negative');
+    if (!succeeded)
+      alerts.add(t('torrentDetails.trackers.savingFailed'), 'negative');
     return succeeded;
   };
 
@@ -81,17 +83,16 @@
     )}
     <ActionBarView
       selectedCount={selectedTrackers.size}
-      itemName="tracker"
-      itemNamePlural="trackers"
+      selectedKey="torrentDetails.trackers.selected"
     >
       <table>
         <thead>
           <tr>
             <th class="main">
-              <span>Trackers</span>
+              <span>{t('torrentDetails.trackers.title')}</span>
               <Badge>{trackers.length}</Badge>
             </th>
-            <th>TIER</th>
+            <th>{t('torrentDetails.trackers.tier')}</th>
           </tr>
         </thead>
         <tbody>
@@ -131,11 +132,13 @@
             bind:value={newTracker}
             name="tracker"
             type="url"
-            placeholder="Tracker announce URL"
+            placeholder={t('torrentDetails.trackers.urlPlaceholder')}
             validate={(value: string) => getNewTrackerError(value, trackers)}
             required
           />
-          <Button type="submit" loading={saving}>Add tracker</Button>
+          <Button type="submit" loading={saving}>
+            {t('torrentDetails.trackers.add')}
+          </Button>
         </form>
       {/snippet}
 
@@ -145,7 +148,7 @@
           disabled={saving}
           onclick={() => removeSelected(trackers)}
         >
-          Remove selected
+          {t('torrentDetails.trackers.removeSelected')}
         </Button>
       {/snippet}
     </ActionBarView>

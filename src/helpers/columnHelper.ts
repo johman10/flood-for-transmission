@@ -21,11 +21,11 @@ const getDefaultWidth = (label: string): number =>
   DEFAULT_COLUMN_WIDTH;
 
 const createColumn = (
-  { id, label }: UiColumnDefinition,
+  { id, configName }: UiColumnDefinition,
   { width, enabled }: { width?: unknown; enabled: boolean }
 ): UiColumn => ({
   id,
-  width: isNumber(width) ? width : getDefaultWidth(label),
+  width: isNumber(width) ? width : getDefaultWidth(configName),
   enabled,
 });
 
@@ -44,7 +44,7 @@ const getConfigColumn = (entry: unknown): UiColumn | undefined => {
   // Only a name is enough when the defaults are fine
   const options = isString(entry) ? { label: entry } : entry;
   const { label, width, enabled } = isRecord(options) ? options : {};
-  const definition = UI_COLUMNS.find((column) => column.label === label);
+  const definition = UI_COLUMNS.find((column) => column.configName === label);
   if (!definition) {
     console.warn(
       `COLUMNS in config.json has an unknown column: ${JSON.stringify(entry)}`
@@ -53,11 +53,13 @@ const getConfigColumn = (entry: unknown): UiColumn | undefined => {
   }
 
   if (width !== undefined && !isNumber(width)) {
-    console.warn(`The width of ${definition.label} in config.json is invalid`);
+    console.warn(
+      `The width of ${definition.configName} in config.json is invalid`
+    );
   }
   if (enabled !== undefined && !isBoolean(enabled)) {
     console.warn(
-      `"enabled" of ${definition.label} in config.json is invalid, it should be true or false`
+      `"enabled" of ${definition.configName} in config.json is invalid, it should be true or false`
     );
   }
   return createColumn(definition, {

@@ -6,6 +6,7 @@
     getFileAddBody,
     areAllFilesValid,
   } from '~helpers/fileHelper';
+  import { t } from '~helpers/translationHelper';
   import Icon from '~components/Icon';
 
   const ACCEPT_LIST = ['.torrent', 'application/x-bittorrent'];
@@ -54,10 +55,7 @@
     if (!files.length) return;
 
     if (!areAllFilesValid(files, ACCEPT_LIST)) {
-      alerts.add(
-        'Seems like some of the dropped files are invalid, try again with valid .torrent files',
-        'negative'
-      );
+      alerts.add(t('torrentList.invalidDrop'), 'negative');
       return;
     }
 
@@ -75,7 +73,7 @@
       await addTorrents(await getFileAddBody(files, start, destination));
     } catch (error) {
       console.error(error);
-      alerts.add('Failed to add some torrent, please try again', 'negative');
+      alerts.add(t('common.addingFailed'), 'negative');
     }
   };
 </script>
@@ -91,7 +89,7 @@
   <div class="dropzone">
     <div class="dropzone-content">
       <Icon name="Files" />
-      Drop here to add them to Transmission.
+      {t('torrentList.drop')}
     </div>
   </div>
 {/if}

@@ -1,13 +1,5 @@
 import { expect, test } from 'vitest';
-import { countTorrents, getNameError } from '~helpers/torrentHelper';
-
-test.each([
-  [0, '0 torrents'],
-  [1, '1 torrent'],
-  [2, '2 torrents'],
-])('counts %d', (count, text) => {
-  expect(countTorrents(count)).toBe(text);
-});
+import { getNameError } from '~helpers/torrentHelper';
 
 test.each(['', '.', '..', '/', 'folder/file'])('refuses "%s"', (name) => {
   expect(getNameError(name)).toBeTypeOf('string');

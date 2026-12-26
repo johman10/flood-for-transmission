@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Translation from '~components/Translation';
+
   type Props = {
     // Undefined for a moment after its column is enabled
     value: number | undefined;
@@ -8,9 +10,12 @@
   let { value = 0, connected = 0 }: Props = $props();
 </script>
 
-{value}
-<em>of</em>
-{connected}
+{#snippet small(text: string)}<em>{text}</em>{/snippet}
+<Translation
+  key="torrentList.connections"
+  values={{ active: value, connected }}
+  tags={{ small }}
+/>
 
 <style>
   em {

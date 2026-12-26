@@ -1,3 +1,4 @@
+import type { TranslationKey } from '~types/translations';
 import type { SessionColumn } from '~types/transmission';
 
 export const TRANSMISSION_COLUMN = {
@@ -135,116 +136,147 @@ export const SESSION_STATS_CUMULATIVE_STATS = 'cumulative_stats';
 export const SESSION_STATS_TOTAL_UPLOAD = 'uploaded_bytes';
 export const SESSION_STATS_TOTAL_DOWNLOAD = 'downloaded_bytes';
 
+// The name in config.json never changes, people see the translation
 export const UI_COLUMN = {
   ACTIVITY: {
-    label: 'Activity',
+    configName: 'Activity',
+    translation: 'columns.activity',
     id: 26,
   },
   ADDED: {
-    label: 'Added',
+    configName: 'Added',
+    translation: 'columns.added',
     id: 1,
   },
   BASE_PATH: {
-    label: 'Base Path',
+    configName: 'Base Path',
+    translation: 'columns.basePath',
     id: 2,
   },
   COMMENT: {
-    label: 'Comment',
+    configName: 'Comment',
+    translation: 'columns.comment',
     id: 3,
   },
   CREATION_DATE: {
-    label: 'Creation Date',
+    configName: 'Creation Date',
+    translation: 'columns.creationDate',
     id: 4,
   },
   DONE: {
-    label: 'Done',
+    configName: 'Done',
+    translation: 'columns.done',
     id: 5,
   },
   DOWNLOAD_SPEED: {
-    label: 'Download Speed',
+    configName: 'Download Speed',
+    translation: 'columns.downloadSpeed',
     id: 6,
   },
   DOWNLOADED: {
-    label: 'Downloaded',
+    configName: 'Downloaded',
+    translation: 'columns.downloaded',
     id: 7,
   },
   ERROR: {
-    label: 'Error',
+    configName: 'Error',
+    translation: 'columns.error',
     id: 8,
   },
   ETA: {
-    label: 'ETA',
+    configName: 'ETA',
+    translation: 'columns.eta',
     id: 9,
   },
   FILE_SIZE: {
-    label: 'File Size',
+    configName: 'File Size',
+    translation: 'columns.fileSize',
     id: 10,
   },
   HASH: {
-    label: 'Hash',
+    configName: 'Hash',
+    translation: 'columns.hash',
     id: 11,
   },
   LABELS: {
-    label: 'Labels',
+    configName: 'Labels',
+    translation: 'columns.labels',
     id: 12,
   },
   NAME: {
-    label: 'Name',
+    configName: 'Name',
+    translation: 'columns.name',
     id: 13,
   },
   PEERS: {
-    label: 'Downloading from',
+    configName: 'Downloading from',
+    translation: 'columns.peers',
     id: 14,
   },
   PERCENT_COMPLETE: {
-    label: 'Percent Complete',
+    configName: 'Percent Complete',
+    translation: 'columns.percentComplete',
     id: 27,
   },
   PROGRESS_BAR: {
-    label: 'Progress',
+    configName: 'Progress',
+    translation: 'columns.progressBar',
     id: 15,
   },
   PRIVATE: {
-    label: 'Private',
+    configName: 'Private',
+    translation: 'columns.private',
     id: 16,
   },
   QUEUE_POSITION: {
-    label: 'Queue Position',
+    configName: 'Queue Position',
+    translation: 'columns.queuePosition',
     id: 17,
   },
   RATIO: {
-    label: 'Ratio',
+    configName: 'Ratio',
+    translation: 'columns.ratio',
     id: 18,
   },
   SEEDS: {
-    label: 'Seeding to',
+    configName: 'Seeding to',
+    translation: 'columns.seeds',
     id: 19,
   },
   STATUS: {
-    label: 'Status',
+    configName: 'Status',
+    translation: 'columns.status',
     id: 20,
   },
   TOTAL_LEECHERS: {
-    label: 'Total Leechers',
+    configName: 'Total Leechers',
+    translation: 'columns.totalLeechers',
     id: 24,
   },
   TOTAL_SEEDERS: {
-    label: 'Total Seeders',
+    configName: 'Total Seeders',
+    translation: 'columns.totalSeeders',
     id: 25,
   },
   TRACKERS: {
-    label: 'Trackers',
+    configName: 'Trackers',
+    translation: 'columns.trackers',
     id: 21,
   },
   UPLOAD_SPEED: {
-    label: 'Upload Speed',
+    configName: 'Upload Speed',
+    translation: 'columns.uploadSpeed',
     id: 22,
   },
   UPLOADED: {
-    label: 'Uploaded',
+    configName: 'Uploaded',
+    translation: 'columns.uploaded',
     id: 23,
   },
-} as const;
+} as const satisfies Record<
+  string,
+  { configName: string; translation: TranslationKey; id: number }
+>;
 
 export type UiColumnDefinition = (typeof UI_COLUMN)[keyof typeof UI_COLUMN];
 export type UiColumnId = UiColumnDefinition['id'];

@@ -1,11 +1,12 @@
 import type { FilePriority } from '~types/priority';
+import type { TranslationKey } from '~types/translations';
 import type { Priority, TorrentFileStats } from '~types/transmission';
 
-export const PRIORITY_LABELS: Record<FilePriority, string> = {
-  unwanted: "Don't download",
-  [-1]: 'Low',
-  0: 'Normal',
-  1: 'High',
+export const PRIORITY_TRANSLATIONS: Record<FilePriority, TranslationKey> = {
+  unwanted: 'priorities.unwanted',
+  [-1]: 'priorities.low',
+  0: 'priorities.normal',
+  1: 'priorities.high',
 };
 
 const NEXT_PRIORITY: Record<Priority, Priority> = {

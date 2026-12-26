@@ -4,6 +4,7 @@
   import type { TransmissionColumn } from '~helpers/constants/columns';
   import { getTorrentDetails } from '~helpers/stores';
   import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
+  import { t } from '~helpers/translationHelper';
   import type { Torrent } from '~types/transmission';
 
   const torrentDetails = getTorrentDetails();
@@ -27,7 +28,7 @@
 {:else}
   <div class="placeholder">
     {#if torrentDetails.loadingFailed}
-      The torrent couldn't be loaded, trying again…
+      {t('common.loadingTorrentFailed')}
     {:else}
       <Icon name="SpinnerIcon" />
     {/if}

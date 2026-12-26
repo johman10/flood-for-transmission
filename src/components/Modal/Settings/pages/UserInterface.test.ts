@@ -40,6 +40,26 @@ test('deleting data by default can be turned off again', async () => {
   expect(window.localStorage.getItem('deleteDataByDefault')).toBe('false');
 });
 
+test('can make dates and times automatic', async () => {
+  vi.setSystemTime(new Date(2026, 5, 1));
+  vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-GB');
+  const { dateFormat, timeFormat } = await loadStores();
+  const { getByRole, getByText, user } = await renderComponent(
+    () => import('~components/Modal/Settings/pages/UserInterface.svelte'),
+    {}
+  );
+
+  await user.click(getByRole('button', { name: '2026-12-31' }));
+  await user.click(getByText('Automatic (31/12/2026)'));
+  await user.click(getByRole('button', { name: '15:04' }));
+  await user.click(getByText('Automatic (15:04)'));
+  expect([dateFormat.value, timeFormat.value]).toEqual(['YYYY-MM-DD', '24h']);
+
+  await user.click(getByRole('button', { name: 'Save settings' }));
+  await passTime();
+  expect([dateFormat.value, timeFormat.value]).toEqual(['auto', 'auto']);
+});
+
 test('changes the language after saving', async () => {
   const { alerts, language } = await loadStores();
   const { getByText, getByRole, queryByText, user } = await renderComponent(
@@ -67,14 +87,15 @@ test('saves nothing when the language cannot be loaded', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   setDutchResponse(() => Promise.reject(new TypeError('Failed to fetch')));
   const { alerts, language } = await loadStores();
-  const { getByLabelText, getByRole, getByText, user } = await renderComponent(
+  const { getByRole, getByText, user } = await renderComponent(
     () => import('~components/Modal/Settings/pages/UserInterface.svelte'),
     {}
   );
 
   await user.click(getByRole('button', { name: 'English' }));
   await user.click(getByText('Nederlands'));
-  await user.click(getByLabelText('24-hour notation'));
+  await user.click(getByRole('button', { name: '15:04' }));
+  await user.click(getByText('03:04 p.m.'));
   await user.click(getByRole('button', { name: 'Save settings' }));
   await passTime();
   expect({ ...window.localStorage }).toEqual({});
@@ -89,6 +110,6 @@ test('saves nothing when the language cannot be loaded', async () => {
   expect(language.current.code).toBe('nl');
   expect(Object.keys(window.localStorage).sort()).toEqual([
     'language',
-    'timeConfig',
+    'timeFormat',
   ]);
 });

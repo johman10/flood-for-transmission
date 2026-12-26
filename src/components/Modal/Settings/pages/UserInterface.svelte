@@ -5,11 +5,13 @@
   import InputMultiple from '~components/InputMultiple';
   import Select from '~components/Select';
   import { orderable } from '~helpers/attachments';
+  import { DATE_FORMATS, TIME_FORMATS } from '~helpers/constants/dateFormats';
   import { LANGUAGES } from '~helpers/constants/languages';
   import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
   import {
     columns,
     darkMode,
+    dateFormat,
     deleteDataByDefault,
     diskUsage,
     language,
@@ -18,8 +20,9 @@
     sorting,
     switchSpeedColors,
     tableHeaderConfig,
-    timeConfig,
+    timeFormat,
   } from '~helpers/stores';
+  import { formatDate, formatTime } from '~helpers/timeHelper';
   import { t } from '~helpers/translationHelper';
   import Header from '~components/Modal/Settings/Header.svelte';
   import ResetInterface from '~components/Modal/Settings/ResetInterface.svelte';
@@ -35,11 +38,32 @@
     { label: t('settings.userInterface.darkModeDisabled'), value: 'disabled' },
   ] as const);
 
+  // Shows the difference between days and months, and between 12 and 24 hours
+  const exampleDate = new Date(new Date().getFullYear(), 11, 31, 15, 4);
+  const toFormatOption = <T,>(value: T, example: string) => ({
+    label:
+      value === 'auto'
+        ? t('settings.userInterface.automaticFormat', { example })
+        : example,
+    value,
+  });
+  const dateFormatOptions = $derived(
+    DATE_FORMATS.map((format) =>
+      toFormatOption(format, formatDate(exampleDate, format))
+    )
+  );
+  const timeFormatOptions = $derived(
+    TIME_FORMATS.map((format) =>
+      toFormatOption(format, formatTime(exampleDate, format))
+    )
+  );
+
   // Copies, because changes only apply after saving
   let newLanguage = $state(language.value);
   let newDarkMode = $state(darkMode.value);
   let newSwitchSpeedColors = $state(switchSpeedColors.value);
-  let newTimeConfig = $state(timeConfig.value);
+  let newDateFormat = $state(dateFormat.value);
+  let newTimeFormat = $state(timeFormat.value);
   let newTableHeaderConfig = $state(tableHeaderConfig.value);
   let newPaths = $state([...paths.value]);
   let newDiskUsage = $state(diskUsage.value);
@@ -59,7 +83,8 @@
     language.set(savedLanguage);
     darkMode.set(newDarkMode);
     switchSpeedColors.set(newSwitchSpeedColors);
-    timeConfig.set(newTimeConfig);
+    dateFormat.set(newDateFormat);
+    timeFormat.set(newTimeFormat);
     tableHeaderConfig.set(newTableHeaderConfig);
     paths.set(newPaths);
     diskUsage.set(newDiskUsage);
@@ -99,10 +124,17 @@
   />
 
   <Header text={t('settings.userInterface.format')} />
-  <Checkbox
-    label={t('settings.userInterface.notation24h')}
-    hint={t('settings.userInterface.notation24hHint')}
-    bind:checked={newTimeConfig}
+  <Select
+    options={dateFormatOptions}
+    bind:value={newDateFormat}
+    direction="below"
+    label={t('settings.userInterface.dateFormat')}
+  />
+  <Select
+    options={timeFormatOptions}
+    bind:value={newTimeFormat}
+    direction="below"
+    label={t('settings.userInterface.timeFormat')}
   />
   <Checkbox
     label={t('settings.userInterface.wrapHeaders')}

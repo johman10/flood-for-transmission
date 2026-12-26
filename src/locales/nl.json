@@ -4,7 +4,7 @@
     "tryAgain": "Opnieuw proberen",
     "loadingTorrentFailed": "De torrent kon niet worden geladen, nieuwe poging…",
     "loadingDestinationFailed": "De standaardlocatie kon niet worden geladen",
-    "addingFailed": "Een torrent kon niet worden toegevoegd, probeer het opnieuw",
+    "addingFailed": "Het toevoegen is mislukt, probeer het opnieuw",
     "absolutePath": "Dit moet een absoluut pad zijn."
   },
   "columns": {

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   formatDate,
   formatDuration,
+  formatTime,
   minutesToTime,
   relativeTime,
   timeToMinutes,
@@ -66,20 +67,42 @@ describe('formatDuration', () => {
   });
 });
 
-describe('formatDate', () => {
-  test.each([
-    [0, 5, '2026-03-04 00:05', '2026-03-04 12:05 a.m.'],
-    [9, 30, '2026-03-04 09:30', '2026-03-04 09:30 a.m.'],
-    [12, 0, '2026-03-04 12:00', '2026-03-04 12:00 p.m.'],
-    [23, 59, '2026-03-04 23:59', '2026-03-04 11:59 p.m.'],
-  ])('at %d:%d', (hours, minutes, notation24h, notation12h) => {
-    // In the local time zone, like the text
-    const date = new Date(2026, 2, 4, hours, minutes);
-    const timestamp = date.getTime() / SECOND;
+test.each([
+  ['YYYY-MM-DD', '2026-03-04'],
+  ['YYYY/MM/DD', '2026/03/04'],
+  ['DD-MM-YYYY', '04-03-2026'],
+  ['DD/MM/YYYY', '04/03/2026'],
+  ['DD.MM.YYYY', '04.03.2026'],
+  ['MM/DD/YYYY', '03/04/2026'],
+] as const)('formats a date as %s', (format, text) => {
+  expect(formatDate(new Date(2026, 2, 4), format)).toBe(text);
+});
 
-    expect(formatDate(timestamp, true)).toBe(notation24h);
-    expect(formatDate(timestamp, false)).toBe(notation12h);
-  });
+test.each([
+  [0, 5, '00:05', '12:05 a.m.'],
+  [9, 30, '09:30', '09:30 a.m.'],
+  [12, 0, '12:00', '12:00 p.m.'],
+  [23, 59, '23:59', '11:59 p.m.'],
+])('formats the time at %d:%d', (hours, minutes, notation24h, notation12h) => {
+  const date = new Date(2026, 2, 4, hours, minutes);
+
+  expect(formatTime(date, '24h')).toBe(notation24h);
+  expect(formatTime(date, '12h')).toBe(notation12h);
+});
+
+test.each([
+  ['en-GB', '04/03/2026', '00:05'],
+  ['en-US', '03/04/2026', '12:05 AM'],
+  ['ja-JP', '2026/03/04', '00:05'],
+  ['ko-KR', '2026. 03. 04.', '오전 12:05'],
+])('follows a browser in %s when it is automatic', async (code, day, time) => {
+  vi.spyOn(navigator, 'language', 'get').mockReturnValue(code);
+  const helper = await import('~helpers/timeHelper');
+  const date = new Date(2026, 2, 4, 0, 5);
+
+  expect(helper.formatDate(date, 'auto')).toBe(day);
+  // Some versions of Node use another space before AM
+  expect(helper.formatTime(date, 'auto').replace(/\s/, ' ')).toBe(time);
 });
 
 test.each([

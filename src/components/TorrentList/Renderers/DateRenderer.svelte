@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { timeConfig } from '~helpers/stores';
-  import { formatDate } from '~helpers/timeHelper';
+  import { dateFormat, timeFormat } from '~helpers/stores';
+  import { formatDate, formatTime } from '~helpers/timeHelper';
 
   type Props = {
     // In seconds, 0 when it didn't happen yet
@@ -8,6 +8,12 @@
   };
 
   let { value }: Props = $props();
+
+  const date = $derived(value && value > 0 ? new Date(value * 1000) : null);
 </script>
 
-{value && value > 0 ? formatDate(value, timeConfig.value) : '-'}
+{#if date}
+  {formatDate(date, dateFormat.value)} {formatTime(date, timeFormat.value)}
+{:else}
+  -
+{/if}

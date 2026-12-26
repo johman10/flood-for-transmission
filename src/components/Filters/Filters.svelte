@@ -7,6 +7,7 @@
     priorityFilter,
   } from '~helpers/filterHelper';
   import { UNLABELED } from '~helpers/constants/filters';
+  import { t } from '~helpers/translationHelper';
   import FilterList from '~components/Filters/FilterList.svelte';
   import type { FilterOption, LabelFilter, StatusFilter } from '~types/filters';
   import type { Priority, Torrent } from '~types/transmission';
@@ -17,36 +18,44 @@
   const TRACKERS_LIMIT = 5;
 
   const allOption = $derived({
-    label: 'All',
+    label: t('filters.all'),
     value: null,
     count: torrents.value.length,
   });
 
   const statusOptions: FilterOption<StatusFilter>[] = $derived([
     { ...allOption, icon: 'All' },
-    { label: 'Active', icon: 'Active', ...getStatus('active') },
+    { label: t('filters.active'), icon: 'Active', ...getStatus('active') },
     {
-      label: 'Downloading',
+      label: t('filters.downloading'),
       icon: 'DownloadSmall',
       ...getStatus('downloading'),
     },
-    { label: 'Complete', icon: 'Completed', ...getStatus('complete') },
-    { label: 'Stopped', icon: 'StopIcon', ...getStatus('stopped') },
-    { label: 'Checking', icon: 'InformationIcon', ...getStatus('checking') },
-    { label: 'Seeding', icon: 'SeedsIcon', ...getStatus('seeding') },
-    { label: 'Error', icon: 'ErrorIcon', ...getStatus('error') },
+    {
+      label: t('filters.complete'),
+      icon: 'Completed',
+      ...getStatus('complete'),
+    },
+    { label: t('filters.stopped'), icon: 'StopIcon', ...getStatus('stopped') },
+    {
+      label: t('filters.checking'),
+      icon: 'InformationIcon',
+      ...getStatus('checking'),
+    },
+    { label: t('filters.seeding'), icon: 'SeedsIcon', ...getStatus('seeding') },
+    { label: t('filters.error'), icon: 'ErrorIcon', ...getStatus('error') },
   ]);
 
   const priorityOptions: FilterOption<Priority>[] = $derived([
     allOption,
-    { label: 'High', ...getPriority(1) },
-    { label: 'Normal', ...getPriority(0) },
-    { label: 'Low', ...getPriority(-1) },
+    { label: t('priorities.high'), ...getPriority(1) },
+    { label: t('priorities.normal'), ...getPriority(0) },
+    { label: t('priorities.low'), ...getPriority(-1) },
   ]);
 
   const labelOptions: FilterOption<LabelFilter>[] = $derived([
     allOption,
-    { label: 'Unlabeled', ...getLabel(UNLABELED) },
+    { label: t('filters.unlabeled'), ...getLabel(UNLABELED) },
     ...includeSelected(torrents.labels, filters.value.label).map((label) => ({
       label,
       ...getLabel(label),
@@ -106,26 +115,26 @@
 
 <div class="wrapper">
   <FilterList
-    title="Filter by status"
+    title={t('filters.byStatus')}
     options={statusOptions}
     selected={filters.value.status}
     onselect={(status: StatusFilter | null) => setFilter('status', status)}
   />
   <FilterList
-    title="Filter by priority"
+    title={t('filters.byPriority')}
     options={priorityOptions}
     selected={filters.value.priority}
     onselect={(priority: Priority | null) => setFilter('priority', priority)}
   />
   <FilterList
-    title="Filter by label"
+    title={t('filters.byLabel')}
     options={labelOptions}
     selected={filters.value.label}
     onselect={(label: LabelFilter | null) => setFilter('label', label)}
     limit={LABELS_LIMIT}
   />
   <FilterList
-    title="Filter by tracker"
+    title={t('filters.byTracker')}
     options={trackerOptions}
     selected={filters.value.tracker}
     onselect={(tracker: string | null) => setFilter('tracker', tracker)}

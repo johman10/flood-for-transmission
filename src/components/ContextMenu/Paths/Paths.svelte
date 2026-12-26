@@ -1,5 +1,6 @@
 <script lang="ts">
   import { paths, modals, contextMenu } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
   import { Settings } from '~components/Modal';
 
   type Props = {
@@ -28,6 +29,6 @@
   <li onclick={() => selectPath(path)}>{path}</li>
 {:else}
   <li onclick={openSettings}>
-    No common paths configured yet, click here to add some.
+    {t('fields.noPaths')}
   </li>
 {/each}

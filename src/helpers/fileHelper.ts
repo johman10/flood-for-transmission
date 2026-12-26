@@ -1,6 +1,6 @@
 import { alerts } from '~helpers/stores/alerts.svelte';
 import { torrents } from '~helpers/stores/torrents.svelte';
-import { countTorrents } from '~helpers/torrentHelper';
+import { joinParts, t } from '~helpers/translationHelper';
 import type { AddTorrentArguments } from '~types/transmission';
 
 const toBase64 = (file: File): Promise<string> => {
@@ -35,37 +35,29 @@ const alertAddResult = (
   failedCount: number
 ): void => {
   if (!failedCount && !duplicateCount) {
-    alerts.add(`Successfully added ${countTorrents(addedCount)}`);
+    alerts.add(t('addTorrents.succeeded', { count: addedCount }));
     return;
   }
 
   if (!addedCount && !failedCount) {
     alerts.add(
-      duplicateCount === 1
-        ? 'The uploaded torrent already exists'
-        : 'All the uploaded torrents already exist',
+      t('addTorrents.duplicate', { count: duplicateCount }),
       'negative'
     );
     return;
   }
 
   if (!addedCount && !duplicateCount) {
-    alerts.add(
-      `Failed to add ${countTorrents(failedCount)}, please try again`,
-      'negative'
-    );
+    alerts.add(t('addTorrents.failed', { count: failedCount }), 'negative');
     return;
   }
 
   const results = [
-    addedCount && `added ${countTorrents(addedCount)}`,
-    duplicateCount &&
-      `${countTorrents(duplicateCount)} already ${duplicateCount === 1 ? 'exists' : 'exist'}`,
-    failedCount && `${failedCount} failed`,
-  ]
-    .filter(Boolean)
-    .join(', ');
-  alerts.add(results[0].toUpperCase() + results.slice(1), 'negative');
+    addedCount && t('addTorrents.partAdded', { count: addedCount }),
+    duplicateCount && t('addTorrents.partDuplicate', { count: duplicateCount }),
+    failedCount && t('addTorrents.partFailed', { count: failedCount }),
+  ].filter((result) => result !== 0);
+  alerts.add(joinParts(results), 'negative');
 };
 
 // Shows how it went, and returns per torrent if Transmission has it now

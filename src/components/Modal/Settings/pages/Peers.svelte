@@ -6,6 +6,7 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_PEER_LIMIT } from '~helpers/constants/limits';
   import { alerts, session } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
   import type { SaveSettings, SettingsValues } from '~types/settings';
   import Header from '~components/Modal/Settings/Header.svelte';
   import TransmissionSettingsForm from '~components/Modal/Settings/TransmissionSettingsForm.svelte';
@@ -23,11 +24,11 @@
   type Column = (typeof COLUMNS)[number];
   const READONLY_COLUMNS = [SESSION_COLUMN.BLOCKLIST_SIZE] as const;
 
-  const ENCRYPTION_OPTIONS = [
-    { label: 'Required', value: 'required' },
-    { label: 'Preferred', value: 'preferred' },
-    { label: 'Allowed', value: 'allowed' },
-  ] as const;
+  const encryptionOptions = $derived([
+    { label: t('settings.peers.encryptionRequired'), value: 'required' },
+    { label: t('settings.peers.encryptionPreferred'), value: 'preferred' },
+    { label: t('settings.peers.encryptionAllowed'), value: 'allowed' },
+  ] as const);
 
   const numberFormatter = new Intl.NumberFormat();
 
@@ -46,13 +47,10 @@
     try {
       await saveUrl();
       await session.updateBlocklist();
-      alerts.add('Successfully updated your blocklist');
+      alerts.add(t('settings.peers.blocklistUpdated'));
     } catch (error) {
       console.error(error);
-      alerts.add(
-        'Failed updating your blocklist, please try again',
-        'negative'
-      );
+      alerts.add(t('settings.peers.updatingBlocklistFailed'), 'negative');
     } finally {
       updatingBlocklist = false;
     }
@@ -60,7 +58,8 @@
 </script>
 
 <TransmissionSettingsForm
-  name="peers"
+  savedKey="settings.peers.saved"
+  savingFailedKey="settings.peers.savingFailed"
   columns={COLUMNS}
   readonlyColumns={READONLY_COLUMNS}
 >
@@ -68,54 +67,57 @@
     values: SettingsValues<Column>,
     save: SaveSettings<Column>
   )}
-    <Header text="Connections" />
+    <Header text={t('settings.peers.connections')} />
     <Input
       bind:value={values[SESSION_COLUMN.PEER_LIMIT_PER_TORRENT]}
-      label="Max peers per torrent"
+      label={t('settings.peers.maxPerTorrent')}
       type="number"
       max={MAX_PEER_LIMIT}
       required
     />
     <Input
       bind:value={values[SESSION_COLUMN.PEER_LIMIT_GLOBAL]}
-      label="Max peers overall"
+      label={t('settings.peers.maxOverall')}
       type="number"
       max={MAX_PEER_LIMIT}
       required
     />
 
-    <Header text="Options" />
+    <Header text={t('settings.peers.options')} />
     <Checkbox
       bind:checked={values[SESSION_COLUMN.PEX_ENABLED]}
-      label="Use PEX to find more peers"
+      label={t('settings.peers.pex')}
     />
     <Checkbox
       bind:checked={values[SESSION_COLUMN.DHT_ENABLED]}
-      label="Use DHT to find more peers"
+      label={t('settings.peers.dht')}
     />
     <Checkbox
       bind:checked={values[SESSION_COLUMN.LPD_ENABLED]}
-      label="Use LPD to find more peers"
+      label={t('settings.peers.lpd')}
     />
 
-    <Header text="Privacy" />
+    <Header text={t('settings.peers.privacy')} />
     <Select
-      options={ENCRYPTION_OPTIONS}
+      options={encryptionOptions}
       bind:value={values[SESSION_COLUMN.ENCRYPTION]}
       direction="below"
-      label="Encryption"
+      label={t('settings.peers.encryption')}
     />
 
-    <Header text="Blocklist" />
+    <Header text={t('settings.peers.blocklist')} />
     <Checkbox
       bind:checked={values[SESSION_COLUMN.BLOCKLIST_ENABLED]}
-      label="Enable blocklist"
+      label={t('settings.peers.enableBlocklist')}
     />
     <Input
       bind:value={values[SESSION_COLUMN.BLOCKLIST_URL]}
       bind:input={blocklistInput}
       type="url"
-      hint="Blocklist has {numberFormatter.format(blocklistSize)} rules"
+      hint={t('settings.peers.blocklistSize', {
+        count: blocklistSize,
+        size: numberFormatter.format(blocklistSize),
+      })}
       required={values[SESSION_COLUMN.BLOCKLIST_ENABLED]}
     />
     <div class="update-wrapper">
@@ -126,7 +128,7 @@
         disabled={!values[SESSION_COLUMN.BLOCKLIST_URL]}
         loading={updatingBlocklist}
       >
-        Update blocklist
+        {t('settings.peers.updateBlocklist')}
       </Button>
     </div>
   {/snippet}

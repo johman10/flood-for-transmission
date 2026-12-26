@@ -15,6 +15,7 @@
   import { alerts, getTorrentDetails, session } from '~helpers/stores';
   import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
   import { getNameError } from '~helpers/torrentHelper';
+  import { t } from '~helpers/translationHelper';
   import type { Priority } from '~types/transmission';
   import TorrentData from './TorrentData.svelte';
 
@@ -63,7 +64,7 @@
     if (error) {
       alerts.add(error, 'negative');
     } else if (name !== currentName && !(await torrentDetails.rename(name))) {
-      alerts.add('Failed to rename the torrent', 'negative');
+      alerts.add(t('torrentDetails.header.renamingFailed'), 'negative');
     }
   };
 
@@ -100,7 +101,7 @@
         {#if newName !== undefined}
           <textarea
             rows={1}
-            aria-label="Name"
+            aria-label={t('torrentDetails.header.name')}
             spellcheck="false"
             bind:this={nameInput}
             bind:value={newName}
@@ -122,11 +123,11 @@
             torrent[TRANSMISSION_COLUMN.UPLOAD_RATE],
             torrent[TRANSMISSION_COLUMN.UPLOADED]
           )}
-          <li title="Ratio">
+          <li title={t('torrentDetails.header.ratio')}>
             <Icon name="RatioIcon" />
             {formatRatio(torrent[TRANSMISSION_COLUMN.RATIO])}
           </li>
-          <li title="ETA">
+          <li title={t('torrentDetails.header.eta')}>
             <Icon name="ETA" />
             <ArrivalRenderer value={torrent[TRANSMISSION_COLUMN.ETA]} />
           </li>
@@ -146,14 +147,14 @@
             onclick={isStopped ? () => torrentDetails.start() : undefined}
           >
             <Icon name="StartIcon" />
-            Start
+            {t('torrentDetails.header.start')}
           </li>
           <li
             class={['button', { active: isStopped }]}
             onclick={isStopped ? undefined : () => torrentDetails.stop()}
           >
             <Icon name="StopIcon" />
-            Stop
+            {t('torrentDetails.header.stop')}
           </li>
         </ul>
       </div>
@@ -169,7 +170,9 @@
   {const speed = $derived(getSpeed(rate, units))}
   {const size = $derived(getSize(total, units))}
   <li
-    title="{type} speed"
+    title={type === 'Download'
+      ? t('torrentDetails.header.downloadSpeed')
+      : t('torrentDetails.header.uploadSpeed')}
     class={{ active: speed.value > 0, downloading: type === 'Download' }}
   >
     <Icon name={type} />

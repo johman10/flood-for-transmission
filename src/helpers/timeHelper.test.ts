@@ -26,15 +26,12 @@ describe('relativeTime', () => {
     [SECOND, '1 second ago'],
     [59 * SECOND, '59 seconds ago'],
     [MINUTE, '1 minute ago'],
-    [HOUR + 2 * MINUTE + 3 * SECOND, '1 hour and 2 minutes ago'],
-    // The second largest unit is left out when it's zero
+    [HOUR + 2 * MINUTE + 3 * SECOND, '1 hour ago'],
+    // Not "yesterday"
+    [DAY, '1 day ago'],
     [2 * DAY + 5 * MINUTE, '2 days ago'],
   ])('%d ms ago', (duration, text) => {
     expect(relativeTime(NOW - duration)).toBe(text);
-  });
-
-  test('can use one unit', () => {
-    expect(relativeTime(NOW - HOUR - 2 * MINUTE, 1)).toBe('1 hour ago');
   });
 
   test('is now for a time that is still to come', () => {
@@ -44,10 +41,7 @@ describe('relativeTime', () => {
 
 describe('timeUntil', () => {
   test('expects seconds', () => {
-    expect(timeUntil((NOW + HOUR + MINUTE) / SECOND)).toBe(
-      'in 1 hour and 1 minute'
-    );
-    expect(timeUntil((NOW + HOUR + MINUTE) / SECOND, 1)).toBe('in 1 hour');
+    expect(timeUntil((NOW + HOUR + MINUTE) / SECOND)).toBe('in 1 hour');
   });
 
   test('is now for a time that has passed', () => {
@@ -60,6 +54,9 @@ describe('formatDuration', () => {
     [1, '1 second'],
     [90, '1 minute and 30 seconds'],
     [100 * 24 * 60 * 60, '100 days'],
+    [1000 * 24 * 60 * 60, '1000 days'],
+    // The second largest unit is left out when it's zero
+    [2 * 24 * 60 * 60 + 5 * 60, '2 days'],
     [0, '-'],
     // Transmission uses negative numbers when the ETA is unknown
     [-1, '-'],

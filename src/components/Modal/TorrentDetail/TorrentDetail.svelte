@@ -7,6 +7,7 @@
     ipAddress,
     modals,
   } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
   import type { TorrentId } from '~types/transmission';
   import Header from './Header.svelte';
   import Details from './pages/Details.svelte';
@@ -15,10 +16,10 @@
   import Trackers from './pages/Trackers.svelte';
 
   const PAGES = [
-    { name: 'Details', component: Details },
-    { name: 'Files', component: Files },
-    { name: 'Peers', component: Peers },
-    { name: 'Trackers', component: Trackers },
+    { name: 'torrentDetails.details.tab', component: Details },
+    { name: 'torrentDetails.files.tab', component: Files },
+    { name: 'torrentDetails.peers.tab', component: Peers },
+    { name: 'torrentDetails.trackers.tab', component: Trackers },
   ] as const;
 
   type Props = {
@@ -34,7 +35,7 @@
   const modal = modals.value;
   const handleRemoved = () => {
     if (modals.value !== modal) return;
-    alerts.add('This torrent was removed', 'negative');
+    alerts.add(t('torrentDetails.removed'), 'negative');
     modals.close();
   };
 
@@ -51,7 +52,7 @@
 {#if !torrentDetails.loaded}
   <div class="placeholder">
     {#if torrentDetails.loadingFailed}
-      The torrent couldn't be loaded, trying again…
+      {t('common.loadingTorrentFailed')}
     {:else}
       <Icon name="SpinnerIcon" />
     {/if}
@@ -69,7 +70,7 @@
           class={{ active: item === page }}
           onclick={() => (page = item)}
         >
-          {item.name}
+          {t(item.name)}
         </button>
       {/each}
     </nav>

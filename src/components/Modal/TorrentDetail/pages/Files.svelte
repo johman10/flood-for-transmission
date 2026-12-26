@@ -8,10 +8,11 @@
     getFolderStructure,
     getMainFolder,
   } from '~helpers/folderStructureHelper';
-  import { PRIORITY_LABELS } from '~helpers/priorityHelper';
+  import { PRIORITY_TRANSLATIONS } from '~helpers/priorityHelper';
   import { updateSelection } from '~helpers/selectionHelper';
   import { alerts, getTorrentDetails, session } from '~helpers/stores';
   import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
+  import { t } from '~helpers/translationHelper';
   import type { FilePriority } from '~types/priority';
 
   const torrentDetails = getTorrentDetails();
@@ -24,10 +25,12 @@
   type Column = (typeof COLUMNS)[number];
 
   const PRIORITIES: FilePriority[] = ['unwanted', -1, 0, 1];
-  const PRIORITY_OPTIONS = PRIORITIES.map((priority) => ({
-    label: PRIORITY_LABELS[priority],
-    value: priority,
-  }));
+  const priorityOptions = $derived(
+    PRIORITIES.map((priority) => ({
+      label: t(PRIORITY_TRANSLATIONS[priority]),
+      value: priority,
+    }))
+  );
 
   // Always replaced as a whole and never mutated, so deep reactivity is not needed.
   let selectedFiles = $state.raw<ReadonlySet<number>>(new Set());
@@ -38,7 +41,7 @@
 
   const setPriority = async (fileIndices: number[], priority: FilePriority) => {
     if (!(await torrentDetails.setFilePriority(fileIndices, priority))) {
-      alerts.add('Failed to change the priority', 'negative');
+      alerts.add(t('torrentDetails.files.settingPriorityFailed'), 'negative');
     }
   };
 </script>
@@ -50,8 +53,7 @@
     {const structure = $derived(getFolderStructure(files))}
     <ActionBarView
       selectedCount={selectedFiles.size}
-      itemName="file"
-      itemNamePlural="files"
+      selectedKey="torrentDetails.files.selected"
     >
       {#if files.length}
         <Folder
@@ -70,15 +72,15 @@
         />
       {:else}
         <div class="empty">
-          No files to show right now. Metadata is probably missing.
+          {t('torrentDetails.files.empty')}
         </div>
       {/if}
 
       {#snippet actions()}
         <div class="select-container">
           <Select
-            options={PRIORITY_OPTIONS}
-            placeholder="Set priority"
+            options={priorityOptions}
+            placeholder={t('torrentDetails.files.setPriority')}
             onchange={(priority: FilePriority) =>
               setPriority([...selectedFiles], priority)}
           />

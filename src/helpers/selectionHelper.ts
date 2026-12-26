@@ -1,4 +1,5 @@
 import { alerts, selectedTorrents } from '~helpers/stores';
+import { t } from '~helpers/translationHelper';
 import type { TorrentId } from '~types/transmission';
 
 // Passes on the torrents that are selected at this moment, if there are any
@@ -7,7 +8,7 @@ export const withSelectedTorrents = (
 ): void => {
   const ids = [...selectedTorrents.value];
   if (!ids.length) {
-    alerts.add('Select at least one torrent to continue', 'negative');
+    alerts.add(t('torrentList.nothingSelected'), 'negative');
     return;
   }
 

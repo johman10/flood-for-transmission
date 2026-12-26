@@ -1,11 +1,11 @@
 <script lang="ts">
+  import { t } from '~helpers/translationHelper';
 </script>
 
 <div class="unsupported-version">
-  <h1>Your version of Transmission isn't supported</h1>
+  <h1>{t('unsupportedVersion.title')}</h1>
   <p>
-    Flood for Transmission needs Transmission 4.1.0 or newer. Please update
-    Transmission.
+    {t('unsupportedVersion.text')}
   </p>
 </div>
 

@@ -4,6 +4,7 @@
   import ActionForm from '~components/Modal/ActionForm.svelte';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { alerts, session, torrents } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
   import type { TorrentId } from '~types/transmission';
 
   type Props = {
@@ -22,7 +23,7 @@
       location = data[SESSION_COLUMN.DOWNLOAD_DIR] ?? null;
     } catch (error) {
       console.error(error);
-      alerts.add('Failed to load the default destination', 'negative');
+      alerts.add(t('common.loadingDestinationFailed'), 'negative');
     } finally {
       loading = false;
     }
@@ -31,24 +32,24 @@
 
   const handleSubmit = async () => {
     await torrents.setLocation(ids, location ?? '', moveData);
-    alerts.add('Successfully set location');
+    alerts.add(t('setLocation.succeeded'));
   };
 </script>
 
 <ActionForm
-  title="Set torrent location"
-  submitLabel="Set torrent location"
-  errorMessage="Failed to set location"
+  title={t('setLocation.title')}
+  submitLabel={t('setLocation.submit')}
+  errorMessage={t('setLocation.failed')}
   loading={loading}
   onsubmit={handleSubmit}
 >
   <InputPath
     bind:value={location}
-    placeholder="Destination"
-    label="Torrent location"
+    placeholder={t('setLocation.placeholder')}
+    label={t('setLocation.location')}
     required
   />
   {#snippet options()}
-    <Checkbox label="Move data" bind:checked={moveData} />
+    <Checkbox label={t('setLocation.moveData')} bind:checked={moveData} />
   {/snippet}
 </ActionForm>

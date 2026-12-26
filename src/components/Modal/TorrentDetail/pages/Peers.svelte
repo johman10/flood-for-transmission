@@ -6,6 +6,8 @@
   import { getSpeed } from '~helpers/sizeHelper';
   import { getTorrentDetails, ipAddress, session } from '~helpers/stores';
   import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
+  import { t } from '~helpers/translationHelper';
+  import type { TranslationKey } from '~types/translations';
   import type { TorrentPeersFrom } from '~types/transmission';
 
   const torrentDetails = getTorrentDetails();
@@ -16,21 +18,23 @@
   ] as const;
   type Column = (typeof COLUMNS)[number];
 
-  const SOURCES: Record<keyof TorrentPeersFrom, string> = {
-    from_tracker: 'trackers',
-    from_dht: 'DHT',
-    from_pex: 'peer exchange',
-    from_lpd: 'local network',
-    from_ltep: 'extension protocol',
-    from_holepunch: 'hole punching',
-    from_cache: 'an earlier session',
-    from_incoming: 'incoming connections',
+  const SOURCES: Record<keyof TorrentPeersFrom, TranslationKey> = {
+    from_tracker: 'torrentDetails.peers.fromTrackers',
+    from_dht: 'torrentDetails.peers.fromDht',
+    from_pex: 'torrentDetails.peers.fromPex',
+    from_lpd: 'torrentDetails.peers.fromLocalNetwork',
+    from_ltep: 'torrentDetails.peers.fromExtensionProtocol',
+    from_holepunch: 'torrentDetails.peers.fromHolePunching',
+    from_cache: 'torrentDetails.peers.fromEarlierSession',
+    from_incoming: 'torrentDetails.peers.fromIncoming',
   };
 
   const getSources = (peersFrom: TorrentPeersFrom) =>
     (Object.keys(SOURCES) as (keyof TorrentPeersFrom)[])
-      .filter((source) => peersFrom[source])
-      .map((source) => `${peersFrom[source]} from ${SOURCES[source]}`)
+      .flatMap((source) => {
+        const count = peersFrom[source];
+        return count ? [t(SOURCES[source], { count })] : [];
+      })
       .join(' · ');
 
   $effect(() => {
@@ -51,22 +55,25 @@
         <thead>
           <tr>
             <th class="main">
-              <span>Peers</span>
+              <span>{t('torrentDetails.peers.title')}</span>
               <Badge>{peers.length}</Badge>
             </th>
-            <th>DL</th>
-            <th>UL</th>
+            <th>{t('torrentDetails.peers.download')}</th>
+            <th>{t('torrentDetails.peers.upload')}</th>
             <th>%</th>
-            <th>CLIENT</th>
-            <th>CONN</th>
-            <th>ENC</th>
+            <th>{t('torrentDetails.peers.client')}</th>
+            <th>{t('torrentDetails.peers.connection')}</th>
+            <th>{t('torrentDetails.peers.encryption')}</th>
           </tr>
         </thead>
         <tbody>
           {#each peers as peer (`${peer.address} ${peer.port}`)}
             {const country = $derived(ipAddress.list[peer.address])}
             <tr>
-              <td class="address-cell" title="Port {peer.port}">
+              <td
+                class="address-cell"
+                title={t('torrentDetails.peers.port', { port: peer.port })}
+              >
                 {#if country}
                   <img
                     class="flag"
@@ -78,7 +85,7 @@
                   <img
                     class="flag"
                     src="images/flags/_unknown.png"
-                    alt="Unknown"
+                    alt={t('torrentDetails.peers.unknownCountry')}
                   />
                 {/if}
                 <span class="address">{peer.address}</span>
@@ -91,8 +98,8 @@
                 <div
                   class="connection"
                   title={peer.is_incoming
-                    ? 'The peer connected to you'
-                    : 'You connected to the peer'}
+                    ? t('torrentDetails.peers.incoming')
+                    : t('torrentDetails.peers.outgoing')}
                 >
                   {peer.is_utp ? 'µTP' : 'TCP'}
                   <Icon name={peer.is_incoming ? 'Download' : 'Upload'} />

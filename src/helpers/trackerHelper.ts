@@ -1,4 +1,6 @@
 import { relativeTime, timeUntil } from '~helpers/timeHelper';
+import { t } from '~helpers/translationHelper';
+import type { TranslationKey } from '~types/translations';
 import type { TorrentTracker, TorrentTrackerStats } from '~types/transmission';
 
 const IPV4_REGEX = /^\d+(\.\d+){3}$/;
@@ -59,9 +61,9 @@ export function getTrackerListError(list: string): string | undefined {
     if (!line.trim()) continue;
 
     const tracker = normalizeTracker(line.trim());
-    if (!tracker) return `Line ${index + 1} isn't a valid tracker URL.`;
+    if (!tracker) return t('trackers.invalidLine', { line: index + 1 });
     if (trackers.has(tracker)) {
-      return `The tracker on line ${index + 1} is already in the list.`;
+      return t('trackers.duplicateLine', { line: index + 1 });
     }
     trackers.add(tracker);
   }
@@ -76,9 +78,9 @@ export function getNewTrackerError(
   if (!newTracker.trim()) return undefined;
 
   const tracker = normalizeTracker(newTracker.trim());
-  if (!tracker) return "This isn't a valid tracker URL.";
+  if (!tracker) return t('trackers.invalid');
   if (trackers.some(({ announce }) => normalizeTracker(announce) === tracker)) {
-    return 'This tracker is already in the list.';
+    return t('trackers.duplicate');
   }
 }
 
@@ -106,21 +108,21 @@ export type TrackerStatus = {
 
 function getStatusText(stats: TorrentTrackerStats): string {
   // Only used when the other trackers in its tier fail
-  if (stats.is_backup) return 'Backup';
-  if (stats.announce_state === ANNOUNCE_ACTIVE) return 'Announcing';
+  if (stats.is_backup) return t('trackers.backup');
+  if (stats.announce_state === ANNOUNCE_ACTIVE) return t('trackers.announcing');
   if (stats.has_announced && !stats.last_announce_succeeded) {
-    if (stats.last_announce_timed_out) return 'Timed out';
-    return stats.last_announce_result || 'Failed';
+    if (stats.last_announce_timed_out) return t('trackers.timedOut');
+    return stats.last_announce_result || t('trackers.failed');
   }
-  if (stats.announce_state === ANNOUNCE_INACTIVE) return 'Inactive';
-  if (stats.announce_state === ANNOUNCE_QUEUED) return 'Queued';
-  return stats.has_announced ? 'Working' : 'Not contacted yet';
+  if (stats.announce_state === ANNOUNCE_INACTIVE) return t('trackers.inactive');
+  if (stats.announce_state === ANNOUNCE_QUEUED) return t('trackers.queued');
+  return stats.has_announced
+    ? t('trackers.working')
+    : t('trackers.notContacted');
 }
 
-const getCount = (count: number, singular: string): string | undefined =>
-  count === UNKNOWN_COUNT
-    ? undefined
-    : `${count} ${singular}${count === 1 ? '' : 's'}`;
+const getCount = (count: number, key: TranslationKey): string | undefined =>
+  count === UNKNOWN_COUNT ? undefined : t(key, { count });
 
 export function getTrackerStatus(stats: TorrentTrackerStats): TrackerStatus {
   const { is_backup, announce_state, has_announced, next_announce_time } =
@@ -132,14 +134,16 @@ export function getTrackerStatus(stats: TorrentTrackerStats): TrackerStatus {
     !stats.last_announce_succeeded;
 
   const details = [
-    getCount(stats.seeder_count, 'seed'),
-    getCount(stats.leecher_count, 'leecher'),
-    getCount(stats.download_count, 'download'),
+    getCount(stats.seeder_count, 'trackers.seeds'),
+    getCount(stats.leecher_count, 'trackers.leechers'),
+    getCount(stats.download_count, 'trackers.downloads'),
     !is_backup && has_announced
-      ? `last announce ${relativeTime(stats.last_announce_time * 1000, 1)}`
+      ? t('trackers.lastAnnounce', {
+          time: relativeTime(stats.last_announce_time * 1000),
+        })
       : undefined,
     next_announce_time > 0
-      ? `next announce ${timeUntil(next_announce_time, 1)}`
+      ? t('trackers.nextAnnounce', { time: timeUntil(next_announce_time) })
       : undefined,
   ].filter((detail) => detail !== undefined);
 

@@ -2,10 +2,11 @@
   import type { FilePriority } from '~types/priority';
   import type { Priority } from '~types/transmission';
   import {
-    PRIORITY_LABELS,
+    PRIORITY_TRANSLATIONS,
     getNextFilePriority,
     getNextPriority,
   } from '~helpers/priorityHelper';
+  import { t } from '~helpers/translationHelper';
 
   type Props = {
     showLabel?: boolean;
@@ -25,7 +26,7 @@
   // Not destructured, because the type of value depends on allowUnwanted
   const props: Props = $props();
 
-  const label = $derived(PRIORITY_LABELS[props.value]);
+  const label = $derived(t(PRIORITY_TRANSLATIONS[props.value]));
 
   const handleClick = () => {
     if (props.allowUnwanted) {

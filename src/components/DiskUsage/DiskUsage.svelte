@@ -1,6 +1,7 @@
 <script lang="ts">
   import { paths, diskUsage } from '~helpers/stores';
   import Transmission from '~helpers/Transmission';
+  import { t } from '~helpers/translationHelper';
   import ProgressBar from '~components/ProgressBar';
 
   type PathUsage = {
@@ -56,7 +57,7 @@
 
 {#if diskUsage.value && usages.length}
   <div class="wrapper">
-    <h2>Disk usage</h2>
+    <h2>{t('panel.diskUsage')}</h2>
     <ul>
       {#each usages as { path, percentage } (path)}
         <li class={['path-item', { error: percentage === null }]}>
@@ -65,7 +66,9 @@
               {path}
             </span>
             <span>
-              {percentage === null ? 'Error' : `${percentage}%`}
+              {percentage === null
+                ? t('panel.diskUsageError')
+                : `${percentage}%`}
             </span>
           </div>
           <ProgressBar progress={percentage ?? 100} />

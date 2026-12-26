@@ -3,15 +3,17 @@
   import Button from '~components/Button';
   import Icon from '~components/Icon';
   import { session } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
   import type { SaveSettings, SettingsValues } from '~types/settings';
+  import type { TranslationKey } from '~types/translations';
   import type { SessionColumn, SessionUpdate } from '~types/transmission';
   import SettingsForm from './SettingsForm.svelte';
 
   type Values = SettingsValues<Column>;
 
   type Props = {
-    // Used in the messages, for example "speed"
-    name: string;
+    savedKey: TranslationKey;
+    savingFailedKey: TranslationKey;
     columns: readonly Column[];
     // Also loaded into the session, but can't be changed
     readonlyColumns?: readonly SessionColumn[];
@@ -20,7 +22,8 @@
   };
 
   let {
-    name,
+    savedKey,
+    savingFailedKey,
     columns,
     readonlyColumns = [],
     onsave,
@@ -77,14 +80,18 @@
 </script>
 
 {#if values}
-  <SettingsForm name={name} onsubmit={() => save(columns)}>
+  <SettingsForm
+    savedKey={savedKey}
+    savingFailedKey={savingFailedKey}
+    onsubmit={() => save(columns)}
+  >
     {@render children(values, save)}
   </SettingsForm>
 {:else}
   <div class="placeholder">
     {#if loadingFailed}
-      <p>The settings couldn't be loaded.</p>
-      <Button priority="tertiary" onclick={load}>Try again</Button>
+      <p>{t('settings.loadingFailed')}</p>
+      <Button priority="tertiary" onclick={load}>{t('common.tryAgain')}</Button>
     {:else}
       <Icon name="SpinnerIcon" />
     {/if}

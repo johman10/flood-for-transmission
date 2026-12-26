@@ -1,11 +1,13 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { slide } from 'svelte/transition';
+  import Translation from '~components/Translation';
+  import type { TranslationKey } from '~types/translations';
 
   type Props = {
     selectedCount: number;
-    itemName: string;
-    itemNamePlural: string;
+    // How many items are selected, with the count in a <strong> tag
+    selectedKey: TranslationKey;
     children: Snippet;
     // Always visible below the content
     form?: Snippet;
@@ -13,14 +15,7 @@
     actions: Snippet;
   };
 
-  let {
-    selectedCount,
-    itemName,
-    itemNamePlural,
-    children,
-    form,
-    actions,
-  }: Props = $props();
+  let { selectedCount, selectedKey, children, form, actions }: Props = $props();
 </script>
 
 <div class="container">
@@ -37,9 +32,14 @@
   {#if selectedCount > 0}
     <div class="action-bar bar-spacing" transition:slide={{ duration: 250 }}>
       <div class="text">
-        <span class="focus">{selectedCount}</span>
-        {selectedCount === 1 ? itemName : itemNamePlural}
-        selected
+        {#snippet strong(text: string)}
+          <span class="focus">{text}</span>
+        {/snippet}
+        <Translation
+          key={selectedKey}
+          values={{ count: selectedCount }}
+          tags={{ strong }}
+        />
       </div>
 
       {@render actions()}

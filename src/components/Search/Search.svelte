@@ -2,6 +2,7 @@
   import Input from '~components/Input';
   import Icon from '~components/Icon';
   import { filters, selectedTorrents } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
 
   const getSearch = () => filters.value.search;
   const setSearch = (search: string | null) => {
@@ -12,7 +13,7 @@
 
 <div class={['wrapper', { active: filters.value.search }]}>
   <Icon name="Search" />
-  <Input placeholder="Search torrents" bind:value={getSearch, setSearch} />
+  <Input placeholder={t('panel.search')} bind:value={getSearch, setSearch} />
 </div>
 
 <style>

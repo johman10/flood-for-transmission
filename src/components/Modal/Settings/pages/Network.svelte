@@ -5,6 +5,7 @@
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { MAX_PORT } from '~helpers/constants/limits';
   import { session } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
   import type { SettingsValues } from '~types/settings';
   import type { Session, SessionUpdate } from '~types/transmission';
   import Header from '~components/Modal/Settings/Header.svelte';
@@ -21,18 +22,18 @@
   type Column = (typeof COLUMNS)[number];
 
   // In order of preference, a protocol that isn't in the list is disabled
-  const TRANSPORT_OPTIONS = [
-    { label: 'uTP, then TCP', value: 'utp,tcp' },
-    { label: 'TCP, then uTP', value: 'tcp,utp' },
-    { label: 'Only uTP', value: 'utp' },
-    { label: 'Only TCP', value: 'tcp' },
-  ];
+  const transportOptions = $derived([
+    { label: t('settings.network.utpThenTcp'), value: 'utp,tcp' },
+    { label: t('settings.network.tcpThenUtp'), value: 'tcp,utp' },
+    { label: t('settings.network.onlyUtp'), value: 'utp' },
+    { label: t('settings.network.onlyTcp'), value: 'tcp' },
+  ]);
 
   const PORT_STATUSES = {
-    checking: 'Checking if the port is open…',
-    open: 'Port is open',
-    closed: 'Port is closed',
-    failed: "Couldn't check the port",
+    checking: 'settings.network.portChecking',
+    open: 'settings.network.portOpen',
+    closed: 'settings.network.portClosed',
+    failed: 'settings.network.portCheckFailed',
   } as const;
 
   let portStatus = $state<keyof typeof PORT_STATUSES>('checking');
@@ -56,31 +57,36 @@
   };
 </script>
 
-<TransmissionSettingsForm name="network" columns={COLUMNS} onsave={handleSave}>
+<TransmissionSettingsForm
+  savedKey="settings.network.saved"
+  savingFailedKey="settings.network.savingFailed"
+  columns={COLUMNS}
+  onsave={handleSave}
+>
   {#snippet children(values: SettingsValues<Column>)}
-    <Header text="Listening port" />
+    <Header text={t('settings.network.listeningPort')} />
     <Input
-      label="Peer listening port"
+      label={t('settings.network.peerPort')}
       bind:value={values[SESSION_COLUMN.PEER_PORT]}
       type="number"
       min={1}
       max={MAX_PORT}
-      hint={PORT_STATUSES[portStatus]}
+      hint={t(PORT_STATUSES[portStatus])}
       required
     />
     <Checkbox
-      label="Randomize port on launch"
+      label={t('settings.network.randomPort')}
       bind:checked={values[SESSION_COLUMN.PEER_PORT_RANDOM_ON_START]}
     />
     <Checkbox
-      label="Use port forwarding from my router"
+      label={t('settings.network.portForwarding')}
       bind:checked={values[SESSION_COLUMN.PORT_FORWARDING_ENABLED]}
     />
 
-    <Header text="Options" />
+    <Header text={t('settings.network.options')} />
     <Select
-      label="Protocol for peers"
-      options={TRANSPORT_OPTIONS}
+      label={t('settings.network.protocol')}
+      options={transportOptions}
       bind:value={
         () => values[SESSION_COLUMN.PREFERRED_TRANSPORTS].join(','),
         (transports: string) =>
@@ -88,19 +94,19 @@
             ','
           ) as Session['preferred_transports'])
       }
-      hint="Only using uTP can break web seeds."
+      hint={t('settings.network.protocolHint')}
     />
 
-    <Header text="Security" />
+    <Header text={t('settings.network.security')} />
     <Checkbox
-      label="Block logins after too many failed attempts:"
+      label={t('settings.network.blockLogins')}
       bind:checked={values[SESSION_COLUMN.ANTI_BRUTE_FORCE_ENABLED]}
     />
     <Input
       bind:value={values[SESSION_COLUMN.ANTI_BRUTE_FORCE_THRESHOLD]}
       type="number"
       min={1}
-      hint="After this many failed attempts nobody can log in until Transmission restarts, including you."
+      hint={t('settings.network.blockLoginsHint')}
       required={values[SESSION_COLUMN.ANTI_BRUTE_FORCE_ENABLED]}
     />
   {/snippet}

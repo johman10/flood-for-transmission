@@ -1,4 +1,6 @@
 <script lang="ts" generics="Id extends string">
+  import { t } from '~helpers/translationHelper';
+
   type Props = {
     items: { id: Id; name: string }[];
     activeId: Id;
@@ -9,7 +11,7 @@
 </script>
 
 <div class="menu">
-  <h1>Settings</h1>
+  <h1>{t('settings.title')}</h1>
 
   <ul class="items">
     {#each items as { id, name } (id)}

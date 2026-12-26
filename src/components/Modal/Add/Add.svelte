@@ -8,6 +8,7 @@
   import { addTorrents, getFileAddBody } from '~helpers/fileHelper';
   import { alerts, session } from '~helpers/stores';
   import { getTorrentUrl } from '~helpers/urlHelper';
+  import { t } from '~helpers/translationHelper';
 
   type Props = {
     urls?: string[];
@@ -34,7 +35,7 @@
       start = data[SESSION_COLUMN.START_ADDED] ?? true;
     } catch (error) {
       console.error(error);
-      alerts.add('Failed to load the default destination', 'negative');
+      alerts.add(t('common.loadingDestinationFailed'), 'negative');
     } finally {
       loading = false;
     }
@@ -43,7 +44,7 @@
 
   const validateUrl = (value: string) =>
     value.trim() && getTorrentUrl(value) === undefined
-      ? 'Invalid URL, magnet, torrent hash or path'
+      ? t('addTorrents.invalidUrl')
       : undefined;
 
   const submitUrls = async () => {
@@ -71,34 +72,34 @@
 </script>
 
 <ActionForm
-  title="Add Torrents"
-  submitLabel="Add Torrent"
-  errorMessage="Failed to add some torrent, please try again"
+  title={t('addTorrents.title')}
+  submitLabel={t('addTorrents.submit')}
+  errorMessage={t('common.addingFailed')}
   loading={loading}
   onsubmit={tab === 'url' ? submitUrls : submitFiles}
 >
   {#snippet header()}
     <ul class="tabs">
       <li onclick={() => (tab = 'url')} class={{ active: tab === 'url' }}>
-        By URL or hash
+        {t('addTorrents.byUrl')}
       </li>
       <li onclick={() => (tab = 'file')} class={{ active: tab === 'file' }}>
-        By File
+        {t('addTorrents.byFile')}
       </li>
     </ul>
   {/snippet}
 
   {#if tab === 'url'}
     <InputMultiple
-      label="Torrents"
-      placeholder="Torrent URL, Magnet Link or hash"
+      label={t('addTorrents.torrents')}
+      placeholder={t('addTorrents.urlPlaceholder')}
       bind:values={urls}
       validate={validateUrl}
       required={!filledUrls.length}
     />
   {:else}
     <InputFile
-      label="Torrents"
+      label={t('addTorrents.torrents')}
       bind:files={files}
       multiple
       required
@@ -106,14 +107,14 @@
     />
   {/if}
   <InputPath
-    label="Destination"
-    placeholder="Destination"
+    label={t('addTorrents.destination')}
+    placeholder={t('addTorrents.destination')}
     bind:value={destination}
     required
   />
 
   {#snippet options()}
-    <Checkbox label="Start Torrent" bind:checked={start} />
+    <Checkbox label={t('addTorrents.start')} bind:checked={start} />
   {/snippet}
 </ActionForm>
 

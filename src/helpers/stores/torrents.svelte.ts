@@ -26,6 +26,7 @@ import { filters } from '~helpers/stores/filters.svelte';
 import { sorting } from '~helpers/stores/sorting.svelte';
 import { getHighestPeerCount, getTrackerDomains } from '~helpers/trackerHelper';
 import { RATIO_INFINITE } from '~helpers/ratioHelper';
+import { t } from '~helpers/translationHelper';
 import type {
   AddTorrentArguments,
   JsonRpcSuccessResponse,
@@ -249,10 +250,10 @@ class TorrentsStore {
 
     return copyToClipboard(magnetLinks.join(', '))
       .then(() => {
-        alerts.add('Magnet links copied');
+        alerts.add(t('torrentList.magnetLinksCopied'));
       })
       .catch(() => {
-        alerts.add('Magnet links copy failed', 'negative');
+        alerts.add(t('torrentList.copyingMagnetLinksFailed'), 'negative');
       });
   }
 

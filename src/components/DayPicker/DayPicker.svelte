@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { getWeekdayName } from '~helpers/timeHelper';
+  import { t } from '~helpers/translationHelper';
+
   type Props = {
     // The sum of the values of the selected days
     value: number | null;
@@ -8,13 +11,13 @@
 
   // The values that Transmission uses, its week starts on Sunday
   const DAYS = [
-    { name: 'Mon', value: 2 },
-    { name: 'Tue', value: 4 },
-    { name: 'Wed', value: 8 },
-    { name: 'Thu', value: 16 },
-    { name: 'Fri', value: 32 },
-    { name: 'Sat', value: 64 },
-    { name: 'Sun', value: 1 },
+    { weekday: 1, value: 2 },
+    { weekday: 2, value: 4 },
+    { weekday: 3, value: 8 },
+    { weekday: 4, value: 16 },
+    { weekday: 5, value: 32 },
+    { weekday: 6, value: 64 },
+    { weekday: 0, value: 1 },
   ];
 
   let { value = $bindable(), label, required = false }: Props = $props();
@@ -24,7 +27,7 @@
 
   // Required on a checkbox is only about that checkbox itself
   $effect(() => {
-    const message = required && !selectedDays ? 'Select at least one day.' : '';
+    const message = required && !selectedDays ? t('fields.dayRequired') : '';
     container.querySelector('input')?.setCustomValidity(message);
   });
 </script>
@@ -40,7 +43,7 @@
           checked={selected}
           onchange={() => (value = selectedDays ^ day.value)}
         />
-        {day.name}
+        {getWeekdayName(day.weekday)}
       </label>
     {/each}
   </div>

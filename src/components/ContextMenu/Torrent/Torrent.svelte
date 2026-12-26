@@ -10,6 +10,7 @@
   import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { getNextPriority } from '~helpers/priorityHelper';
   import { withSelectedTorrents } from '~helpers/selectionHelper';
+  import { t } from '~helpers/translationHelper';
   import type { Priority, TorrentId } from '~types/transmission';
 
   // Normal when the selected torrents have different priorities
@@ -36,37 +37,45 @@
   };
 </script>
 
-<li onclick={() => run((ids) => torrents.start(ids))}>Start</li>
-<li onclick={() => run((ids) => torrents.startNow(ids))}>Start now</li>
-<li onclick={() => run((ids) => torrents.stop(ids))}>Stop</li>
+<li onclick={() => run((ids) => torrents.start(ids))}>
+  {t('torrentMenu.start')}
+</li>
+<li onclick={() => run((ids) => torrents.startNow(ids))}>
+  {t('torrentMenu.startNow')}
+</li>
+<li onclick={() => run((ids) => torrents.stop(ids))}>
+  {t('torrentMenu.stop')}
+</li>
 <li
   onclick={() =>
     run((ids) => modals.open({ component: Remove, props: { ids } }))}
 >
-  Remove
+  {t('torrentMenu.remove')}
 </li>
-<li onclick={() => run((ids) => torrents.verify(ids))}>Verify local data</li>
+<li onclick={() => run((ids) => torrents.verify(ids))}>
+  {t('torrentMenu.verify')}
+</li>
 <li onclick={() => run((ids) => torrents.copyMagnetLinks(ids))}>
-  Copy magnet link
+  {t('torrentMenu.copyMagnetLink')}
 </li>
 <li onclick={() => run((ids) => torrents.reannounce(ids))}>
-  Ask tracker for more peers
+  {t('torrentMenu.reannounce')}
 </li>
 <hr />
 <li
   onclick={() =>
     run((ids) => modals.open({ component: Labels, props: { ids } }))}
 >
-  Set labels
+  {t('torrentMenu.setLabels')}
 </li>
 <li
   onclick={() =>
     run((ids) => modals.open({ component: Location, props: { ids } }))}
 >
-  Set location
+  {t('torrentMenu.setLocation')}
 </li>
 <hr />
 <li onclick={raisePriority}>
-  Priority
+  {t('torrentMenu.priority')}
   <PriorityIndicator value={priority} />
 </li>

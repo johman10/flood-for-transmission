@@ -4,6 +4,7 @@
   import Button from '~components/Button';
   import Icon from '~components/Icon';
   import { alerts, modals } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
 
   type Result = void | { keepOpen: boolean };
 
@@ -72,7 +73,7 @@
     {@render children()}
     <div class="button-group">
       {@render options?.()}
-      <Button priority="tertiary" onclick={close}>Cancel</Button>
+      <Button priority="tertiary" onclick={close}>{t('common.cancel')}</Button>
       <Button priority="primary" loading={submitting} type="submit">
         {submitLabel}
       </Button>

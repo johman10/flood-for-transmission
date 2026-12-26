@@ -3,6 +3,7 @@
   import ActionForm from '~components/Modal/ActionForm.svelte';
   import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
   import { alerts, torrents } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
   import type { TorrentId } from '~types/transmission';
 
   type Props = {
@@ -30,20 +31,20 @@
     await torrents.setTorrents(ids, {
       [TRANSMISSION_COLUMN.LABELS]: [...new Set(labels)],
     });
-    alerts.add('Successfully set labels');
+    alerts.add(t('setLabels.succeeded'));
   };
 </script>
 
 <ActionForm
-  title="Set labels"
-  submitLabel="Set labels"
-  errorMessage="Failed to set labels"
+  title={t('setLabels.title')}
+  submitLabel={t('setLabels.submit')}
+  errorMessage={t('setLabels.failed')}
   onsubmit={handleSubmit}
 >
   <Input
     type="text"
     bind:value={value}
-    placeholder="Enter labels"
-    label="Labels (comma separated)"
+    placeholder={t('setLabels.placeholder')}
+    label={t('setLabels.labels')}
   />
 </ActionForm>

@@ -6,6 +6,7 @@
   import { getSpeed, getSpeedPerSize } from '~helpers/sizeHelper';
   import { session, modals } from '~helpers/stores';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
+  import { t } from '~helpers/translationHelper';
   import type { SpeedDirection } from '~types/speed';
 
   type SpeedLimitOption = {
@@ -43,7 +44,7 @@
         };
       }),
       {
-        name: 'Unlimited',
+        name: t('panel.unlimited'),
         value: null,
         direction,
         selected: currentLimit === null,
@@ -52,8 +53,8 @@
   };
 
   const speedLimitLists = $derived({
-    download: getOptions('download'),
-    upload: getOptions('upload'),
+    [t('panel.download')]: getOptions('download'),
+    [t('panel.upload')]: getOptions('upload'),
   });
   const altSpeedEnabled = $derived(
     session.value?.[SESSION_COLUMN.ALT_SPEED_ENABLED] ?? false
@@ -74,7 +75,7 @@
 
 <div class="actions">
   <Dropdown
-    header="Speed Limits"
+    header={t('panel.speedLimits')}
     onselect={handleSelect}
     lists={speedLimitLists}
   >
@@ -85,9 +86,9 @@
     {/snippet}
     {#snippet bottom()}
       <div class="alt-speed-row">
-        Alternative speeds
+        {t('panel.alternativeSpeeds')}
         <Switch
-          label="Alternative speeds"
+          label={t('panel.alternativeSpeeds')}
           checked={altSpeedEnabled}
           onchange={toggleAltSpeeds}
         />

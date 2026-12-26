@@ -6,15 +6,19 @@
   import Speed from './pages/Speed.svelte';
   import Torrents from './pages/Torrents.svelte';
   import UserInterface from './pages/UserInterface.svelte';
+  import { t } from '~helpers/translationHelper';
 
   // The disk cache size and the units can't be changed here
   const PAGES = {
-    'torrents': { name: 'Torrents', component: Torrents },
-    'speed': { name: 'Speed', component: Speed },
-    'peers': { name: 'Peers', component: Peers },
-    'network': { name: 'Network', component: Network },
-    'user-interface': { name: 'User Interface', component: UserInterface },
-    'about': { name: 'About', component: About },
+    'torrents': { name: 'settings.torrents.name', component: Torrents },
+    'speed': { name: 'settings.speed.name', component: Speed },
+    'peers': { name: 'settings.peers.name', component: Peers },
+    'network': { name: 'settings.network.name', component: Network },
+    'user-interface': {
+      name: 'settings.userInterface.name',
+      component: UserInterface,
+    },
+    'about': { name: 'settings.about.name', component: About },
   } as const;
 
   type PageId = keyof typeof PAGES;
@@ -26,10 +30,12 @@
 
   let { activePageId = 'torrents' }: Props = $props();
 
-  const menuItems = (Object.keys(PAGES) as PageId[]).map((id) => ({
-    id,
-    name: PAGES[id].name,
-  }));
+  const menuItems = $derived(
+    (Object.keys(PAGES) as PageId[]).map((id) => ({
+      id,
+      name: t(PAGES[id].name),
+    }))
+  );
   const Page = $derived(PAGES[activePageId].component);
 </script>
 

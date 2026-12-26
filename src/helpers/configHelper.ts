@@ -55,11 +55,11 @@ const getOption = <T>(name: keyof typeof defaults, check: Check<T>): T => {
 const getSorting = (): Sorting => {
   const label = getOption(
     'SORT_COLUMN',
-    isOneOf(UI_COLUMNS.map((column) => column.label))
+    isOneOf(UI_COLUMNS.map((column) => column.configName))
   );
   return {
     id:
-      UI_COLUMNS.find((column) => column.label === label)?.id ??
+      UI_COLUMNS.find((column) => column.configName === label)?.id ??
       DEFAULT_SORT_COLUMN_ID,
     direction: getOption('SORT_DIRECTION', isSortDirection),
   };

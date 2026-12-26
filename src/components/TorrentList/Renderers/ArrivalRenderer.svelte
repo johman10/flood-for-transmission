@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from '~components/Icon';
+  import { t } from '~helpers/translationHelper';
 
   type Props = {
     // In seconds, negative when it's unknown. Undefined for a moment after its
@@ -24,19 +25,19 @@
     <Icon name="InfinityIcon" />
   {:else if days}
     {days}
-    <em>d</em>
+    <em>{t('torrentList.days')}</em>
     {hours}
-    <em>hr</em>
+    <em>{t('torrentList.hours')}</em>
   {:else if hours}
     {hours}
-    <em>hr</em>
+    <em>{t('torrentList.hours')}</em>
     {pad(minutes)}
-    <em>m</em>
+    <em>{t('torrentList.minutes')}</em>
   {:else}
     {pad(minutes)}
-    <em>m</em>
+    <em>{t('torrentList.minutes')}</em>
     {pad(seconds)}
-    <em>s</em>
+    <em>{t('torrentList.seconds')}</em>
   {/if}
 </span>
 

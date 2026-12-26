@@ -4,13 +4,14 @@
   import { Paths as PathsContextMenu } from '~components/ContextMenu';
   import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
   import { contextMenu } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
 
   type Props = Omit<TextInputProps, 'type' | 'addons' | 'input'>;
 
   let {
     value = $bindable(),
     pattern = PATH_VALIDATION_REGEX,
-    validationMessage = 'This must be an absolute path.',
+    validationMessage,
     ...rest
   }: Props = $props();
 
@@ -37,13 +38,13 @@
   {...rest}
   type="text"
   pattern={pattern}
-  validationMessage={validationMessage}
+  validationMessage={validationMessage ?? t('common.absolutePath')}
   bind:input={input}
   bind:value={value}
   addons={[
     {
       iconName: 'Search',
-      label: 'Choose a common path',
+      label: t('fields.choosePath'),
       onclick: openPathMenu,
       iconSize: '18px',
     },

@@ -1,3 +1,5 @@
+import { LANGUAGE } from '~helpers/translationHelper';
+
 const MINUTES_PER_HOUR = 60;
 
 const MS_PER_SECOND = 1000;
@@ -7,53 +9,71 @@ const MS_PER_DAY = MS_PER_HOUR * 24;
 
 // Ordered from large to small
 const UNITS = [
-  { name: 'day', duration: MS_PER_DAY },
-  { name: 'hour', duration: MS_PER_HOUR },
-  { name: 'minute', duration: MS_PER_MINUTE },
-  { name: 'second', duration: MS_PER_SECOND },
+  { unit: 'day', duration: MS_PER_DAY },
+  { unit: 'hour', duration: MS_PER_HOUR },
+  { unit: 'minute', duration: MS_PER_MINUTE },
+  { unit: 'second', duration: MS_PER_SECOND },
 ] as const;
 
-// The largest units of a duration in milliseconds, undefined for less than a second
-function getDurationText(
-  duration: number,
-  unitCount: number
-): string | undefined {
-  let timeLeft = duration;
+// Formats the largest unit of a duration in milliseconds, for example
+// "5 minutes ago" when the direction is -1 and "in 5 minutes" when it's 1
+function formatRelative(duration: number, direction: 1 | -1): string {
+  const largest = UNITS.find((unit) => duration >= unit.duration);
+  if (!largest) {
+    // This is "now", "always" would make it "in 0 seconds"
+    const format = new Intl.RelativeTimeFormat(LANGUAGE, { numeric: 'auto' });
+    return format.format(0, 'second');
+  }
 
-  const parts = UNITS.map(({ name, duration: unitDuration }) => {
-    const count = Math.floor(timeLeft / unitDuration);
-    timeLeft %= unitDuration;
-    return { count, text: `${count} ${name}${count === 1 ? '' : 's'}` };
+  const count = Math.floor(duration / largest.duration);
+  const format = new Intl.RelativeTimeFormat(LANGUAGE, { numeric: 'always' });
+  return format.format(count * direction, largest.unit);
+}
+
+// Formats a timestamp in milliseconds that has passed
+export const relativeTime = (timestamp: number): string =>
+  formatRelative(Date.now() - timestamp, -1);
+
+// Formats a timestamp in seconds that is still to come
+export const timeUntil = (timestamp: number): string =>
+  formatRelative(timestamp * MS_PER_SECOND - Date.now(), 1);
+
+// Formats a duration in seconds, as used by Transmission, with its two largest
+// units
+export function formatDuration(seconds: number): string {
+  let timeLeft = seconds * MS_PER_SECOND;
+  const parts = UNITS.map(({ unit, duration }) => {
+    const count = Math.floor(timeLeft / duration);
+    timeLeft %= duration;
+    return { unit, count };
   });
 
   // Nothing is found for negative durations, since those counts are negative
   const largestIndex = parts.findIndex(({ count }) => count > 0);
-  if (largestIndex === -1) return undefined;
+  if (largestIndex === -1) return '-';
 
-  return parts
-    .slice(largestIndex, largestIndex + unitCount)
+  const texts = parts
+    .slice(largestIndex, largestIndex + 2)
     .filter(({ count }) => count > 0)
-    .map((part) => part.text)
-    .join(' and ');
+    .map(({ unit, count }) =>
+      new Intl.NumberFormat(LANGUAGE, {
+        style: 'unit',
+        unit,
+        unitDisplay: 'long',
+        useGrouping: false,
+      }).format(count)
+    );
+  return new Intl.ListFormat(LANGUAGE, { type: 'conjunction' }).format(texts);
 }
 
-export function relativeTime(timestamp: number, unitCount = 2): string {
-  const text = getDurationText(Date.now() - timestamp, unitCount);
-  return text ? `${text} ago` : 'now';
-}
-
-// Formats a duration in seconds, as used by Transmission
-export function formatDuration(seconds: number): string {
-  return getDurationText(seconds * MS_PER_SECOND, 2) ?? '-';
-}
-
-// Formats a timestamp in seconds that is still to come
-export function timeUntil(timestamp: number, unitCount = 2): string {
-  const text = getDurationText(
-    timestamp * MS_PER_SECOND - Date.now(),
-    unitCount
-  );
-  return text ? `in ${text}` : 'now';
+// The short name of a day, where 0 is Sunday
+export function getWeekdayName(weekday: number): string {
+  // The first day of this month was a Sunday
+  const date = new Date(Date.UTC(2023, 0, 1 + weekday));
+  return new Intl.DateTimeFormat(LANGUAGE, {
+    weekday: 'short',
+    timeZone: 'UTC',
+  }).format(date);
 }
 
 const pad = (value: number): string => value.toString().padStart(2, '0');

@@ -18,15 +18,16 @@
     tableHeaderConfig,
     timeConfig,
   } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
   import Header from '~components/Modal/Settings/Header.svelte';
   import ResetInterface from '~components/Modal/Settings/ResetInterface.svelte';
   import SettingsForm from '~components/Modal/Settings/SettingsForm.svelte';
 
-  const DARK_MODE_OPTIONS = [
-    { label: 'Auto', value: 'auto' },
-    { label: 'Enabled', value: 'enabled' },
-    { label: 'Disabled', value: 'disabled' },
-  ] as const;
+  const darkModeOptions = $derived([
+    { label: t('settings.userInterface.darkModeAuto'), value: 'auto' },
+    { label: t('settings.userInterface.darkModeEnabled'), value: 'enabled' },
+    { label: t('settings.userInterface.darkModeDisabled'), value: 'disabled' },
+  ] as const);
 
   // Copies, because changes only apply after saving
   let newDarkMode = $state(darkMode.value);
@@ -59,55 +60,59 @@
   };
 </script>
 
-<SettingsForm name="user interface" onsubmit={save}>
-  <Header text="Color scheme" />
+<SettingsForm
+  savedKey="settings.userInterface.saved"
+  savingFailedKey="settings.userInterface.savingFailed"
+  onsubmit={save}
+>
+  <Header text={t('settings.userInterface.colorScheme')} />
   <Select
-    options={DARK_MODE_OPTIONS}
+    options={darkModeOptions}
     bind:value={newDarkMode}
     direction="below"
-    label="Dark mode"
+    label={t('settings.userInterface.darkMode')}
   />
   <Checkbox
-    label="Switch speed colors"
-    hint="This will switch the upload and download colors. Originally green for download and blue for upload."
+    label={t('settings.userInterface.switchSpeedColors')}
+    hint={t('settings.userInterface.switchSpeedColorsHint')}
     bind:checked={newSwitchSpeedColors}
   />
 
-  <Header text="Format" />
+  <Header text={t('settings.userInterface.format')} />
   <Checkbox
-    label="24-hour notation"
-    hint="Will represent time with 24 hours if enabled and 12 hours if disabled"
+    label={t('settings.userInterface.notation24h')}
+    hint={t('settings.userInterface.notation24hHint')}
     bind:checked={newTimeConfig}
   />
   <Checkbox
-    label="Wrap overflowing text in table headers"
-    hint="Will wrap text in header columns when enabled"
+    label={t('settings.userInterface.wrapHeaders')}
+    hint={t('settings.userInterface.wrapHeadersHint')}
     bind:checked={newTableHeaderConfig}
   />
 
-  <Header text="Common paths" />
+  <Header text={t('settings.userInterface.paths')} />
   <p class="hint">
-    These paths will be shown behind the magnifier where you can select a path.
+    {t('settings.userInterface.pathsHint')}
   </p>
   <InputMultiple
     bind:values={newPaths}
     pattern={PATH_VALIDATION_REGEX}
-    validationMessage="This must be an absolute path."
+    validationMessage={t('common.absolutePath')}
   />
   <Checkbox
-    label="Show disk usage"
-    hint="Shows disk usage in the sidepanel based on the common paths"
+    label={t('settings.userInterface.diskUsage')}
+    hint={t('settings.userInterface.diskUsageHint')}
     bind:checked={newDiskUsage}
   />
 
-  <Header text="Removing torrents" />
+  <Header text={t('settings.userInterface.removing')} />
   <Checkbox
-    label="Delete local data by default"
-    hint="You can still change this every time you remove torrents"
+    label={t('settings.userInterface.deleteData')}
+    hint={t('settings.userInterface.deleteDataHint')}
     bind:checked={newDeleteDataByDefault}
   />
 
-  <Header text="Torrent Columns" />
+  <Header text={t('settings.userInterface.columns')} />
   <div
     class="columns"
     {@attach orderable({ handle: '.handle', onmove: moveColumn })}
@@ -116,22 +121,24 @@
       <div class="column">
         <div class="handle"><Icon name="DragHandle" /></div>
         <span class="name">{columns.getColumnLabel(column.id)}</span>
-        <Checkbox bind:checked={column.enabled} label="Enabled" />
+        <Checkbox
+          bind:checked={column.enabled}
+          label={t('settings.userInterface.columnEnabled')}
+        />
       </div>
     {/each}
   </div>
 
-  <Header text="Reset" />
+  <Header text={t('settings.userInterface.reset')} />
   <p class="hint">
-    Go back to the default interface settings for this browser. Other browsers
-    keep their own settings.
+    {t('settings.userInterface.resetHint')}
   </p>
   <div class="reset">
     <Button
       priority="tertiary"
       onclick={() => modals.open({ component: ResetInterface })}
     >
-      Reset to defaults
+      {t('settings.userInterface.resetButton')}
     </Button>
   </div>
 </SettingsForm>

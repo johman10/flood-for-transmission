@@ -6,6 +6,7 @@ import {
   TRANSMISSION_BASE_COLUMNS,
   type TransmissionColumn,
 } from '~helpers/constants/columns';
+import { t } from '~helpers/translationHelper';
 import type { UiColumn } from '~types/config';
 
 const UI_COLUMNS_STORAGE_KEY = 'ui-columns';
@@ -32,7 +33,8 @@ class ColumnsStore extends LocalStorageStore<UiColumn[]> {
   }
 
   getColumnLabel(id: number): string | undefined {
-    return UI_COLUMNS.find((column) => column.id === id)?.label;
+    const column = UI_COLUMNS.find((column) => column.id === id);
+    return column && t(column.translation);
   }
 
   get transmissionColumns(): Set<TransmissionColumn> {

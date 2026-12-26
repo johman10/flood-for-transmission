@@ -297,7 +297,10 @@
       "columnEnabled": "Tonen",
       "reset": "Resetten",
       "resetHint": "Ga terug naar de standaardinstellingen van de interface voor deze browser. Andere browsers houden hun eigen instellingen.",
-      "resetButton": "Standaardinstellingen resetten"
+      "resetButton": "Standaardinstellingen resetten",
+      "dateFormat": "Datumnotatie",
+      "timeFormat": "Tijdnotatie",
+      "automaticFormat": "Automatisch ({{example}})"
     },
     "about": {
       "name": "Over",

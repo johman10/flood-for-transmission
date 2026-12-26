@@ -1,3 +1,4 @@
+import type { DateFormat, TimeFormat } from '~helpers/constants/dateFormats';
 import { language } from '~helpers/stores/language.svelte';
 
 const MINUTES_PER_HOUR = 60;
@@ -84,22 +85,37 @@ export function getWeekdayName(weekday: number): string {
 
 const pad = (value: number): string => value.toString().padStart(2, '0');
 
-// Formats a timestamp in seconds, as used by Transmission
-export function formatDate(timestamp: number, notation24h: boolean): string {
-  const date = new Date(timestamp * MS_PER_SECOND);
-  const hours = date.getHours();
-  const day = [
-    date.getFullYear(),
-    pad(date.getMonth() + 1),
-    pad(date.getDate()),
-  ].join('-');
-  const minutes = pad(date.getMinutes());
+// The browser knows the region, which the language of the interface doesn't.
+// Created once, because the torrent list can have a lot of dates.
+const browserDate = new Intl.DateTimeFormat(navigator.language, {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+const browserTime = new Intl.DateTimeFormat(navigator.language, {
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
-  if (notation24h) return `${day} ${pad(hours)}:${minutes}`;
+export function formatDate(date: Date, format: DateFormat): string {
+  if (format === 'auto') return browserDate.format(date);
+
+  return format
+    .replace('YYYY', date.getFullYear().toString())
+    .replace('MM', pad(date.getMonth() + 1))
+    .replace('DD', pad(date.getDate()));
+}
+
+export function formatTime(date: Date, format: TimeFormat): string {
+  if (format === 'auto') return browserTime.format(date);
+
+  const hours = date.getHours();
+  const minutes = pad(date.getMinutes());
+  if (format === '24h') return `${pad(hours)}:${minutes}`;
 
   // Both midnight and noon are 12
   const period = hours < 12 ? 'a.m.' : 'p.m.';
-  return `${day} ${pad(hours % 12 || 12)}:${minutes} ${period}`;
+  return `${pad(hours % 12 || 12)}:${minutes} ${period}`;
 }
 
 // Converts minutes after midnight to HH:MM

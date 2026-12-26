@@ -9,13 +9,23 @@ import {
 } from '~helpers/checkHelper';
 import { getConfigColumns, UI_COLUMNS } from '~helpers/columnHelper';
 import { DEFAULT_SORT_COLUMN_ID } from '~helpers/constants/columns';
+import {
+  DATE_FORMATS,
+  TIME_FORMATS,
+  type TimeFormat,
+} from '~helpers/constants/dateFormats';
 import { LANGUAGES } from '~helpers/constants/languages';
 import defaults from '~helpers/constants/defaultConfig.json';
 import type { Sorting } from '~types/config';
 
 export const isDarkMode = isOneOf(['auto', 'enabled', 'disabled']);
 export const isLanguage = isOneOf(LANGUAGES.map(({ code }) => code));
+export const isDateFormat = isOneOf(DATE_FORMATS);
+export const isTimeFormat = isOneOf(TIME_FORMATS);
 export const isSortDirection = isOneOf(['asc', 'desc']);
+
+export const fromNotation24h = (isEnabled: boolean): TimeFormat =>
+  isEnabled ? '24h' : '12h';
 
 const fetchUserConfig = async (): Promise<Record<string, unknown>> => {
   try {
@@ -39,7 +49,7 @@ const fetchUserConfig = async (): Promise<Record<string, unknown>> => {
 const userConfig = await fetchUserConfig();
 
 Object.keys(userConfig)
-  .filter((name) => !Object.hasOwn(defaults, name))
+  .filter((name) => !Object.hasOwn(defaults, name) && name !== 'NOTATION_24H')
   .forEach((name) => console.warn(`${name} in config.json is unknown`));
 
 const getOption = <T>(name: keyof typeof defaults, check: Check<T>): T => {
@@ -52,6 +62,17 @@ const getOption = <T>(name: keyof typeof defaults, check: Check<T>): T => {
   const defaultValue: unknown = defaults[name];
   if (check(defaultValue)) return defaultValue;
   throw Error(`The default value of ${name} is invalid`);
+};
+
+// NOTATION_24H is the old name of TIME_FORMAT. Removing it is a breaking change.
+const getTimeFormat = (): TimeFormat => {
+  const { NOTATION_24H, TIME_FORMAT } = userConfig;
+  if (NOTATION_24H !== undefined) {
+    console.warn('NOTATION_24H in config.json is replaced by TIME_FORMAT');
+  }
+  return TIME_FORMAT === undefined && isBoolean(NOTATION_24H)
+    ? fromNotation24h(NOTATION_24H)
+    : getOption('TIME_FORMAT', isTimeFormat);
 };
 
 const getSorting = (): Sorting => {
@@ -73,7 +94,8 @@ export default {
   LANGUAGE: getOption('LANGUAGE', isLanguage),
   DARK_MODE: getOption('DARK_MODE', isDarkMode),
   SWITCH_COLORS: getOption('SWITCH_COLORS', isBoolean),
-  NOTATION_24H: getOption('NOTATION_24H', isBoolean),
+  DATE_FORMAT: getOption('DATE_FORMAT', isDateFormat),
+  TIME_FORMAT: getTimeFormat(),
   WRAP_HEADER: getOption('WRAP_HEADER', isBoolean),
   COMMON_PATH: getOption('COMMON_PATH', isListOf(isString)),
   COLUMNS: getConfigColumns(getOption('COLUMNS', isList)),

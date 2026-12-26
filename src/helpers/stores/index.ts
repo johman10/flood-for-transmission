@@ -2,6 +2,7 @@ export { alerts } from './alerts.svelte';
 export { columns } from './columns.svelte';
 export { contextMenu } from './contextMenu.svelte';
 export { darkMode } from './darkMode.svelte';
+export { dateFormat } from './dateFormat.svelte';
 export { deleteDataByDefault } from './deleteDataByDefault.svelte';
 export { filters } from './filters.svelte';
 export { ipAddress } from './ipAddress.svelte';
@@ -16,7 +17,7 @@ export { sessionStats } from './sessionStats.svelte';
 export { sorting } from './sorting.svelte';
 export { switchSpeedColors } from './switchSpeedColors.svelte';
 export { tableHeaderConfig } from './tableHeaderConfig.svelte';
-export { timeConfig } from './timeConfig.svelte';
+export { timeFormat } from './timeFormat.svelte';
 export {
   createTorrentDetails,
   getTorrentDetails,

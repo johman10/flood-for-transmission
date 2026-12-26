@@ -20,7 +20,8 @@ const DEFAULTS = {
   LANGUAGE: 'en',
   DARK_MODE: 'auto',
   SWITCH_COLORS: false,
-  NOTATION_24H: true,
+  DATE_FORMAT: 'YYYY-MM-DD',
+  TIME_FORMAT: '24h',
   WRAP_HEADER: false,
   COMMON_PATH: [],
   SORTING: { id: UI_COLUMN.PROGRESS_BAR.id, direction: 'desc' },
@@ -33,7 +34,8 @@ test('uses the options from config.json', async () => {
     LANGUAGE: 'nl',
     DARK_MODE: 'enabled',
     SWITCH_COLORS: true,
-    NOTATION_24H: false,
+    DATE_FORMAT: 'DD/MM/YYYY',
+    TIME_FORMAT: 'auto',
     WRAP_HEADER: true,
     COMMON_PATH: ['/downloads'],
     COLUMNS: ['Name'],
@@ -47,7 +49,8 @@ test('uses the options from config.json', async () => {
     LANGUAGE: 'nl',
     DARK_MODE: 'enabled',
     SWITCH_COLORS: true,
-    NOTATION_24H: false,
+    DATE_FORMAT: 'DD/MM/YYYY',
+    TIME_FORMAT: 'auto',
     WRAP_HEADER: true,
     COMMON_PATH: ['/downloads'],
     SORTING: { id: UI_COLUMN.NAME.id, direction: 'asc' },
@@ -101,7 +104,11 @@ test.each([
   ['LANGUAGE', 'auto'],
   ['DARK_MODE', true],
   ['SWITCH_COLORS', 'true'],
-  ['NOTATION_24H', 1],
+  ['DATE_FORMAT', 'D MMM YYYY'],
+  ['DATE_FORMAT', 'dd-mm-yyyy'],
+  ['TIME_FORMAT', true],
+  ['TIME_FORMAT', '24H'],
+  ['NOTATION_24H', 'false'],
   ['WRAP_HEADER', null],
   ['COMMON_PATH', '/downloads'],
   ['COMMON_PATH', ['/downloads', 1]],
@@ -117,6 +124,18 @@ test.each([
   expect(config.COLUMNS.filter(({ enabled }) => enabled)).toHaveLength(10);
   expect(console.warn).toHaveBeenCalledOnce();
   expect(console.warn).toHaveBeenCalledWith(expect.stringContaining(name));
+});
+
+test.each([
+  [{ NOTATION_24H: true }, '24h'],
+  [{ NOTATION_24H: false }, '12h'],
+  [{ NOTATION_24H: false, TIME_FORMAT: 'auto' }, 'auto'],
+])('still supports the old name of TIME_FORMAT: %j', async (config, format) => {
+  expect((await loadWith(config)).TIME_FORMAT).toBe(format);
+  expect(console.warn).toHaveBeenCalledOnce();
+  expect(console.warn).toHaveBeenCalledWith(
+    'NOTATION_24H in config.json is replaced by TIME_FORMAT'
+  );
 });
 
 test('warns about an unknown option', async () => {

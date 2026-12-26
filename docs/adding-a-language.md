@@ -2,6 +2,8 @@
 
 A language that people can choose is a supported language. The list of supported languages is in `src/helpers/constants/languages.ts`. A language file that isn't on that list has no effect, and isn't part of the built app.
 
+People translate on [Weblate](https://hosted.weblate.org/engage/flood-for-transmission/), where everyone can start a new language. Weblate then adds the file of that language to a pull request, see [Merging translations](merging-translations.md). Follow the steps below once there are enough translations.
+
 ## When a language is supported
 
 - At least 90% of the translations in `src/locales/en.json` are there. The rest is shown in English.
@@ -9,7 +11,7 @@ A language that people can choose is a supported language. The list of supported
 
 ## Steps
 
-1. **Translations**: the file is `src/locales/<code>.json`, for example `de.json`, or `pt-BR.json` when the region matters. The code has to be one that browsers know, because it's also used to format numbers, days and durations. `npm test` checks the keys, placeholders and plurals of every file in the folder.
+1. **Translations**: the file comes from Weblate, and is `src/locales/<code>.json`, for example `de.json`, or `pt-BR.json` when the region matters. The code has to be one that browsers know, because it's also used to format numbers, days and durations. `npm test` checks the keys, placeholders and plurals of every file in the folder.
 2. **List**: import the file with `?url` in `src/helpers/constants/languages.ts`, and add its code, own name and URL to `LANGUAGES`. The list is ordered by name, and is used for both the settings and the check of `config.json`.
 
    ```ts

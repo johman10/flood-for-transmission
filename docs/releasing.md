@@ -2,6 +2,8 @@
 
 ## Making a release
 
+Is there new text in the interface? Update the translations first, see [Merging translations](merging-translations.md). A release doesn't have to wait for them, because missing translations are shown in English.
+
 1. On GitHub, open **Actions**, then **Release**, and choose **Run workflow** on `master`.
 2. Wait for the draft to appear under **Releases**. Check the version, the notes and the two files.
 3. Publish the draft. GitHub creates the tag, and `releases/latest` now points to the new version.

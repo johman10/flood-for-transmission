@@ -24,7 +24,10 @@ const flattenTranslations = (
 
 const createLanguage = (code: LanguageCode, translations: Translations) => ({
   code,
-  translations: new Map(flattenTranslations(translations)),
+  translations: new Map(
+    // Weblate saves the missing part of an unfinished plural as an empty text
+    flattenTranslations(translations).filter(([, text]) => text)
+  ),
   pluralRules: new Intl.PluralRules(code),
 });
 

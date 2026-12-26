@@ -49,6 +49,8 @@ function getProblems(
 
     const expected = english[name] ?? english[`${name}_other`];
     if (typeof expected !== 'string') return [`${key}: not in en.json`];
+    if (!text) return [];
+
     const [actualParts, expectedParts] = [text, expected]
       .map(getParts)
       .map((parts) => (plural ? withoutCount(parts) : parts));
@@ -107,6 +109,12 @@ describe('finds', () => {
     ['a group that English does not have', { unknown: { cancel: 'Cancel' } }],
   ])('%s', (_, file) => {
     expect(getProblems('en', file)).toHaveLength(1);
+  });
+
+  // Weblate can save an unfinished translation like this
+  test('nothing in an empty translation', () => {
+    const file = { fields: { removeFile: '' } };
+    expect(getProblems('en', file)).toEqual([]);
   });
 
   test('nothing in a plural without the count', () => {

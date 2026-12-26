@@ -18,6 +18,8 @@
 
   let { torrent, columns, selected, onclick, oncontextmenu }: Props = $props();
 
+  // The cells use these classes in their styles. Don't pass them on, because then
+  // selecting a torrent makes Svelte check every cell in the list.
   const torrentStatusClass = $derived(
     generateTorrentStatusClass(torrent, selected)
   );
@@ -26,6 +28,7 @@
 
 <tr
   class={torrentStatusClass}
+  aria-selected={selected}
   onclick={onclick}
   oncontextmenu={oncontextmenu}
   {@attach longPress}
@@ -33,9 +36,7 @@
   {#each columns as column (column.id)}
     {const cell = $derived(CELLS[column.id])}
     <td>
-      <cell.component
-        {...cell.getProps({ torrent, torrentStatusClass, units })}
-      />
+      <cell.component {...cell.getProps({ torrent, units })} />
     </td>
   {/each}
 </tr>

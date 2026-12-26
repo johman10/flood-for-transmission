@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { TorrentStatusClass } from '~helpers/classHelper';
   import { getSize, getSpeed } from '~helpers/sizeHelper';
   import type { SessionUnits } from '~types/transmission';
 
@@ -7,28 +6,16 @@
     // Undefined for a moment after its column is enabled
     value: number | undefined;
     units: SessionUnits | undefined;
-    torrentStatusClass: TorrentStatusClass;
     isSpeed?: boolean;
     isUpload?: boolean;
   };
 
-  let {
-    value = 0,
-    units,
-    torrentStatusClass,
-    isSpeed = false,
-    isUpload = false,
-  }: Props = $props();
+  let { value = 0, units, isSpeed = false, isUpload = false }: Props = $props();
 
   const converted = $derived((isSpeed ? getSpeed : getSize)(value, units));
 </script>
 
-<span
-  class={[
-    torrentStatusClass,
-    { speed: isSpeed, upload: isUpload, transferring: value > 0 },
-  ]}
->
+<span class={{ speed: isSpeed, upload: isUpload, transferring: value > 0 }}>
   {converted.value}
   <em>{converted.size}</em>
 </span>
@@ -50,7 +37,7 @@
     color: var(--color-upload);
   }
 
-  .selected.speed.transferring {
+  :global(tr.selected) .speed.transferring {
     color: var(--color-size-text-selected);
   }
 </style>

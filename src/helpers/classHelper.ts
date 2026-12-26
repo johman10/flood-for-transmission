@@ -16,8 +16,7 @@ type ProgressClass = '' | 'completed ' | 'metadata ';
 type StatusClass = 'error' | 'stopped' | 'active' | 'checking';
 type SelectedClass = '' | ' selected';
 
-export type TorrentStatusClass =
-  `${ProgressClass} ${StatusClass} ${SelectedClass}`;
+type TorrentStatusClass = `${ProgressClass} ${StatusClass} ${SelectedClass}`;
 
 function getProgressClass(torrent: TorrentStatus): ProgressClass {
   if (torrent[TRANSMISSION_COLUMN.DOWNLOAD_PROGRESS] === 1) return 'completed ';

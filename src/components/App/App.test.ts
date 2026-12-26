@@ -13,6 +13,7 @@ import { setTorrents } from '~test/transmission';
 import type { SessionData, Torrent } from '~types/transmission';
 
 const POLL_INTERVAL = 1000;
+const DOUBLE_CLICK_DURATION = 500;
 const STOPPED = 0;
 
 const UBUNTU = createTorrent({ id: 1, name: 'Ubuntu' });
@@ -45,6 +46,9 @@ const getParams = (method: string) =>
     .filter((request) => request.method === method)
     .map(({ params }) => params);
 
+const getName = (row: HTMLElement) =>
+  row.querySelector('td')?.textContent.trim();
+
 const openApp = async (torrents: Torrent[] = []) => {
   await loadStores({ torrents, session: SESSION });
   const app = await renderComponent(() => import('~components/App'), {});
@@ -55,11 +59,9 @@ const openApp = async (torrents: Torrent[] = []) => {
 
   return {
     ...app,
-    getNames: () =>
-      app
-        .getAllByRole('row')
-        .slice(1)
-        .map((row) => row.querySelector('td')?.textContent.trim()),
+    getNames: () => app.getAllByRole('row').slice(1).map(getName),
+    getSelectedNames: () =>
+      app.queryAllByRole('row', { selected: true }).map(getName),
     getWindow: () => within(get('.modal')),
     // These don't have a name yet
     controls: {
@@ -173,6 +175,31 @@ test('opens the window to add the torrent in the address', async () => {
   expect(getWindow().getByDisplayValue('magnet:?xt=urn:btih:1')).toBeDefined();
   // Doesn't open again after a reload
   expect(window.location.search).toBe('?other=1');
+});
+
+test('shows which torrents are selected', async () => {
+  const { controls, getSelectedNames, getByText, user } = await openApp([
+    UBUNTU,
+    DEBIAN,
+    FEDORA,
+  ]);
+  expect(getSelectedNames()).toEqual([]);
+
+  await user.click(getByText('Ubuntu'));
+  expect(getSelectedNames()).toEqual(['Ubuntu']);
+
+  await user.click(getByText('Debian'));
+  expect(getSelectedNames()).toEqual(['Debian']);
+
+  await user.click(controls.selectAll());
+  expect(getSelectedNames()).toEqual(['Ubuntu', 'Debian', 'Fedora']);
+
+  // The first click leaves only this one selected, the second one none
+  await user.click(getByText('Fedora'));
+  expect(getSelectedNames()).toEqual(['Fedora']);
+  await passTime(DOUBLE_CLICK_DURATION);
+  await user.click(getByText('Fedora'));
+  expect(getSelectedNames()).toEqual([]);
 });
 
 test('removes the selected torrent after a confirmation', async () => {

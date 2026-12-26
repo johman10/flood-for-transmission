@@ -1,6 +1,7 @@
 <script lang="ts">
   import { paths, diskUsage } from '~helpers/stores';
   import Transmission from '~helpers/Transmission';
+  import { formatPercentage } from '~helpers/numberHelper.svelte';
   import { t } from '~helpers/translationHelper';
   import ProgressBar from '~components/ProgressBar';
 
@@ -68,7 +69,7 @@
             <span>
               {percentage === null
                 ? t('panel.diskUsageError')
-                : `${percentage}%`}
+                : formatPercentage(percentage)}
             </span>
           </div>
           <ProgressBar progress={percentage ?? 100} />

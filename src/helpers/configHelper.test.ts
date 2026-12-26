@@ -17,6 +17,7 @@ const loadWith = (config: unknown) => {
 };
 
 const DEFAULTS = {
+  LANGUAGE: 'en',
   DARK_MODE: 'auto',
   SWITCH_COLORS: false,
   NOTATION_24H: true,
@@ -29,6 +30,7 @@ const DEFAULTS = {
 
 test('uses the options from config.json', async () => {
   const config = await loadWith({
+    LANGUAGE: 'nl',
     DARK_MODE: 'enabled',
     SWITCH_COLORS: true,
     NOTATION_24H: false,
@@ -42,6 +44,7 @@ test('uses the options from config.json', async () => {
   });
 
   expect(config).toMatchObject({
+    LANGUAGE: 'nl',
     DARK_MODE: 'enabled',
     SWITCH_COLORS: true,
     NOTATION_24H: false,
@@ -91,6 +94,11 @@ test.each([[[]], [null], ['text']])(
 );
 
 test.each([
+  ['LANGUAGE', 'xx'],
+  // Only the exact codes
+  ['LANGUAGE', 'NL'],
+  ['LANGUAGE', 'nl-NL'],
+  ['LANGUAGE', 'auto'],
   ['DARK_MODE', true],
   ['SWITCH_COLORS', 'true'],
   ['NOTATION_24H', 1],

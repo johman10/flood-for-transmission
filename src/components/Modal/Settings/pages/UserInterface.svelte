@@ -5,12 +5,14 @@
   import InputMultiple from '~components/InputMultiple';
   import Select from '~components/Select';
   import { orderable } from '~helpers/attachments';
+  import { LANGUAGES } from '~helpers/constants/languages';
   import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
   import {
     columns,
     darkMode,
     deleteDataByDefault,
     diskUsage,
+    language,
     modals,
     paths,
     sorting,
@@ -23,6 +25,10 @@
   import ResetInterface from '~components/Modal/Settings/ResetInterface.svelte';
   import SettingsForm from '~components/Modal/Settings/SettingsForm.svelte';
 
+  const languageOptions = LANGUAGES.map(({ code, name }) => ({
+    label: name,
+    value: code,
+  }));
   const darkModeOptions = $derived([
     { label: t('settings.userInterface.darkModeAuto'), value: 'auto' },
     { label: t('settings.userInterface.darkModeEnabled'), value: 'enabled' },
@@ -30,6 +36,7 @@
   ] as const);
 
   // Copies, because changes only apply after saving
+  let newLanguage = $state(language.value);
   let newDarkMode = $state(darkMode.value);
   let newSwitchSpeedColors = $state(switchSpeedColors.value);
   let newTimeConfig = $state(timeConfig.value);
@@ -44,7 +51,12 @@
     newColumns.splice(to, 0, column);
   };
 
-  const save = () => {
+  const save = async () => {
+    // Saves nothing when this fails. The choice can change in the meantime.
+    const savedLanguage = newLanguage;
+    await language.load(savedLanguage);
+
+    language.set(savedLanguage);
     darkMode.set(newDarkMode);
     switchSpeedColors.set(newSwitchSpeedColors);
     timeConfig.set(newTimeConfig);
@@ -65,6 +77,14 @@
   savingFailedKey="settings.userInterface.savingFailed"
   onsubmit={save}
 >
+  <Header text={t('settings.userInterface.language')} />
+  <Select
+    options={languageOptions}
+    bind:value={newLanguage}
+    direction="below"
+    label={t('settings.userInterface.interfaceLanguage')}
+  />
+
   <Header text={t('settings.userInterface.colorScheme')} />
   <Select
     options={darkModeOptions}

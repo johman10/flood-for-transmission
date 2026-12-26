@@ -57,6 +57,11 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
 
 1. All user interface defaults can be customized in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. When you run the project from its source code, the file belongs in the `public` folder, and the example is `src/helpers/constants/defaultConfig.json`. The `config.json.defaults` file also illustrates the default configuration. A choice made in the interface wins over this file, for that browser only. Undo those choices with "Reset to defaults", under "User Interface" in the settings.
 
+- `"LANGUAGE"`
+  - Type: String e.g. `"en"` or `"nl"`
+  - Comments:
+    - The possible languages are: `en` (English) and `nl` (Nederlands)
+    - Text that isn't translated yet is shown in English
 - `"DARK_MODE"`
   - Type: String e.g. `"auto"` or `"enabled"` or `"disabled"`
 - `"SWITCH_COLORS"`
@@ -111,7 +116,7 @@ Don't put these settings in a file named `.env`. That's also used by `npm run bu
 
 Before you open a pull request, format your code with `npm run prettier`, and check your changes with `npm run typecheck`, `npm run lint` and `npm test`.
 
-Do you want to add an option? See [Adding an option](docs/adding-an-option.md).
+Do you want to add an option? See [Adding an option](docs/adding-an-option.md). Or a language? See [Adding a language](docs/adding-a-language.md).
 
 #### Pull request titles
 

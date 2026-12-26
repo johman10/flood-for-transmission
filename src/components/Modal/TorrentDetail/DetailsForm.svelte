@@ -64,6 +64,7 @@
     DateRenderer,
   } from '~components/TorrentList/Renderers';
   import { MAX_IDLE_MINUTES, MAX_PEER_LIMIT } from '~helpers/constants/limits';
+  import { formatCount, formatPercentage } from '~helpers/numberHelper.svelte';
   import { getSize } from '~helpers/sizeHelper';
   import {
     alerts,
@@ -211,7 +212,7 @@
     if (missing === 0) return '-';
     const available = torrent[TRANSMISSION_COLUMN.AVAILABLE] / missing;
     return t('torrentDetails.details.availabilityValue', {
-      percentage: Math.floor(available * 100),
+      percentage: formatPercentage(Math.floor(available * 100)),
     });
   });
 
@@ -230,7 +231,7 @@
     const count = torrent[TRANSMISSION_COLUMN.PIECE_COUNT];
     // Unknown without metadata
     if (!count) return '-';
-    return `${count.toLocaleString('en')} × ${formatSize(torrent[TRANSMISSION_COLUMN.PIECE_SIZE])}`;
+    return `${formatCount(count)} × ${formatSize(torrent[TRANSMISSION_COLUMN.PIECE_SIZE])}`;
   });
 </script>
 
@@ -297,7 +298,7 @@
 
     {@render row(
       t('torrentDetails.details.progress'),
-      `${Math.round(torrent[TRANSMISSION_COLUMN.DOWNLOAD_PROGRESS] * 10000) / 100}%`
+      formatPercentage(torrent[TRANSMISSION_COLUMN.DOWNLOAD_PROGRESS] * 100)
     )}
     {@render row(t('torrentDetails.details.availability'), availability)}
     {@render row(

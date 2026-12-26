@@ -15,4 +15,7 @@ type KeysOf<File> = {
 // Plurals are used without their suffix
 export type TranslationKey = KeysOf<typeof en>;
 
-export type TranslationValues = Record<string, string | number>;
+// The count selects the plural, and is formatted for the language
+export type TranslationValues = Record<string, string | number> & {
+  count?: number;
+};

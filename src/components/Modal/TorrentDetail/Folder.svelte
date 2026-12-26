@@ -6,6 +6,7 @@
     type FolderFile,
     type FolderStructure,
   } from '~helpers/folderStructureHelper';
+  import { formatPercentage } from '~helpers/numberHelper.svelte';
   import { getFilePriority } from '~helpers/priorityHelper';
   import { getSize } from '~helpers/sizeHelper';
   import type { IconName } from '~types/icons';
@@ -107,7 +108,7 @@
       </div>
       <div class="details">
         <span>{size.value}{size.size}</span>
-        <span>{getFileProgress(file)}%</span>
+        <span>{formatPercentage(getFileProgress(file))}</span>
         <PriorityIndicator
           value={getFilePriority(fileStats[file.index])}
           allowUnwanted

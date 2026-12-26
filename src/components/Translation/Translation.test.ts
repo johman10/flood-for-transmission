@@ -39,9 +39,12 @@ test('shows only the text of an unknown tag', async () => {
 });
 
 test('shows HTML in a value as text', async () => {
-  const count = '<img><strong>2</strong>';
-  const container = await renderTranslation({ values: { count } });
+  const active = '<img><small>2</small>';
+  const container = await renderTranslation({
+    key: 'torrentList.connections',
+    values: { active, connected: 3 },
+  });
 
-  expect(container.textContent).toBe(`${count} files selected`);
+  expect(container.textContent).toBe(`${active} of 3`);
   expect(container.querySelector('img')).toBeNull();
 });

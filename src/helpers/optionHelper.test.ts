@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { UI_COLUMN } from '~helpers/constants/columns';
-import { setConfigResponse } from '~test/requests';
+import { setConfigResponse, setDutchResponse } from '~test/requests';
 
 const ADDED = UI_COLUMN.ADDED.id;
 const RATIO = UI_COLUMN.RATIO.id;
@@ -22,7 +22,7 @@ test('resets every option', async () => {
     name,
     reset: vi.spyOn(store as InstanceType<typeof LocalStorageStore>, 'reset'),
   }));
-  resetOptions();
+  await resetOptions();
 
   expect(resets.length).toBeGreaterThan(0);
   const missing = resets.filter(({ reset }) => !reset.mock.calls.length);
@@ -36,7 +36,7 @@ test('goes back to config.json, and leaves the rest of the browser alone', async
   window.localStorage.setItem('panel-shown', 'false');
   window.localStorage.setItem('other-app', 'value');
   const { resetOptions, stores } = await load();
-  resetOptions();
+  await resetOptions();
 
   expect(stores.darkMode.value).toBe('enabled');
   expect(stores.paths.value).toEqual([]);
@@ -58,6 +58,23 @@ test('sorts by the default column again, also if it was hidden before', async ()
   const { resetOptions, stores } = await load();
   expect(stores.sorting.value.id).toBe(ADDED);
 
-  resetOptions();
+  await resetOptions();
   expect(stores.sorting.value.id).toBe(RATIO);
+});
+
+test('resets nothing when the default language cannot be loaded', async () => {
+  setConfigResponse(() => Response.json({ LANGUAGE: 'nl' }));
+  setDutchResponse(() => new Response(null, { status: 404 }));
+  window.localStorage.setItem('language', '"en"');
+  window.localStorage.setItem('darkMode', '"disabled"');
+  const { resetOptions, stores } = await load();
+
+  await expect(resetOptions()).rejects.toThrow('Nederlands');
+  expect(stores.language.value).toBe('en');
+  expect(stores.darkMode.value).toBe('disabled');
+
+  setDutchResponse((translations) => Response.json(translations));
+  await resetOptions();
+  expect(stores.language.current.code).toBe('nl');
+  expect({ ...window.localStorage }).toEqual({});
 });

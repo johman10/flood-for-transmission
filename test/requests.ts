@@ -1,5 +1,8 @@
 import { callMethod, resetTransmission } from '~test/transmission';
+import type { Translations } from '~types/translations';
 import type { JsonRpcRequest } from '~types/transmission';
+import nl from '../src/locales/nl.json';
+import nlUrl from '../src/locales/nl.json?url';
 
 const CONFIG_URL = './config.json';
 const RPC_URL = '../rpc';
@@ -11,12 +14,18 @@ type RpcRequest = JsonRpcRequest &
     headers: Headers;
   };
 
+type FakeLanguageResponse = (
+  translations: Translations
+) => ReturnType<FakeResponse>;
 type FakeRpcResponse = (request: RpcRequest) => ReturnType<FakeResponse>;
 
 const missingConfig: FakeResponse = () => new Response(null, { status: 404 });
 
 const getInitialState = () => ({
   configResponse: missingConfig,
+  dutchRequests: 0,
+  dutchResponse: ((translations) =>
+    Response.json(translations)) as FakeLanguageResponse,
   rpcUrl: RPC_URL,
   rpcRequests: [] as RpcRequest[],
   rpcResponses: {} as Record<string, FakeRpcResponse>,
@@ -35,6 +44,13 @@ export function resetRequests(): void {
 export function setConfigResponse(response: FakeResponse): void {
   state.configResponse = response;
 }
+
+// Gets the real translations, to answer with a part of them for example
+export function setDutchResponse(response: FakeLanguageResponse): void {
+  state.dutchResponse = response;
+}
+
+export const getDutchRequestCount = (): number => state.dutchRequests;
 
 // The address on which Transmission answers
 export function setRpcUrl(url: string): void {
@@ -119,6 +135,10 @@ export async function fakeFetch(
   const url = input instanceof Request ? input.url : String(input);
 
   if (url === CONFIG_URL) return state.configResponse();
+  if (url === nlUrl) {
+    state.dutchRequests += 1;
+    return state.dutchResponse(nl);
+  }
   if (url === state.rpcUrl) {
     const { signal } = init;
     if (!signal) return answerRpc(init);

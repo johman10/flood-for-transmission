@@ -173,7 +173,7 @@
     title={type === 'Download'
       ? t('torrentDetails.header.downloadSpeed')
       : t('torrentDetails.header.uploadSpeed')}
-    class={{ active: speed.value > 0, downloading: type === 'Download' }}
+    class={{ active: rate > 0, downloading: type === 'Download' }}
   >
     <Icon name={type} />
     <span>

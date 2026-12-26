@@ -4,8 +4,8 @@
   import { alerts } from '~helpers/stores';
   import { t } from '~helpers/translationHelper';
 
-  const handleSubmit = () => {
-    resetOptions();
+  const handleSubmit = async () => {
+    await resetOptions();
     alerts.add(t('resetInterface.succeeded'));
   };
 </script>

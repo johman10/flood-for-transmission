@@ -1,39 +1,36 @@
-import type {
-  TranslationKey,
-  Translations,
-  TranslationValues,
-} from '~types/translations';
-import en from '../locales/en.json';
-
-export const LANGUAGE = 'en';
+import { formatCount } from '~helpers/numberHelper.svelte';
+import {
+  english,
+  language,
+  type LoadedLanguage,
+} from '~helpers/stores/language.svelte';
+import type { TranslationKey, TranslationValues } from '~types/translations';
 
 // The language files use the i18next v4 format. Only placeholders and plurals
 // are supported, switch to i18next when more than that is needed.
 const PLACEHOLDER_REGEX = /{{(\w+)}}/g;
 
-// With the full key of every translation, such as "settings.speed.title"
-const flattenTranslations = (
-  translations: Translations,
-  prefix = ''
-): [string, string][] =>
-  Object.entries(translations).flatMap(([key, value]) =>
-    typeof value === 'string'
-      ? [[prefix + key, value] as [string, string]]
-      : flattenTranslations(value, `${prefix}${key}.`)
+function findTemplate(
+  { translations, pluralRules }: LoadedLanguage,
+  key: TranslationKey,
+  { count }: TranslationValues
+): string | undefined {
+  return (
+    translations.get(key) ??
+    translations.get(`${key}_${pluralRules.select(Number(count))}`) ??
+    translations.get(`${key}_other`)
   );
-
-const translations = new Map(flattenTranslations(en));
-const pluralRules = new Intl.PluralRules(LANGUAGE);
+}
 
 // The text as it is in the language file, `count` selects the plural
 export function getTemplate(
   key: TranslationKey,
-  { count }: TranslationValues = {}
+  values: TranslationValues = {}
 ): string {
   return (
-    translations.get(key) ??
-    translations.get(`${key}_${pluralRules.select(Number(count))}`) ??
-    translations.get(`${key}_other`) ??
+    findTemplate(language.current, key, values) ??
+    // Not translated yet
+    findTemplate(english, key, values) ??
     key
   );
 }
@@ -43,7 +40,12 @@ export function fillTemplate(
   values: TranslationValues = {}
 ): string {
   return template.replace(PLACEHOLDER_REGEX, (placeholder, name: string) => {
-    if (name in values) return String(values[name]);
+    if (name in values) {
+      // Other numbers, such as a port, stay as they are
+      return name === 'count'
+        ? formatCount(Number(values[name]))
+        : String(values[name]);
+    }
     // Users see the placeholder instead of a broken page
     if (import.meta.env.DEV) throw new Error(`No value for ${placeholder}`);
     return placeholder;
@@ -59,4 +61,4 @@ export function t(key: TranslationKey, values?: TranslationValues): string {
 // Joins complete parts, such as "1 added" and "2 failed". Never use it for parts
 // of a sentence, because their order differs per language.
 export const joinParts = (parts: string[]): string =>
-  new Intl.ListFormat(LANGUAGE, { type: 'unit' }).format(parts);
+  new Intl.ListFormat(language.current.code, { type: 'unit' }).format(parts);

@@ -5,6 +5,7 @@ export { darkMode } from './darkMode.svelte';
 export { deleteDataByDefault } from './deleteDataByDefault.svelte';
 export { filters } from './filters.svelte';
 export { ipAddress } from './ipAddress.svelte';
+export { language } from './language.svelte';
 export { modals } from './modals.svelte';
 export { panel } from './panel.svelte';
 export { paths } from './paths.svelte';

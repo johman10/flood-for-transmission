@@ -4,6 +4,7 @@ import { renderComponent } from '~test/component';
 import {
   getRpcRequests,
   holdRpcResponse,
+  setConfigResponse,
   setRpcResponse,
 } from '~test/requests';
 import { loadStores, passTime } from '~test/stores';
@@ -88,6 +89,19 @@ test('lists the torrents and keeps the list up to date', async () => {
   setTorrents([UBUNTU, FEDORA]);
   await passTime(POLL_INTERVAL);
   expect(getNames()).toEqual(['Ubuntu', 'Fedora']);
+});
+
+test('is in the language of config.json, with English names for its columns', async () => {
+  setConfigResponse(() =>
+    Response.json({ LANGUAGE: 'nl', COLUMNS: ['Name', 'Ratio'] })
+  );
+  const { getAllByRole, getByText } = await openApp([UBUNTU]);
+
+  expect(
+    getAllByRole('columnheader').map((header) => header.textContent.trim())
+  ).toEqual(['Naam', 'Ratio']);
+  expect(getByText('Gestopt')).toBeDefined();
+  expect(document.documentElement.lang).toBe('nl');
 });
 
 test('filters by name and by status', async () => {

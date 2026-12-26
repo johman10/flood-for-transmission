@@ -1,3 +1,4 @@
+import { formatSizeValue } from '~helpers/numberHelper.svelte';
 import type { SessionUnits } from '~types/transmission';
 
 const SIZES = ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB'] as const;
@@ -6,8 +7,9 @@ const DEFAULT_PER_SIZE = 1024;
 export type SizeUnit = (typeof SIZES)[number];
 export type SpeedUnit = `${SizeUnit}/s`;
 
-export type Size = { value: number; size: SizeUnit };
-export type Speed = { value: number; size: SpeedUnit };
+// The value is formatted for the language of the interface
+export type Size = { value: string; size: SizeUnit };
+export type Speed = { value: string; size: SpeedUnit };
 
 const roundSize = (value: number): number =>
   value < 100
@@ -23,7 +25,10 @@ const convert = (value: number, perSize: number, startUnit: SizeUnit): Size => {
     sizeValue /= perSize;
   }
 
-  return { value: roundSize(sizeValue), size: SIZES[sizeIndex] };
+  return {
+    value: formatSizeValue(roundSize(sizeValue)),
+    size: SIZES[sizeIndex],
+  };
 };
 
 // The units are undefined until the session is loaded

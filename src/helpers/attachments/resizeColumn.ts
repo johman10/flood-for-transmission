@@ -2,8 +2,8 @@ import type { Attachment } from 'svelte/attachments';
 
 const MIN_WIDTH = 40;
 
-// Resizes the column that the handle is in, and the table along with it. The
-// width is only passed on at the end, until then only the elements change.
+// Resizes the column that the handle is in, in the header and in every row. The
+// width is only passed on at the end, until then only the table changes.
 export const resizeColumn =
   (onresize: (width: number) => void): Attachment<HTMLElement> =>
   (handle) => {
@@ -13,13 +13,14 @@ export const resizeColumn =
 
     let startX = 0;
     let startWidth = 0;
-    let startTableWidth = 0;
+    let startWidths: string[] = [];
     let width = 0;
 
     const setWidth = (newWidth: number) => {
       width = newWidth;
-      column.style.width = `${width}px`;
-      table.style.width = `${startTableWidth + width - startWidth}px`;
+      const widths = [...startWidths];
+      widths[column.cellIndex] = `${width}px`;
+      table.style.setProperty('--column-widths', widths.join(' '));
     };
 
     const handleMove = (event: PointerEvent) => {
@@ -49,7 +50,7 @@ export const resizeColumn =
 
       startX = event.pageX;
       startWidth = column.getBoundingClientRect().width;
-      startTableWidth = table.getBoundingClientRect().width;
+      startWidths = table.style.getPropertyValue('--column-widths').split(' ');
       width = startWidth;
 
       // Sends all events to the handle, also when the pointer is next to it

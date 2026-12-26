@@ -1,5 +1,6 @@
 import { within } from '@testing-library/svelte';
 import { expect, test, vi } from 'vitest';
+import { UI_COLUMN } from '~helpers/constants/columns';
 import { renderComponent } from '~test/component';
 import {
   getRpcRequests,
@@ -104,6 +105,27 @@ test('is in the language of config.json, with English names for its columns', as
   ).toEqual(['Naam', 'Ratio']);
   expect(getByText('Gestopt')).toBeDefined();
   expect(document.documentElement.lang).toBe('nl');
+});
+
+test('uses the widths of the columns for the whole list', async () => {
+  setConfigResponse(() =>
+    Response.json({
+      COLUMNS: [
+        { label: 'Name', width: 200 },
+        { label: 'Hash', width: 90, enabled: false },
+        { label: 'Ratio', width: 80 },
+      ],
+    })
+  );
+  const { getByRole } = await openApp([UBUNTU]);
+  const getWidths = () =>
+    getByRole('table').style.getPropertyValue('--column-widths');
+  expect(getWidths()).toBe('200px 80px');
+
+  const { columns } = await import('~helpers/stores');
+  columns.setWidth(UI_COLUMN.RATIO.id, 120);
+  await passTime();
+  expect(getWidths()).toBe('200px 120px');
 });
 
 test('filters by name and by status', async () => {

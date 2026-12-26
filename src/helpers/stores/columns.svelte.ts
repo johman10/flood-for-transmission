@@ -20,10 +20,6 @@ class ColumnsStore extends LocalStorageStore<UiColumn[]> {
     return this.value.filter((column) => column.enabled);
   }
 
-  get totalSize(): number {
-    return this.active.reduce((total, column) => total + column.width, 0);
-  }
-
   setWidth(id: number, width: number): void {
     this.update((columns) =>
       columns.map((column) =>

@@ -6,5 +6,5 @@ Browsers cache files for a day, because Transmission tells them to. So the names
 
 ## Consequences
 
-- Deleting `sw.js` doesn't remove a service worker that is already installed. That's why `public/sw.js` still exists: it only removes the old one. It can go once most people have updated, about six months after the release.
+- Deleting `sw.js` doesn't remove a service worker that is already installed. That's why `public/sw.js` still exists: it only removes the old one, and then reloads the page once, because the old page can't load its other files anymore. It can go once most people have updated, about six months after the release.
 - Notifications on Android need a service worker. Adding one again for that should not bring back the caching.

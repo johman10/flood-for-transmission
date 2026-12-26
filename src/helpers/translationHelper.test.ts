@@ -15,6 +15,11 @@ describe('t', () => {
     expect(t('addTorrents.succeeded', { count })).toBe(text);
   });
 
+  test('only formats the count, not other numbers', () => {
+    expect(t('trackers.downloads', { count: 1234 })).toBe('1,234 downloads');
+    expect(t('torrentDetails.peers.port', { port: 51413 })).toBe('Port 51413');
+  });
+
   test('uses values as they are', () => {
     // These have a special meaning in String.replace
     const name = "$& $' {{name}}";

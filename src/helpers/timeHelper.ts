@@ -1,4 +1,4 @@
-import { LANGUAGE } from '~helpers/translationHelper';
+import { language } from '~helpers/stores/language.svelte';
 
 const MINUTES_PER_HOUR = 60;
 
@@ -21,12 +21,16 @@ function formatRelative(duration: number, direction: 1 | -1): string {
   const largest = UNITS.find((unit) => duration >= unit.duration);
   if (!largest) {
     // This is "now", "always" would make it "in 0 seconds"
-    const format = new Intl.RelativeTimeFormat(LANGUAGE, { numeric: 'auto' });
+    const format = new Intl.RelativeTimeFormat(language.current.code, {
+      numeric: 'auto',
+    });
     return format.format(0, 'second');
   }
 
   const count = Math.floor(duration / largest.duration);
-  const format = new Intl.RelativeTimeFormat(LANGUAGE, { numeric: 'always' });
+  const format = new Intl.RelativeTimeFormat(language.current.code, {
+    numeric: 'always',
+  });
   return format.format(count * direction, largest.unit);
 }
 
@@ -56,21 +60,23 @@ export function formatDuration(seconds: number): string {
     .slice(largestIndex, largestIndex + 2)
     .filter(({ count }) => count > 0)
     .map(({ unit, count }) =>
-      new Intl.NumberFormat(LANGUAGE, {
+      new Intl.NumberFormat(language.current.code, {
         style: 'unit',
         unit,
         unitDisplay: 'long',
         useGrouping: false,
       }).format(count)
     );
-  return new Intl.ListFormat(LANGUAGE, { type: 'conjunction' }).format(texts);
+  return new Intl.ListFormat(language.current.code, {
+    type: 'conjunction',
+  }).format(texts);
 }
 
 // The short name of a day, where 0 is Sunday
 export function getWeekdayName(weekday: number): string {
   // The first day of this month was a Sunday
   const date = new Date(Date.UTC(2023, 0, 1 + weekday));
-  return new Intl.DateTimeFormat(LANGUAGE, {
+  return new Intl.DateTimeFormat(language.current.code, {
     weekday: 'short',
     timeZone: 'UTC',
   }).format(date);

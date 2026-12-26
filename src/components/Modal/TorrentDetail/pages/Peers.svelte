@@ -3,6 +3,7 @@
   import Icon from '~components/Icon';
   import TorrentData from '~components/Modal/TorrentDetail/TorrentData.svelte';
   import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
+  import { formatPercentage } from '~helpers/numberHelper.svelte';
   import { getSpeed } from '~helpers/sizeHelper';
   import { getTorrentDetails, ipAddress, session } from '~helpers/stores';
   import type { LoadedTorrent } from '~helpers/stores/torrentDetails.svelte';
@@ -92,7 +93,7 @@
               </td>
               {@render speed(peer.rate_to_client)}
               {@render speed(peer.rate_to_peer)}
-              <td>{Math.round(peer.progress * 100)}%</td>
+              <td>{formatPercentage(Math.round(peer.progress * 100))}</td>
               <td>{peer.client_name}</td>
               <td>
                 <div

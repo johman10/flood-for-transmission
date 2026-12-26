@@ -16,6 +16,7 @@ import {
   type UiColumnId,
 } from '~helpers/constants/columns';
 import { STATUS_TRANSLATIONS, STATUSES } from '~helpers/constants/statuses';
+import { formatPercentage } from '~helpers/numberHelper.svelte';
 import { getProgress } from '~helpers/progressHelper';
 import { formatRatio } from '~helpers/ratioHelper';
 import { getHighestPeerCount, getTrackerDomains } from '~helpers/trackerHelper';
@@ -117,8 +118,8 @@ export const CELLS: Record<UiColumnId, Cell> = {
     value: torrent[TRANSMISSION_COLUMN.DOWNLOADING_FROM],
     connected: torrent[TRANSMISSION_COLUMN.PEERS_CONNECTED],
   })),
-  [UI_COLUMN.PERCENT_COMPLETE.id]: textCell(
-    (torrent) => `${Math.round(getProgress(torrent) * 10_000) / 100}%`
+  [UI_COLUMN.PERCENT_COMPLETE.id]: textCell((torrent) =>
+    formatPercentage(getProgress(torrent) * 100)
   ),
   [UI_COLUMN.PRIVATE.id]: cell(BooleanRenderer, ({ torrent }) => ({
     value: torrent[TRANSMISSION_COLUMN.PRIVATE],

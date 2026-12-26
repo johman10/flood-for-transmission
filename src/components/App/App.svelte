@@ -8,10 +8,15 @@
   import UnsupportedVersion from '~components/UnsupportedVersion';
   import {
     darkMode,
+    language,
     panel,
     switchSpeedColors,
     torrents,
   } from '~helpers/stores';
+
+  $effect(() => {
+    document.documentElement.lang = language.current.code;
+  });
 </script>
 
 <main

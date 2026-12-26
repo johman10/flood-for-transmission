@@ -1,8 +1,10 @@
+import config from '~helpers/configHelper';
 import {
   columns,
   darkMode,
   deleteDataByDefault,
   diskUsage,
+  language,
   paths,
   sorting,
   switchSpeedColors,
@@ -17,6 +19,7 @@ const OPTIONS = [
   darkMode,
   deleteDataByDefault,
   diskUsage,
+  language,
   paths,
   sorting,
   switchSpeedColors,
@@ -25,6 +28,8 @@ const OPTIONS = [
 ];
 
 // Forgets what was chosen in this browser, so that config.json applies again
-export const resetOptions = (): void => {
+export const resetOptions = async (): Promise<void> => {
+  // Resets nothing when this fails
+  await language.load(config.LANGUAGE);
   OPTIONS.forEach((option) => option.reset());
 };

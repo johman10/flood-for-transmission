@@ -30,8 +30,6 @@
     { label: t('settings.peers.encryptionAllowed'), value: 'allowed' },
   ] as const);
 
-  const numberFormatter = new Intl.NumberFormat();
-
   const blocklistSize = $derived(
     session.value?.[SESSION_COLUMN.BLOCKLIST_SIZE] ?? 0
   );
@@ -116,7 +114,6 @@
       type="url"
       hint={t('settings.peers.blocklistSize', {
         count: blocklistSize,
-        size: numberFormatter.format(blocklistSize),
       })}
       required={values[SESSION_COLUMN.BLOCKLIST_ENABLED]}
     />

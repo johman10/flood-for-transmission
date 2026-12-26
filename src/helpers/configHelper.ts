@@ -9,10 +9,12 @@ import {
 } from '~helpers/checkHelper';
 import { getConfigColumns, UI_COLUMNS } from '~helpers/columnHelper';
 import { DEFAULT_SORT_COLUMN_ID } from '~helpers/constants/columns';
+import { LANGUAGES } from '~helpers/constants/languages';
 import defaults from '~helpers/constants/defaultConfig.json';
 import type { Sorting } from '~types/config';
 
 export const isDarkMode = isOneOf(['auto', 'enabled', 'disabled']);
+export const isLanguage = isOneOf(LANGUAGES.map(({ code }) => code));
 export const isSortDirection = isOneOf(['asc', 'desc']);
 
 const fetchUserConfig = async (): Promise<Record<string, unknown>> => {
@@ -68,6 +70,7 @@ const getSorting = (): Sorting => {
 export const PANEL_SHOWN_DEFAULT = window.outerWidth > 550;
 
 export default {
+  LANGUAGE: getOption('LANGUAGE', isLanguage),
   DARK_MODE: getOption('DARK_MODE', isDarkMode),
   SWITCH_COLORS: getOption('SWITCH_COLORS', isBoolean),
   NOTATION_24H: getOption('NOTATION_24H', isBoolean),

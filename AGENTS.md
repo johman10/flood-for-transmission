@@ -36,9 +36,11 @@ This project is a custom UI for Transmission the P2P client. It depends on the R
 All text of the interface is in `src/locales/en.json`, including labels for screen readers. Add new text there and show it with `t()` from `translationHelper`, or with the `Translation` component when a part of the sentence is a link or has its own style.
 
 - Every sentence is one translation. Never build a sentence from translated parts, or change the case of a part.
+- Only add new text to `en.json`. The other languages show it in English until it's translated.
 - Call `t()` when the text is shown, not once on import. Constants contain the key instead.
 - Write keys in full, so that they can be found by searching. Remove a translation when it's no longer used.
-- `timeHelper` formats durations and days in the right language, these don't need a translation.
+- `timeHelper` formats durations and days in the right language, these don't need a translation. Numbers do the same with `numberHelper`: `t()` uses it for `count`, and `getSize()` and `getSpeed()` for their value.
+- To support another language, follow `docs/adding-a-language.md`.
 - Errors from Transmission, messages in the console, names in `config.json` and names such as "Flood for Transmission" stay out of the file.
 
 ## Adding or changing an option

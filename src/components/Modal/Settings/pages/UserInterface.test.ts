@@ -1,9 +1,9 @@
 import { within } from '@testing-library/svelte';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { UI_COLUMN } from '~helpers/constants/columns';
 import { renderComponent } from '~test/component';
-import { setConfigResponse } from '~test/requests';
-import { loadStores } from '~test/stores';
+import { setConfigResponse, setDutchResponse } from '~test/requests';
+import { loadStores, passTime } from '~test/stores';
 
 test('hiding the sorted column goes back to the default sorting', async () => {
   const { sorting } = await loadStores();
@@ -38,4 +38,57 @@ test('deleting data by default can be turned off again', async () => {
   await user.click(getByRole('button', { name: 'Save settings' }));
   expect(deleteDataByDefault.value).toBe(false);
   expect(window.localStorage.getItem('deleteDataByDefault')).toBe('false');
+});
+
+test('changes the language after saving', async () => {
+  const { alerts, language } = await loadStores();
+  const { getByText, getByRole, queryByText, user } = await renderComponent(
+    () => import('~components/Modal/Settings/pages/UserInterface.svelte'),
+    {}
+  );
+
+  await user.click(getByRole('button', { name: 'English' }));
+  await user.click(getByText('Nederlands'));
+  expect(getByText('Dark mode')).toBeDefined();
+
+  await user.click(getByRole('button', { name: 'Save settings' }));
+  await passTime();
+  expect(language.value).toBe('nl');
+  expect(getByText('Donkere modus')).toBeDefined();
+  // The names of the columns
+  expect(getByText('Resterende tijd')).toBeDefined();
+  expect(queryByText('Dark mode')).toBeNull();
+  expect(alerts.list.map(({ message }) => message)).toEqual([
+    'Instellingen voor de interface opgeslagen',
+  ]);
+});
+
+test('saves nothing when the language cannot be loaded', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  setDutchResponse(() => Promise.reject(new TypeError('Failed to fetch')));
+  const { alerts, language } = await loadStores();
+  const { getByLabelText, getByRole, getByText, user } = await renderComponent(
+    () => import('~components/Modal/Settings/pages/UserInterface.svelte'),
+    {}
+  );
+
+  await user.click(getByRole('button', { name: 'English' }));
+  await user.click(getByText('Nederlands'));
+  await user.click(getByLabelText('24-hour notation'));
+  await user.click(getByRole('button', { name: 'Save settings' }));
+  await passTime();
+  expect({ ...window.localStorage }).toEqual({});
+  expect(alerts.list.map(({ message }) => message)).toEqual([
+    'Failed saving user interface settings, please try again',
+  ]);
+
+  // Works without a reload when the connection is back
+  setDutchResponse((translations) => Response.json(translations));
+  await user.click(getByRole('button', { name: 'Save settings' }));
+  await passTime();
+  expect(language.current.code).toBe('nl');
+  expect(Object.keys(window.localStorage).sort()).toEqual([
+    'language',
+    'timeConfig',
+  ]);
 });

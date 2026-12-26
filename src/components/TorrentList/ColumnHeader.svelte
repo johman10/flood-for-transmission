@@ -26,7 +26,6 @@
     { wrap: tableHeaderConfig.value, sorting: sorted },
     sorted && sorting.value.direction,
   ]}
-  style:width="{column.width}px"
   onclick={handleClick}
 >
   {columns.getColumnLabel(column.id)}
@@ -39,17 +38,15 @@
     white-space: nowrap;
     border-right: 1px solid var(--color-column-header-border);
     cursor: pointer;
-    flex: 0 0 auto;
     transition: color 0.15s;
     font-weight: 400;
     text-align: left;
-    height: 24px;
+    min-height: 24px;
+    align-content: center;
     background-color: var(--color-column-header-background);
     box-shadow: 0 1px 0 var(--color-column-header-shadow);
     color: var(--color-column-header-text);
-    position: sticky;
-    top: 0;
-    z-index: 1;
+    position: relative;
     overflow: hidden;
     text-overflow: ellipsis;
     padding: 0 8px;

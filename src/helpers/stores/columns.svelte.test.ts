@@ -16,7 +16,7 @@ const NAME = UI_COLUMN.NAME.id;
 const HASH = UI_COLUMN.HASH.id;
 const PEERS = UI_COLUMN.PEERS.id;
 
-test('only counts the columns that are enabled', async () => {
+test('only uses the columns that are enabled', async () => {
   store([
     { id: HASH, width: 10, enabled: true },
     { id: NAME, width: 20, enabled: false },
@@ -25,7 +25,6 @@ test('only counts the columns that are enabled', async () => {
   const columns = await load();
 
   expect(columns.active.map(({ id }) => id)).toEqual([HASH, PEERS]);
-  expect(columns.totalSize).toBe(40);
   expect(columns.transmissionColumns).toEqual(
     new Set([
       ...TRANSMISSION_BASE_COLUMNS,

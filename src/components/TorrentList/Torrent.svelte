@@ -45,7 +45,10 @@
   tr {
     color: var(--color-torrent-text);
     font-size: 13px;
-    height: 30px;
+    height: var(--torrent-height);
+    display: grid;
+    grid-template-columns: var(--column-widths);
+    align-items: center;
     cursor: pointer;
     -webkit-user-select: none;
     -webkit-touch-callout: none;

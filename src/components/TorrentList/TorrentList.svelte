@@ -14,9 +14,26 @@
   import TorrentDropzone from './TorrentDropzone.svelte';
 
   const DOUBLE_CLICK_DURATION = 500;
+  const GROUP_SIZE = 300;
 
   // Shared by all rows, so that they don't each have to filter the columns
   const activeColumns = $derived(columns.active);
+
+  // Every row uses these, so that all the columns line up
+  const columnWidths = $derived(
+    activeColumns.map(({ width }) => `${width}px`).join(' ')
+  );
+
+  // The browser skips drawing the groups that are scrolled out of view. With
+  // smaller groups, Firefox shows more empty space during fast scrolling and
+  // Safari scrolls less smoothly.
+  const groups = $derived.by(() => {
+    const { sorted } = torrents;
+    const count = Math.ceil(sorted.length / GROUP_SIZE);
+    return Array.from({ length: count }, (_, index) =>
+      sorted.slice(index * GROUP_SIZE, (index + 1) * GROUP_SIZE)
+    );
+  });
 
   let lastClick: { id: TorrentId; time: number } | undefined;
 
@@ -88,7 +105,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <div class="wrapper">
-  <table class="table" style:width="{columns.totalSize}px">
+  <table class="table" style:--column-widths={columnWidths}>
     <thead>
       <tr>
         {#each activeColumns as column (column.id)}
@@ -96,18 +113,22 @@
         {/each}
       </tr>
     </thead>
-    <tbody>
-      {#each torrents.sorted as torrent (torrent.id)}
-        <Torrent
-          torrent={torrent}
-          columns={activeColumns}
-          selected={selectedTorrents.value.has(torrent.id)}
-          onclick={(event: MouseEvent) => handleClick(event, torrent.id)}
-          oncontextmenu={(event: MouseEvent) =>
-            handleContextMenu(event, torrent.id)}
-        />
-      {/each}
-    </tbody>
+    {#each groups as group, groupIndex (groupIndex)}
+      <tbody style:--torrent-count={group.length}>
+        <!-- Without the id as key, because moving a torrent to another group
+        would create its row again. That makes sorting slow. -->
+        {#each group as torrent, index (index)}
+          <Torrent
+            torrent={torrent}
+            columns={activeColumns}
+            selected={selectedTorrents.value.has(torrent.id)}
+            onclick={(event: MouseEvent) => handleClick(event, torrent.id)}
+            oncontextmenu={(event: MouseEvent) =>
+              handleContextMenu(event, torrent.id)}
+          />
+        {/each}
+      </tbody>
+    {/each}
   </table>
   <TorrentDropzone />
 </div>
@@ -120,8 +141,33 @@
   }
 
   .table {
-    border-spacing: 0;
-    table-layout: fixed;
+    --torrent-height: 30px;
+    display: block;
+    width: max-content;
     user-select: none;
+  }
+
+  thead,
+  tbody {
+    display: block;
+  }
+
+  tbody {
+    content-visibility: auto;
+    /* The height of a skipped group, to keep the scrollbar the same */
+    contain-intrinsic-height: calc(
+      var(--torrent-count) * var(--torrent-height)
+    );
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  thead tr {
+    display: grid;
+    grid-template-columns: var(--column-widths);
   }
 </style>

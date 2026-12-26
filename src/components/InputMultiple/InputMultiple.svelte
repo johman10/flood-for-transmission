@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { InputAddon, TextInputProps } from '~types/input';
   import Input from '~components/Input';
+  import { t } from '~helpers/translationHelper';
 
   type Props = Omit<
     TextInputProps,
@@ -48,7 +49,7 @@
   const getAddons = (index: number): InputAddon[] => {
     const addAddon: InputAddon = {
       iconName: 'Add',
-      label: 'Add a row',
+      label: t('fields.addRow'),
       onclick: () => addEmptyRow(index),
       iconSize: '14px',
     };
@@ -57,7 +58,7 @@
     return [
       {
         iconName: 'Remove',
-        label: 'Remove this row',
+        label: t('fields.removeRow'),
         onclick: () => removeRow(index),
         iconSize: '14px',
       },

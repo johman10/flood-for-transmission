@@ -3,6 +3,7 @@
   import Icon from '~components/Icon';
   import Badge from '~components/Badge';
   import type { FilterOption } from '~types/filters';
+  import { t } from '~helpers/translationHelper';
 
   type Props = {
     title: string;
@@ -49,7 +50,7 @@
   {/each}
   {#if limitedOptions.length < options.length}
     <li onclick={() => (showAll = !showAll)}>
-      {showAll ? 'Hide some...' : 'Show all...'}
+      {showAll ? t('filters.hideSome') : t('filters.showAll')}
     </li>
   {/if}
 </ul>

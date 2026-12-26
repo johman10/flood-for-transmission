@@ -6,6 +6,7 @@
   } from 'svelte/elements';
   import Icon from '~components/Icon';
   import { areAllFilesValid, getUniqueFiles } from '~helpers/fileHelper';
+  import { t } from '~helpers/translationHelper';
 
   type Props = Omit<
     HTMLInputAttributes,
@@ -90,7 +91,7 @@
         <button
           class="remove-file-button"
           type="button"
-          aria-label="Remove {file.name}"
+          aria-label={t('fields.removeFile', { name: file.name })}
           onclick={() => removeFile(file)}
         >
           <Icon name="Close" />
@@ -109,9 +110,9 @@
 >
   <Icon name="Files" />
   {#if invalid}
-    You're trying to upload a file that's not a torrent, please try again.
+    {t('fields.invalidFile')}
   {:else}
-    Drop some files here, or click to browse.
+    {t('fields.dropFiles')}
   {/if}
   <input
     {...rest}

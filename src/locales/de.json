@@ -85,6 +85,105 @@
     "diskUsage": "Datenträgernutzung",
     "diskUsageError": "Fehler",
     "allTime": "Jederzeit",
-    "currentSession": "Aktuelle Sitzung"
+    "currentSession": "Aktuelle Sitzung",
+    "downloadedAllTime": "Heruntergeladen gesamt: {{total}}",
+    "downloadedCurrentSession": "Heruntergeladen in aktueller Sitzung: {{total}}",
+    "uploadedAllTime": "Hochgeladen gesamt: {{total}}",
+    "uploadedCurrentSession": "Hochgeladen in aktueller Sitzung: {{total}}"
+  },
+  "filters": {
+    "byStatus": "Filtern nach Status",
+    "byPriority": "Filtern nach Priorität",
+    "byLabel": "Filtern nach Etikett",
+    "byTracker": "Filtern nach Tracker",
+    "all": "Alle",
+    "active": "Aktiv",
+    "downloading": "Herunterladend",
+    "complete": "Vollständig",
+    "stopped": "Angehalten",
+    "checking": "Prüfend",
+    "seeding": "Hochladend",
+    "error": "Fehler",
+    "unlabeled": "Unbeschriftet",
+    "showAll": "Alle anzeigen...",
+    "hideSome": "Einige ausblenden..."
+  },
+  "unsupportedVersion": {
+    "title": "Ihre Version von Transmission wird nicht unterstützt",
+    "text": "Flood for Transmission benötigt Transmission 4.1.0 oder neuer. Bitte aktualisieren Sie Transmission."
+  },
+  "fields": {
+    "addRow": "Spalte hinzufügen",
+    "removeRow": "Spalte entfernen",
+    "choosePath": "Gemeinsamen Pfad auswählen",
+    "freeSpace": "{{free}} von {{total}} verfügbar",
+    "noPaths": "Noch keine gemeinsamen Pfade konfiguriert. Zum Hinzufügen hier klicken.",
+    "removeFile": "{{name}} entfernen",
+    "dropFiles": "Dateien hier ablegen oder zum Durchsuchen klicken.",
+    "invalidFile": "Sie versuchen, eine Datei hochzuladen, die kein Torrent ist. Bitte versuchen Sie es erneut.",
+    "dayRequired": "Mindestens einen Tag auswählen."
+  },
+  "addTorrents": {
+    "title": "Torrents hinzufügen",
+    "submit": "Torrent hinzufügen",
+    "byUrl": "Aus URL oder Hash",
+    "byFile": "Aus Datei",
+    "torrents": "Torrents",
+    "urlPlaceholder": "Torrent-URL, Magnetlink oder Hash",
+    "invalidUrl": "Ungültige(r) URL, Magnetlink, Torrenthash oder Pfad",
+    "destination": "Ziel",
+    "start": "Torrent starten",
+    "succeeded_one": "{{count}} Torrent erfolgreich hinzugefügt",
+    "succeeded_other": "{{count}} Torrents erfolgreich hinzugefügt",
+    "duplicate_one": "Das hochgeladene Torrent existiert bereits",
+    "duplicate_other": "Alle hochgeladenen Torrents existieren bereits",
+    "failed_one": "{{count}} Torrent konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut",
+    "failed_other": "{{count}} Torrents konnten nicht hinzugefügt werden. Bitte versuchen Sie es erneut",
+    "partAdded_one": "{{count}} Torrent hinzugefügt",
+    "partAdded_other": "{{count}} Torrents hinzugefügt",
+    "partDuplicate_one": "{{count}} Torrent existiert bereits",
+    "partDuplicate_other": "{{count}} Torrents existieren bereits",
+    "partFailed_one": "{{count}} fehlgeschlagen",
+    "partFailed_other": "{{count}} fehlgeschlagen"
+  },
+  "removeTorrents": {
+    "title": "Torrents entfernen",
+    "submit": "Torrents entfernen",
+    "question_one": "Sind Sie sicher, dass Sie {{count}} Torrent entfernen möchten?",
+    "question_other": "Sind Sie sicher, dass Sie {{count}} Torrents entfernen möchten?",
+    "deleteData": "Lokale Daten löschen",
+    "succeeded_one": "{{count}} Torrent erfolgreich entfernt",
+    "succeeded_other": "{{count}} Torrents erfolgreich entfernt",
+    "failed_one": "{{count}} Torrent konnte nicht entfernt werden",
+    "failed_other": "{{count}} Torrents konnten nicht entfernt werden"
+  },
+  "setLabels": {
+    "title": "Etiketten festlegen",
+    "submit": "Etiketten festlegen",
+    "labels": "Etiketten (durch Kommas getrennt)",
+    "placeholder": "Etiketten eingeben",
+    "succeeded": "Etiketten erfolgreich festgelegt",
+    "failed": "Festlegen der Etiketten fehlgeschlagen"
+  },
+  "setLocation": {
+    "title": "Standort des Torrent festlegen",
+    "submit": "Standort des Torrent festlegen",
+    "location": "Standort des Torrent",
+    "placeholder": "Ziel",
+    "moveData": "Daten verschieben",
+    "succeeded": "Standort erfolgreich festgelegt",
+    "failed": "Standort konnte nicht festgelegt werden"
+  },
+  "resetInterface": {
+    "title": "Einstellungen der Oberfläche zurücksetzen",
+    "submit": "Einstellungen zurücksetzen",
+    "question": "Sind Sie sicher, dass Sie die Einstellungen der Oberfläche für diesen Browser zurücksetzen möchten? Dazu gehören Ihre Spalten, Sortierung und gemeinsamen Pfade.",
+    "unaffected": "Ihre Torrents und die Einstellungen von Transmission bleiben unverändert.",
+    "succeeded": "Einstellungen der Oberfläche erfolgreich zurückgesetzt",
+    "failed": "Einstellungen der Oberfläche konnten nicht zurückgesetzt werden"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "save": "Einstellungen speichern"
   }
 }

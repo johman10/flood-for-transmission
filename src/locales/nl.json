@@ -83,7 +83,13 @@
     "unlimited": "Onbeperkt",
     "alternativeSpeeds": "Alternatieve snelheden",
     "diskUsage": "Schijfgebruik",
-    "diskUsageError": "Fout"
+    "diskUsageError": "Fout",
+    "allTime": "Totaal",
+    "currentSession": "Huidige sessie",
+    "downloadedAllTime": "Totaal gedownload: {{total}}",
+    "downloadedCurrentSession": "Gedownload in de huidige sessie: {{total}}",
+    "uploadedAllTime": "Totaal geüpload: {{total}}",
+    "uploadedCurrentSession": "Geüpload in de huidige sessie: {{total}}"
   },
   "filters": {
     "byStatus": "Filter op status",
@@ -114,7 +120,8 @@
     "removeFile": "{{name}} verwijderen",
     "dropFiles": "Laat hier bestanden los, of klik om ze te kiezen.",
     "invalidFile": "Dit bestand is geen torrent, probeer het opnieuw.",
-    "dayRequired": "Selecteer minstens één dag."
+    "dayRequired": "Selecteer minstens één dag.",
+    "freeSpace": "{{free}} van {{total}} beschikbaar"
   },
   "addTorrents": {
     "title": "Torrents toevoegen",
@@ -300,7 +307,12 @@
       "resetButton": "Standaardinstellingen resetten",
       "dateFormat": "Datumnotatie",
       "timeFormat": "Tijdnotatie",
-      "automaticFormat": "Automatisch ({{example}})"
+      "automaticFormat": "Automatisch ({{example}})",
+      "panel": "Zijpaneel",
+      "transferTotals": "Totalen van downloads en uploads",
+      "transferTotalsHint": "De gedownloade en geüploade hoeveelheden onder de snelheden. De huidige sessie begint als Transmission start. Je kunt ook op de hoeveelheden klikken om te wisselen.",
+      "freeSpace": "Vrije ruimte tonen",
+      "freeSpaceHint": "Toont hoeveel ruimte beschikbaar is als je de locatie van een torrent kiest"
     },
     "about": {
       "name": "Over",

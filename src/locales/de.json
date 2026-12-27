@@ -70,6 +70,21 @@
     "remove": "Entfernen",
     "verify": "Lokale Daten überprüfen",
     "copyMagnetLink": "Magnetlink kopieren",
-    "reannounce": "Tracker nach mehr Peers fragen"
+    "reannounce": "Tracker nach mehr Peers fragen",
+    "setLabels": "Etiketten festlegen",
+    "setLocation": "Standort festlegen",
+    "priority": "Priorität"
+  },
+  "panel": {
+    "search": "Torrents suchen",
+    "speedLimits": "Geschwindigkeitslimit",
+    "download": "download",
+    "upload": "upload",
+    "unlimited": "Unbegrenzt",
+    "alternativeSpeeds": "Alternative Geschwindigkeit",
+    "diskUsage": "Datenträgernutzung",
+    "diskUsageError": "Fehler",
+    "allTime": "Jederzeit",
+    "currentSession": "Aktuelle Sitzung"
   }
 }

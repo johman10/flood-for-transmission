@@ -69,6 +69,7 @@
     "stop": "Stopp",
     "remove": "Entfernen",
     "verify": "Lokale Daten überprüfen",
-    "copyMagnetLink": "Magnetlink kopieren"
+    "copyMagnetLink": "Magnetlink kopieren",
+    "reannounce": "Tracker nach mehr Peers fragen"
   }
 }

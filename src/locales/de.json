@@ -184,6 +184,10 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "save": "Einstellungen speichern"
+    "save": "Einstellungen speichern",
+    "loadingFailed": "Einstellungen konnten icht geladen werden.",
+    "torrents": {
+      "name": "Torrents"
+    }
   }
 }

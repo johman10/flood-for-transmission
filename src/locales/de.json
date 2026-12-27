@@ -294,7 +294,8 @@
       "dateFormat": "Datumsformat",
       "timeFormat": "Zeitformat",
       "automaticFormat": "Automatisch {{example}}",
-      "wrapHeaders": "Zeilenumbruch für zu langen Text in Tabellenüberschriften"
+      "wrapHeaders": "Zeilenumbruch für zu langen Text in Tabellenüberschriften",
+      "wrapHeadersHint": "Wenn diese Option aktiviert ist, wird Text in Tabellenüberschriften umgebrochen"
     }
   }
 }

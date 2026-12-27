@@ -1,5 +1,6 @@
 import type {
   AddTorrentArguments,
+  FreeSpace,
   RpcArguments,
   SessionData,
   Torrent,
@@ -16,6 +17,7 @@ const getInitialState = () => ({
   session: {} as SessionData,
   torrents: [] as Torrent[],
   removedIds: [] as TorrentId[],
+  freeSpaces: [] as FreeSpace[],
 });
 
 let state = getInitialState();
@@ -26,6 +28,11 @@ export function resetTransmission(): void {
 
 export function setSession(session: SessionData): void {
   state.session = session;
+}
+
+// Other paths don't exist
+export function setFreeSpaces(freeSpaces: FreeSpace[]): void {
+  state.freeSpaces = freeSpaces;
 }
 
 // Also for changes from outside the app, the next update has them
@@ -66,6 +73,13 @@ function addTorrent(data: AddTorrentArguments): TorrentAddResponse {
 type Ids = { ids: TorrentId[] };
 
 const METHODS = {
+  // The sizes are -1 when a path doesn't exist
+  free_space: ({ path }: { path: string }) =>
+    state.freeSpaces.find((space) => space.path === path) ?? {
+      path,
+      size_bytes: -1,
+      total_size: -1,
+    },
   session_get: ({ fields }: { fields: string[] }) =>
     pick(state.session, fields),
   session_set: (data: SessionData) => {

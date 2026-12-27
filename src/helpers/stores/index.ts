@@ -24,3 +24,4 @@ export {
 } from './torrentDetails.svelte';
 export { torrents } from './torrents.svelte';
 export { diskUsage } from './diskUsage.svelte';
+export { freeSpaces } from './freeSpaces.svelte';

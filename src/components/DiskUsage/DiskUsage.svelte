@@ -1,58 +1,57 @@
 <script lang="ts">
-  import { paths, diskUsage } from '~helpers/stores';
-  import Transmission from '~helpers/Transmission';
+  import { paths, diskUsage, freeSpaces, session } from '~helpers/stores';
+  import { FREE_SPACE_MAX_AGE } from '~helpers/constants/freeSpace';
+  import { formatFreeSpace } from '~helpers/freeSpaceHelper';
   import { formatPercentage } from '~helpers/numberHelper.svelte';
   import { t } from '~helpers/translationHelper';
   import ProgressBar from '~components/ProgressBar';
 
-  type PathUsage = {
+  type Usage = {
     path: string;
-    // Null when the usage couldn't be determined
-    percentage: number | null;
+    progress: number;
+    failed?: boolean;
+    label?: string;
+    title?: string;
   };
 
-  const UPDATE_INTERVAL = 5 * 60 * 1000;
-  const transmission = new Transmission();
+  const getUsage = (path: string): Usage => {
+    const space = freeSpaces.get(path);
 
-  let usages = $state.raw<PathUsage[]>([]);
+    // Not loaded yet
+    if (space === undefined) return { path, progress: 0 };
 
-  const getUsage = async (path: string): Promise<PathUsage> => {
-    try {
-      const space = await transmission.getFreeSpace(path);
-      if (!(space.total_size > 0)) {
-        throw new Error(`Transmission returned no total size for ${path}`);
-      }
-
-      const usedSpace = space.total_size - space.size_bytes;
+    if (space === null) {
       return {
         path,
-        percentage: Math.round((usedSpace / space.total_size) * 100),
+        progress: 100,
+        failed: true,
+        label: t('panel.diskUsageError'),
       };
-    } catch (error) {
-      console.error(error);
-      return { path, percentage: null };
     }
+
+    const usedSpace = space.total_size - space.size_bytes;
+    const percentage = Math.round((usedSpace / space.total_size) * 100);
+    return {
+      path,
+      progress: percentage,
+      label: formatPercentage(percentage),
+      title: formatFreeSpace(space, session.value?.units),
+    };
   };
+
+  const usages = $derived(paths.value.map(getUsage));
 
   $effect(() => {
     if (!diskUsage.value) return;
 
-    const uniquePaths = [...new Set(paths.value)];
-    let active = true;
-
-    const update = async () => {
-      const newUsages = await Promise.all(uniquePaths.map(getUsage));
-      // The paths can be changed in the meantime
-      if (active) usages = newUsages;
+    const commonPaths = paths.value;
+    const update = () => {
+      for (const path of commonPaths) void freeSpaces.load(path);
     };
 
-    void update();
-    const interval = setInterval(update, UPDATE_INTERVAL);
-
-    return () => {
-      active = false;
-      clearInterval(interval);
-    };
+    update();
+    const interval = setInterval(update, FREE_SPACE_MAX_AGE);
+    return () => clearInterval(interval);
   });
 </script>
 
@@ -60,19 +59,17 @@
   <div class="wrapper">
     <h2>{t('panel.diskUsage')}</h2>
     <ul>
-      {#each usages as { path, percentage } (path)}
-        <li class={['path-item', { error: percentage === null }]}>
+      {#each usages as { path, progress, failed, label, title } (path)}
+        <li class={['path-item', { error: failed }]} title={title}>
           <div class="path-details">
             <span>
               {path}
             </span>
             <span>
-              {percentage === null
-                ? t('panel.diskUsageError')
-                : formatPercentage(percentage)}
+              {label}
             </span>
           </div>
-          <ProgressBar progress={percentage ?? 100} />
+          <ProgressBar progress={progress} />
         </li>
       {/each}
     </ul>

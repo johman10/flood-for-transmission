@@ -14,6 +14,7 @@ type BaseInputProps = Omit<
   'type' | 'value' | 'oninput' | 'oninvalid'
 > & {
   label?: string;
+  // An empty hint keeps its place, for one that comes and goes
   hint?: string;
   // Shown when the value doesn't match the pattern
   validationMessage?: string;

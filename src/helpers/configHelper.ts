@@ -101,6 +101,7 @@ export default {
   COLUMNS: getConfigColumns(getOption('COLUMNS', isList)),
   SORTING: getSorting(),
   SHOW_DISK_USAGE: getOption('SHOW_DISK_USAGE', isBoolean),
+  SHOW_FREE_SPACE: getOption('SHOW_FREE_SPACE', isBoolean),
   DELETE_LOCAL_DATA_BY_DEFAULT: getOption(
     'DELETE_LOCAL_DATA_BY_DEFAULT',
     isBoolean

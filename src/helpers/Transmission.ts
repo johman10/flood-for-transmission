@@ -256,6 +256,9 @@ export default class Transmission {
     }
 
     const { result } = await this.#rpcCall<FreeSpace>('free_space', { path });
+    if (!(result.total_size > 0 && result.size_bytes >= 0)) {
+      throw new Error(`Transmission returned no sizes for ${path}`);
+    }
     return result;
   }
 }

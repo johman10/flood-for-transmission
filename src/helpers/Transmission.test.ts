@@ -231,6 +231,30 @@ describe('invalid input', () => {
   });
 });
 
+describe('getFreeSpace', () => {
+  test.each([
+    [{ size_bytes: -1, total_size: -1 }],
+    [{ size_bytes: 0, total_size: 0 }],
+    [{ size_bytes: -1, total_size: 100 }],
+    [{ size_bytes: 1 }],
+    [{ total_size: 100 }],
+    [{}],
+  ])('fails without usable sizes: %j', async (result) => {
+    setRpcResult('free_space', result);
+    const transmission = await createTransmission();
+
+    await expect(transmission.getFreeSpace('/a')).rejects.toThrow('no sizes');
+  });
+
+  test('gives the sizes of a full disk', async () => {
+    const result = { path: '/a', size_bytes: 0, total_size: 100 };
+    setRpcResult('free_space', result);
+    const transmission = await createTransmission();
+
+    await expect(transmission.getFreeSpace('/a')).resolves.toEqual(result);
+  });
+});
+
 describe('getTorrents', () => {
   const result = { torrents: [{ id: 1 }], removed: [2] };
 

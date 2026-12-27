@@ -113,3 +113,19 @@ test('saves nothing when the language cannot be loaded', async () => {
     'timeFormat',
   ]);
 });
+
+test('the free space can be turned off', async () => {
+  const { freeSpaces } = await loadStores();
+  const { getByLabelText, getByRole, user } = await renderComponent(
+    () => import('~components/Modal/Settings/pages/UserInterface.svelte'),
+    {}
+  );
+
+  await user.click(getByLabelText('Show free space'));
+  expect(freeSpaces.value).toBe(true);
+  await user.click(getByRole('button', { name: 'Save settings' }));
+  await passTime();
+
+  expect(freeSpaces.value).toBe(false);
+  expect(window.localStorage.getItem('showFreeSpace')).toBe('false');
+});

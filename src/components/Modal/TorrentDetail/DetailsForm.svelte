@@ -57,7 +57,7 @@
   import Button from '~components/Button';
   import Checkbox from '~components/Checkbox';
   import Input from '~components/Input';
-  import InputPath from '~components/InputPath';
+  import InputDestination from '~components/InputDestination';
   import Select from '~components/Select';
   import {
     BooleanRenderer,
@@ -65,7 +65,7 @@
   } from '~components/TorrentList/Renderers';
   import { MAX_IDLE_MINUTES, MAX_PEER_LIMIT } from '~helpers/constants/limits';
   import { formatCount, formatPercentage } from '~helpers/numberHelper.svelte';
-  import { getSize } from '~helpers/sizeHelper';
+  import { formatSize } from '~helpers/sizeHelper';
   import {
     alerts,
     getTorrentDetails,
@@ -201,10 +201,7 @@
     submitting = false;
   };
 
-  const formatSize = (bytes: number) => {
-    const { value, size } = getSize(bytes, session.value?.units);
-    return `${value}${size}`;
-  };
+  const units = $derived(session.value?.units);
 
   // How much of what is missing the connected peers have
   const availability = $derived.by(() => {
@@ -220,10 +217,10 @@
     const total = torrent[TRANSMISSION_COLUMN.TOTAL_SIZE];
     const selected = torrent[TRANSMISSION_COLUMN.SIZE];
     return selected === total
-      ? formatSize(total)
+      ? formatSize(total, units)
       : t('torrentDetails.details.selectedSize', {
-          selected: formatSize(selected),
-          total: formatSize(total),
+          selected: formatSize(selected, units),
+          total: formatSize(total, units),
         });
   });
 
@@ -231,7 +228,7 @@
     const count = torrent[TRANSMISSION_COLUMN.PIECE_COUNT];
     // Unknown without metadata
     if (!count) return '-';
-    return `${formatCount(count)} × ${formatSize(torrent[TRANSMISSION_COLUMN.PIECE_SIZE])}`;
+    return `${formatCount(count)} × ${formatSize(torrent[TRANSMISSION_COLUMN.PIECE_SIZE], units)}`;
   });
 </script>
 
@@ -280,7 +277,7 @@
 
   <div class="inputs">
     <div class="input-group">
-      <InputPath
+      <InputDestination
         bind:value={values[TRANSMISSION_COLUMN.DOWNLOAD_DIR]}
         label={t('torrentDetails.details.location')}
         required
@@ -303,15 +300,15 @@
     {@render row(t('torrentDetails.details.availability'), availability)}
     {@render row(
       t('torrentDetails.details.downloaded'),
-      formatSize(torrent[TRANSMISSION_COLUMN.DOWNLOADED])
+      formatSize(torrent[TRANSMISSION_COLUMN.DOWNLOADED], units)
     )}
     {@render row(
       t('torrentDetails.details.uploaded'),
-      formatSize(torrent[TRANSMISSION_COLUMN.UPLOADED])
+      formatSize(torrent[TRANSMISSION_COLUMN.UPLOADED], units)
     )}
     {@render row(
       t('torrentDetails.details.corrupt'),
-      formatSize(torrent[TRANSMISSION_COLUMN.CORRUPT])
+      formatSize(torrent[TRANSMISSION_COLUMN.CORRUPT], units)
     )}
     {@render row(
       t('torrentDetails.details.downloadingFrom'),

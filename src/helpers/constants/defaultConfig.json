@@ -7,6 +7,7 @@
   "WRAP_HEADER": false,
   "COMMON_PATH": [],
   "SHOW_DISK_USAGE": true,
+  "SHOW_FREE_SPACE": true,
   "DELETE_LOCAL_DATA_BY_DEFAULT": false,
   "COLUMNS": [
     {

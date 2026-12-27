@@ -4,6 +4,7 @@
   import Icon from '~components/Icon';
 
   const defaultId = $props.id();
+  const hintId = `${defaultId}-hint`;
 
   let {
     label,
@@ -49,6 +50,7 @@
       id={id}
       type={type}
       disabled={disabled}
+      aria-describedby={hint ? hintId : undefined}
       oninvalid={handleInvalid}
       oninput={updateValidity}
       bind:this={input}
@@ -67,7 +69,7 @@
       </button>
     {/each}
   </div>
-  {#if hint}<span class="hint">{hint}</span>{/if}
+  {#if hint !== undefined}<span id={hintId} class="hint">{hint}</span>{/if}
 </div>
 
 <style>
@@ -201,5 +203,6 @@
     font-size: 12px;
     display: block;
     margin-top: 5px;
+    min-height: 1lh;
   }
 </style>

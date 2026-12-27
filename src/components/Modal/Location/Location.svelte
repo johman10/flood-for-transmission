@@ -1,6 +1,6 @@
 <script lang="ts">
   import Checkbox from '~components/Checkbox';
-  import InputPath from '~components/InputPath';
+  import InputDestination from '~components/InputDestination';
   import ActionForm from '~components/Modal/ActionForm.svelte';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { alerts, session, torrents } from '~helpers/stores';
@@ -43,7 +43,7 @@
   loading={loading}
   onsubmit={handleSubmit}
 >
-  <InputPath
+  <InputDestination
     bind:value={location}
     placeholder={t('setLocation.placeholder')}
     label={t('setLocation.location')}

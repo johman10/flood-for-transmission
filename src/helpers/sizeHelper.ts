@@ -39,6 +39,14 @@ export const getSize = (
   return convert(value, units?.size_bytes ?? DEFAULT_PER_SIZE, 'B');
 };
 
+export const formatSize = (
+  bytes: number,
+  units: SessionUnits | undefined
+): string => {
+  const { value, size } = getSize(bytes, units);
+  return `${value}${size}`;
+};
+
 export const getSpeedPerSize = (units: SessionUnits | undefined): number =>
   units?.speed_bytes ?? DEFAULT_PER_SIZE;
 

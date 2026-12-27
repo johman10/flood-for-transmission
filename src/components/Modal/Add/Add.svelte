@@ -2,7 +2,7 @@
   import Checkbox from '~components/Checkbox';
   import InputFile from '~components/InputFile';
   import InputMultiple from '~components/InputMultiple';
-  import InputPath from '~components/InputPath';
+  import InputDestination from '~components/InputDestination';
   import ActionForm from '~components/Modal/ActionForm.svelte';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
   import { addTorrents, getFileAddBody } from '~helpers/fileHelper';
@@ -106,7 +106,7 @@
       accept=".torrent,application/x-bittorrent"
     />
   {/if}
-  <InputPath
+  <InputDestination
     label={t('addTorrents.destination')}
     placeholder={t('addTorrents.destination')}
     bind:value={destination}

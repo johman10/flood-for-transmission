@@ -14,6 +14,10 @@ A preference for this interface, such as dark mode, that can be set in `config.j
 **Default**:
 The value of an option in `config.json`, or in the built-in default config when `config.json` is missing or doesn't set it. A choice made in the UI wins over it, for that browser only.
 
+**Current session**:
+The time since Transmission last started, so its totals go back to zero after a restart. It's not the time this interface has been open.
+_Avoid_: Session
+
 **Supported language**:
 A language that people can choose in this interface. A language that is still being translated isn't supported yet. A supported language can miss some translations, which are then shown in English.
 _Avoid_: Available language

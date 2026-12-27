@@ -23,5 +23,6 @@ export {
   getTorrentDetails,
 } from './torrentDetails.svelte';
 export { torrents } from './torrents.svelte';
+export { transferTotals } from './transferTotals.svelte';
 export { diskUsage } from './diskUsage.svelte';
 export { freeSpaces } from './freeSpaces.svelte';

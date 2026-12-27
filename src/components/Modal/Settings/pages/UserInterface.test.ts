@@ -129,3 +129,19 @@ test('the free space can be turned off', async () => {
   expect(freeSpaces.value).toBe(false);
   expect(window.localStorage.getItem('showFreeSpace')).toBe('false');
 });
+
+test('changes the transfer totals after saving', async () => {
+  const { transferTotals } = await loadStores();
+  const { getByRole, getByText, user } = await renderComponent(
+    () => import('~components/Modal/Settings/pages/UserInterface.svelte'),
+    {}
+  );
+
+  await user.click(getByRole('button', { name: 'All time' }));
+  await user.click(getByText('Current session'));
+  expect(transferTotals.value).toBe('all-time');
+
+  await user.click(getByRole('button', { name: 'Save settings' }));
+  await passTime();
+  expect(transferTotals.value).toBe('current-session');
+});

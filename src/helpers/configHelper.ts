@@ -15,6 +15,7 @@ import {
   type TimeFormat,
 } from '~helpers/constants/dateFormats';
 import { LANGUAGES } from '~helpers/constants/languages';
+import { TRANSFER_TOTALS } from '~helpers/constants/transferTotals';
 import defaults from '~helpers/constants/defaultConfig.json';
 import type { Sorting } from '~types/config';
 
@@ -22,6 +23,7 @@ export const isDarkMode = isOneOf(['auto', 'enabled', 'disabled']);
 export const isLanguage = isOneOf(LANGUAGES.map(({ code }) => code));
 export const isDateFormat = isOneOf(DATE_FORMATS);
 export const isTimeFormat = isOneOf(TIME_FORMATS);
+export const isTransferTotals = isOneOf(TRANSFER_TOTALS);
 export const isSortDirection = isOneOf(['asc', 'desc']);
 
 export const fromNotation24h = (isEnabled: boolean): TimeFormat =>
@@ -102,6 +104,7 @@ export default {
   SORTING: getSorting(),
   SHOW_DISK_USAGE: getOption('SHOW_DISK_USAGE', isBoolean),
   SHOW_FREE_SPACE: getOption('SHOW_FREE_SPACE', isBoolean),
+  TRANSFER_TOTALS: getOption('TRANSFER_TOTALS', isTransferTotals),
   DELETE_LOCAL_DATA_BY_DEFAULT: getOption(
     'DELETE_LOCAL_DATA_BY_DEFAULT',
     isBoolean

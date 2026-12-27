@@ -1,1 +1,74 @@
-{}
+{
+  "common": {
+    "cancel": "Abbrechen",
+    "tryAgain": "Erneut versuchen",
+    "loadingTorrentFailed": "Das Torrent konnte nicht geladen werden. Versuche es erneut…",
+    "loadingDestinationFailed": "Das Standardziel konnte nicht geladen werden",
+    "addingFailed": "Das Hinzufügen eines Torrents ist fehlgeschlagen. Bitte erneut versuchen",
+    "absolutePath": "Dies muss ein absoluter Pfad sein."
+  },
+  "columns": {
+    "activity": "Aktivität",
+    "added": "Hinzugefügt",
+    "basePath": "Basispfad",
+    "comment": "Kommentar",
+    "creationDate": "Erstelldatum",
+    "done": "Fertig",
+    "downloadSpeed": "Download-Geschwindigkeit",
+    "downloaded": "Heruntergeladen",
+    "error": "Fehler",
+    "eta": "ETA",
+    "fileSize": "Dateigröße",
+    "hash": "Hash",
+    "labels": "Etiketten",
+    "name": "Name",
+    "peers": "Herunterladen von",
+    "percentComplete": "Vollständig zu",
+    "progressBar": "Fortschritt",
+    "private": "Privat",
+    "queuePosition": "Warteschlangenposition",
+    "ratio": "Verhältnis",
+    "seeds": "Hochladen zu",
+    "status": "Status",
+    "totalLeechers": "Leecher gesamt",
+    "totalSeeders": "Seeder gesamt",
+    "trackers": "Tracker",
+    "uploadSpeed": "Upload-Geschwindigkeit",
+    "uploaded": "Hochgeladen"
+  },
+  "statuses": {
+    "stopped": "Angehalten",
+    "checkWaiting": "Überprüfung wartend",
+    "checking": "Überprüfe",
+    "downloadWaiting": "Download wartend",
+    "downloading": "Lade herunter",
+    "seedWaiting": "Upload wartend",
+    "seeding": "Lade hoch"
+  },
+  "priorities": {
+    "unwanted": "Nicht herunterladen",
+    "low": "Niedrig",
+    "normal": "Normal",
+    "high": "Hoch"
+  },
+  "torrentList": {
+    "connections": "{{active}} <small>von</small> {{connected}}",
+    "days": "T",
+    "hours": "Std",
+    "minutes": "Min",
+    "seconds": "Sek",
+    "drop": "Hier loslassen, um sie zu Transmission hinzuzufügen.",
+    "invalidDrop": "Einige der Dateien scheinen ungültig zu sein. Versuchen Sie es erneut mit gültigen Torrent-Dateien",
+    "nothingSelected": "Mindestens ein Torrent auswählen, um fortzufahren",
+    "magnetLinksCopied": "Magnetlinks kopiert",
+    "copyingMagnetLinksFailed": "Kopieren der Magnetlinks fehlgeschlagen"
+  },
+  "torrentMenu": {
+    "start": "Start",
+    "startNow": "Jetzt starten",
+    "stop": "Stopp",
+    "remove": "Entfernen",
+    "verify": "Lokale Daten überprüfen",
+    "copyMagnetLink": "Magnetlink kopieren"
+  }
+}

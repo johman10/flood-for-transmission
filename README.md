@@ -99,6 +99,9 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
   - Type: String `"asc"` or `"desc"`
 - `"SHOW_DISK_USAGE"`
   - Type: Boolean e.g. `true` or `false`
+- `"SHOW_FREE_SPACE"`
+  - Type: Boolean e.g. `true` or `false`
+  - Whether to show how much space is available when you choose the location of a torrent
 - `"DELETE_LOCAL_DATA_BY_DEFAULT"`
   - Type: Boolean e.g. `true` or `false`
   - Whether the "Delete local data" checkbox is checked by default when removing torrents

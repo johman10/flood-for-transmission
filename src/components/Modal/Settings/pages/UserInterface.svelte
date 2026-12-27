@@ -14,6 +14,7 @@
     dateFormat,
     deleteDataByDefault,
     diskUsage,
+    freeSpaces,
     language,
     modals,
     paths,
@@ -67,6 +68,7 @@
   let newTableHeaderConfig = $state(tableHeaderConfig.value);
   let newPaths = $state([...paths.value]);
   let newDiskUsage = $state(diskUsage.value);
+  let newShowFreeSpace = $state(freeSpaces.value);
   let newDeleteDataByDefault = $state(deleteDataByDefault.value);
   let newColumns = $state(columns.value.map((column) => ({ ...column })));
 
@@ -88,6 +90,7 @@
     tableHeaderConfig.set(newTableHeaderConfig);
     paths.set(newPaths);
     diskUsage.set(newDiskUsage);
+    freeSpaces.set(newShowFreeSpace);
     deleteDataByDefault.set(newDeleteDataByDefault);
     columns.set(newColumns);
     sorting.resetIfHidden();
@@ -155,6 +158,11 @@
     label={t('settings.userInterface.diskUsage')}
     hint={t('settings.userInterface.diskUsageHint')}
     bind:checked={newDiskUsage}
+  />
+  <Checkbox
+    label={t('settings.userInterface.freeSpace')}
+    hint={t('settings.userInterface.freeSpaceHint')}
+    bind:checked={newShowFreeSpace}
   />
 
   <Header text={t('settings.userInterface.removing')} />

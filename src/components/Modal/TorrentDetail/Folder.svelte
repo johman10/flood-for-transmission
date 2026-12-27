@@ -8,7 +8,7 @@
   } from '~helpers/folderStructureHelper';
   import { formatPercentage } from '~helpers/numberHelper.svelte';
   import { getFilePriority } from '~helpers/priorityHelper';
-  import { getSize } from '~helpers/sizeHelper';
+  import { formatSize } from '~helpers/sizeHelper';
   import type { IconName } from '~types/icons';
   import type { FilePriority } from '~types/priority';
   import type { SessionUnits, TorrentFileStats } from '~types/transmission';
@@ -92,7 +92,6 @@
   {/each}
   {#each structure.files as file (file.index)}
     {const selected = $derived(selectedFiles.has(file.index))}
-    {const size = $derived(getSize(file.length, units))}
     <div
       class="file"
       style:margin-left="{(level + 1) * 8}px"
@@ -107,7 +106,7 @@
         {file.fileName}
       </div>
       <div class="details">
-        <span>{size.value}{size.size}</span>
+        <span>{formatSize(file.length, units)}</span>
         <span>{formatPercentage(getFileProgress(file))}</span>
         <PriorityIndicator
           value={getFilePriority(fileStats[file.index])}

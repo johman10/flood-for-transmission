@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { getSize, getSpeed, getSpeedPerSize } from '~helpers/sizeHelper';
+import {
+  formatSize,
+  getSize,
+  getSpeed,
+  getSpeedPerSize,
+} from '~helpers/sizeHelper';
 import type { SessionUnits } from '~types/transmission';
 
 const units: SessionUnits = {
@@ -59,6 +64,12 @@ describe('getSize', () => {
       size: 'EB',
     });
   });
+});
+
+test('formatSize shows the value with its unit', () => {
+  expect(formatSize(0, undefined)).toBe('0B');
+  expect(formatSize(1024, undefined)).toBe('1kB');
+  expect(formatSize(1550, units)).toBe('1.6kB');
 });
 
 describe('getSpeed', () => {

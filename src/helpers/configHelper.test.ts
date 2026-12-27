@@ -26,6 +26,7 @@ const DEFAULTS = {
   COMMON_PATH: [],
   SORTING: { id: UI_COLUMN.PROGRESS_BAR.id, direction: 'desc' },
   SHOW_DISK_USAGE: true,
+  SHOW_FREE_SPACE: true,
   DELETE_LOCAL_DATA_BY_DEFAULT: false,
 };
 
@@ -42,6 +43,7 @@ test('uses the options from config.json', async () => {
     SORT_COLUMN: 'Name',
     SORT_DIRECTION: 'asc',
     SHOW_DISK_USAGE: false,
+    SHOW_FREE_SPACE: false,
     DELETE_LOCAL_DATA_BY_DEFAULT: true,
   });
 
@@ -55,6 +57,7 @@ test('uses the options from config.json', async () => {
     COMMON_PATH: ['/downloads'],
     SORTING: { id: UI_COLUMN.NAME.id, direction: 'asc' },
     SHOW_DISK_USAGE: false,
+    SHOW_FREE_SPACE: false,
     DELETE_LOCAL_DATA_BY_DEFAULT: true,
   });
   expect(config.COLUMNS.filter(({ enabled }) => enabled)).toHaveLength(1);
@@ -116,6 +119,7 @@ test.each([
   ['SORT_COLUMN', 'Unknown'],
   ['SORT_DIRECTION', 'up'],
   ['SHOW_DISK_USAGE', 'no'],
+  ['SHOW_FREE_SPACE', 'no'],
   ['DELETE_LOCAL_DATA_BY_DEFAULT', 'true'],
 ])('uses the default of %s when it is %j', async (name, value) => {
   const config = await loadWith({ [name]: value });

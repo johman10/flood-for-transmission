@@ -445,6 +445,16 @@
     "timedOut": "Zeitüberschreitung",
     "failed": "Fehlgeschlagen",
     "inactive": "Inaktiv",
-    "queued": "Wartend"
+    "queued": "Wartend",
+    "working": "Arbeitend",
+    "notContacted": "Noch nicht verbunden",
+    "seeds_one": "{{count}} Seed",
+    "seeds_other": "{{count}} Seeds",
+    "leechers_one": "{{count}} Leecher",
+    "leechers_other": "{{count}} Leecher",
+    "downloads_one": "{{count}} Download",
+    "downloads_other": "{{count}} Downloads",
+    "lastAnnounce": "letzte Ankündigung {{time}}",
+    "nextAnnounce": "Nächste Ankündigung {{time}}"
   }
 }

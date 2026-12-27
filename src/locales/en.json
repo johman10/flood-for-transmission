@@ -83,7 +83,13 @@
     "unlimited": "Unlimited",
     "alternativeSpeeds": "Alternative speeds",
     "diskUsage": "Disk usage",
-    "diskUsageError": "Error"
+    "diskUsageError": "Error",
+    "allTime": "All time",
+    "currentSession": "Current session",
+    "downloadedAllTime": "Downloaded in total: {{total}}",
+    "downloadedCurrentSession": "Downloaded in the current session: {{total}}",
+    "uploadedAllTime": "Uploaded in total: {{total}}",
+    "uploadedCurrentSession": "Uploaded in the current session: {{total}}"
   },
   "filters": {
     "byStatus": "Filter by status",
@@ -290,6 +296,9 @@
       "automaticFormat": "Automatic ({{example}})",
       "wrapHeaders": "Wrap overflowing text in table headers",
       "wrapHeadersHint": "Will wrap text in header columns when enabled",
+      "panel": "Panel",
+      "transferTotals": "Transfer totals",
+      "transferTotalsHint": "The downloaded and uploaded amounts under the speeds. The current session starts when Transmission starts. You can also click on the amounts to switch.",
       "paths": "Common paths",
       "pathsHint": "These paths will be shown behind the magnifier where you can select a path.",
       "diskUsage": "Show disk usage",

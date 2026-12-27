@@ -59,52 +59,42 @@ _Note:_ If you run Flood for Transmission behind SSL and in Chrome you can also 
 
 ### Customization
 
-1. All user interface defaults can be customized in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. When you run the project from its source code, the file belongs in the `public` folder, and the example is `src/helpers/constants/defaultConfig.json`. The `config.json.defaults` file also illustrates the default configuration. A choice made in the interface wins over this file, for that browser only. Undo those choices with "Reset to defaults", under "User Interface" in the settings.
+The defaults of the interface can be changed in `flood-for-transmission/config.json`, next to `index.html`. Run `cp config.json.defaults config.json` in that folder to get started. Options that you leave out keep their default.
 
-- `"LANGUAGE"`
-  - Type: String e.g. `"en"` or `"nl"`
-  - Comments:
-    - The possible languages are: `en` (English) and `nl` (Nederlands)
-    - Text that isn't translated yet is shown in English
-- `"DARK_MODE"`
-  - Type: String e.g. `"auto"` or `"enabled"` or `"disabled"`
-- `"SWITCH_COLORS"`
-  - Type: Boolean e.g. `true` or `false`
-- `"DATE_FORMAT"`
-  - Type: String e.g. `"auto"` or `"DD-MM-YYYY"`
-  - Comments:
-    - The possible formats are: `YYYY-MM-DD`, `YYYY/MM/DD`, `DD-MM-YYYY`, `DD/MM/YYYY`, `DD.MM.YYYY` and `MM/DD/YYYY`
-    - With `auto`, dates follow the language and region of the browser, not `LANGUAGE`
-- `"TIME_FORMAT"`
-  - Type: String e.g. `"auto"` or `"24h"` (15:04) or `"12h"` (03:04 p.m.)
-  - Comments:
-    - With `auto`, times follow the language and region of the browser, not `LANGUAGE`
-    - This replaces `NOTATION_24H`, which still works when `TIME_FORMAT` is left out. Use `"24h"` instead of `true` and `"12h"` instead of `false`
-- `"WRAP_HEADER"`
-  - Type: Boolean e.g. `true` or `false`
-- `"COMMON_PATH"`
-  - Type: Array of Strings e.g. `["/downloads/expeliarmus", "/downloads/lumos"]`
-- `"COLUMNS"`
-  - Type: Array of column names and/or Objects e.g. `["Name", "Progress", { "label": "Ratio", "width": 60 }]`
-  - Comments:
-    - Only the name of a column is enough, use an object when you want to change its `"width"`
-    - Columns that you leave out are hidden, adding `"enabled": false` to an object does the same
-    - Note that you can control the order of the columns by the order of the array
-    - The possible labels are: `Activity`, `Added`, `Base Path`, `Comment`, `Creation Date`, `Done`, `Download Speed`, `Downloaded`, `Downloading from`, `Error`, `ETA`, `File Size`, `Hash`, `Labels`, `Name`, `Percent Complete`, `Private`, `Progress`, `Queue Position`, `Ratio`, `Seeding to`, `Status`, `Total Leechers`, `Total Seeders`, `Trackers`, `Upload Speed` and `Uploaded`
-- `"SORT_COLUMN"`
-  - Type: String e.g. `"Ratio"`
-  - Comments:
-    - The list is sorted by the first visible column when this column is hidden
-- `"SORT_DIRECTION"`
-  - Type: String `"asc"` or `"desc"`
-- `"SHOW_DISK_USAGE"`
-  - Type: Boolean e.g. `true` or `false`
-- `"SHOW_FREE_SPACE"`
-  - Type: Boolean e.g. `true` or `false`
-  - Whether to show how much space is available when you choose the location of a torrent
-- `"DELETE_LOCAL_DATA_BY_DEFAULT"`
-  - Type: Boolean e.g. `true` or `false`
-  - Whether the "Delete local data" checkbox is checked by default when removing torrents
+A choice made in the interface wins over this file, for that browser only. Undo those choices with "Reset to defaults", under "User Interface" in the settings.
+
+When you run the project from its source code, the file belongs in the `public` folder, and the example is `src/helpers/constants/defaultConfig.json`.
+
+| Option                         | Values                                                                  | Default                    | Description                                                                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LANGUAGE`                     | `"en"` (English), `"nl"` (Nederlands)                                   | `"en"`                     | The language of the interface. Text that isn't translated yet is shown in English.                                                                 |
+| `DARK_MODE`                    | `"auto"`, `"enabled"`, `"disabled"`                                     | `"auto"`                   | With `"auto"` it follows your device.                                                                                                              |
+| `SWITCH_COLORS`                | `true`, `false`                                                         | `false`                    | Switches the colors of download (green) and upload (blue).                                                                                         |
+| `DATE_FORMAT`                  | `"auto"` or a [date format](#date-and-time-formats)                     | `"YYYY-MM-DD"`             | How dates are shown.                                                                                                                               |
+| `TIME_FORMAT`                  | `"auto"`, `"24h"` (15:04), `"12h"` (03:04 p.m.)                         | `"24h"`                    | How times are shown, see [date and time formats](#date-and-time-formats).                                                                          |
+| `WRAP_HEADER`                  | `true`, `false`                                                         | `false`                    | Wraps long text in the headers of the torrent list.                                                                                                |
+| `COMMON_PATH`                  | List of paths, such as `["/downloads/expeliarmus", "/downloads/lumos"]` | `[]`                       | Paths to choose from when you pick a location.                                                                                                     |
+| `SHOW_DISK_USAGE`              | `true`, `false`                                                         | `true`                     | Shows the disk usage of the common paths in the panel.                                                                                             |
+| `SHOW_FREE_SPACE`              | `true`, `false`                                                         | `true`                     | Shows how much space is available when you choose the location of a torrent.                                                                       |
+| `TRANSFER_TOTALS`              | `"all-time"`, `"current-session"`                                       | `"all-time"`               | The downloaded and uploaded amounts in the panel. The current session starts when Transmission starts. Clicking on the amounts also switches them. |
+| `DELETE_LOCAL_DATA_BY_DEFAULT` | `true`, `false`                                                         | `false`                    | Checks "Delete local data" by default when you remove torrents.                                                                                    |
+| `COLUMNS`                      | List of [columns](#columns)                                             | See `config.json.defaults` | The columns of the torrent list, in this order.                                                                                                    |
+| `SORT_COLUMN`                  | The name of a [column](#columns)                                        | `"Progress"`               | The column that sorts the list. When it's hidden, the first visible column is used.                                                                |
+| `SORT_DIRECTION`               | `"asc"`, `"desc"`                                                       | `"desc"`                   | The direction of the sorting.                                                                                                                      |
+
+#### Date and time formats
+
+- The possible date formats are `YYYY-MM-DD`, `YYYY/MM/DD`, `DD-MM-YYYY`, `DD/MM/YYYY`, `DD.MM.YYYY` and `MM/DD/YYYY`.
+- With `"auto"`, dates and times follow the language and region of the browser, not `LANGUAGE`.
+- `TIME_FORMAT` replaces `NOTATION_24H`, which still works when `TIME_FORMAT` is left out. Use `"24h"` instead of `true` and `"12h"` instead of `false`.
+
+#### Columns
+
+For example: `["Name", "Progress", { "label": "Ratio", "width": 60 }]`
+
+- Only the name of a column is enough. Use an object to change its `"width"`.
+- Columns that you leave out are hidden. Adding `"enabled": false` to an object does the same.
+- The possible names are `Activity`, `Added`, `Base Path`, `Comment`, `Creation Date`, `Done`, `Download Speed`, `Downloaded`, `Downloading from`, `Error`, `ETA`, `File Size`, `Hash`, `Labels`, `Name`, `Percent Complete`, `Private`, `Progress`, `Queue Position`, `Ratio`, `Seeding to`, `Status`, `Total Leechers`, `Total Seeders`, `Trackers`, `Upload Speed` and `Uploaded`.
 
 ### Updating
 

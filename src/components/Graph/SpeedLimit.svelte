@@ -7,10 +7,9 @@
 
   type Props = {
     direction: SpeedDirection;
-    hidden: boolean;
   };
 
-  let { direction, hidden }: Props = $props();
+  let { direction }: Props = $props();
 
   // A limit of 0 is an actual limit, only without a limit it's unlimited
   const speedLimit = $derived(session.speedLimit(direction) ?? null);
@@ -21,7 +20,7 @@
   );
 </script>
 
-<div class={['limit', direction, { hidden }]}>
+<div class={['limit', direction]}>
   {#if limit}
     {limit.value}
     <span class="speed__size">{limit.size}</span>
@@ -42,7 +41,6 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    transition: opacity 0.25s;
   }
 
   .limit.upload {
@@ -61,9 +59,5 @@
 
   .speed__size {
     white-space: nowrap;
-  }
-
-  .hidden {
-    opacity: 0;
   }
 </style>

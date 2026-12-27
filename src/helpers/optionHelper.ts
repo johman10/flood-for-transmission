@@ -12,6 +12,7 @@ import {
   switchSpeedColors,
   tableHeaderConfig,
   timeFormat,
+  transferTotals,
 } from '~helpers/stores';
 
 // The stores of everything that can be set in config.json
@@ -29,6 +30,7 @@ const OPTIONS = [
   switchSpeedColors,
   tableHeaderConfig,
   timeFormat,
+  transferTotals,
 ];
 
 // Forgets what was chosen in this browser, so that config.json applies again

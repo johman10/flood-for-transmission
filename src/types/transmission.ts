@@ -1,10 +1,14 @@
 export type RpcArguments = Record<string, unknown>;
 
+type TransferStats = RpcArguments & {
+  downloaded_bytes?: number;
+  uploaded_bytes?: number;
+};
+
 export type JsonRpcSessionStats = RpcArguments & {
-  cumulative_stats?: RpcArguments & {
-    downloaded_bytes?: number;
-    uploaded_bytes?: number;
-  };
+  cumulative_stats?: TransferStats;
+  // Since Transmission started
+  current_stats?: TransferStats;
 };
 
 export type SessionUnits = {

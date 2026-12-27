@@ -1,12 +1,18 @@
 <script lang="ts">
+  import { fade } from 'svelte/transition';
   import { scaleLinear } from 'd3-scale';
   import { line, area, curveMonotoneX } from 'd3-shape';
   import { max } from 'd3-array';
   import type { MouseEventHandler } from 'svelte/elements';
-  import { rateData, session, torrents } from '~helpers/stores';
+  import { rateData, session, torrents, transferTotals } from '~helpers/stores';
   import Icon from '~components/Icon';
   import Bytes from '~components/Graph/Bytes.svelte';
   import SpeedLimit from '~components/Graph/SpeedLimit.svelte';
+  import {
+    TRANSFER_TOTALS_DURATION,
+    TRANSFER_TOTALS_NAMES,
+  } from '~helpers/constants/transferTotals';
+  import { t } from '~helpers/translationHelper';
   import { relativeTime } from '~helpers/timeHelper';
   import { getSpeed } from '~helpers/sizeHelper';
   import { SESSION_COLUMN } from '~helpers/constants/columns';
@@ -93,8 +99,8 @@
         {displayDownload.value}
         <span class="speed__size">{displayDownload.size}</span>
       </div>
-      <Bytes direction="download" hidden={hovering} />
-      <SpeedLimit direction="download" hidden={hovering} />
+      <Bytes direction="download" />
+      <SpeedLimit direction="download" />
     </div>
   </div>
   <div class="rate rate--upload">
@@ -104,11 +110,24 @@
         {displayUpload.value}
         <span class="speed__size">{displayUpload.size}</span>
       </div>
-      <Bytes direction="upload" hidden={hovering} />
-      <SpeedLimit direction="upload" hidden={hovering} />
+      <Bytes direction="upload" />
+      <SpeedLimit direction="upload" />
     </div>
   </div>
-  <div class={['timestamp', { hidden: !hovering }]}>
+  <div class="caption totals">
+    {#each [transferTotals.value] as totals (totals)}
+      <span
+        in:fade={{
+          duration: TRANSFER_TOTALS_DURATION,
+          delay: TRANSFER_TOTALS_DURATION,
+        }}
+        out:fade={{ duration: TRANSFER_TOTALS_DURATION }}
+      >
+        {t(TRANSFER_TOTALS_NAMES[totals])}
+      </span>
+    {/each}
+  </div>
+  <div class={['caption timestamp', { 'timestamp--active': hovering }]}>
     {relativeTime(hoverTimestamp)}
   </div>
 </div>
@@ -149,7 +168,7 @@
     display: grid;
     grid-template:
       'rate-download rate-upload' auto
-      'timestamp timestamp' auto / 1fr 1fr;
+      'caption caption' auto / 1fr 1fr;
     font-size: 12px;
     padding: 0 10px;
     line-height: 1;
@@ -212,18 +231,32 @@
     opacity: 0.5;
   }
 
-  .timestamp {
-    grid-area: timestamp;
+  .caption {
+    grid-area: caption;
     color: var(--color-graph-text);
     font-style: italic;
     text-align: center;
     width: 100%;
-    transition: opacity 0.25s;
-    margin-top: -8px;
+    transition: opacity 0.2s;
+    opacity: 0;
+    /* Over the top of the graph, to not take extra space */
+    margin: 5px 0 -13px;
+    /* The graph needs the mouse */
+    pointer-events: none;
   }
 
-  .timestamp.hidden {
-    opacity: 0;
+  .totals {
+    display: grid;
+  }
+
+  /* The old and new text are in the same place */
+  .totals > span {
+    grid-area: 1 / 1;
+  }
+
+  .timestamp--active,
+  .rates:has(:global(.bytes:hover, .bytes:focus-visible)) .totals {
+    opacity: 1;
   }
 
   .graph {

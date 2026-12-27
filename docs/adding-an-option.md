@@ -32,7 +32,7 @@ The example is a switch called `SHOW_DISK_USAGE`.
 
 4. **Reset**: add the store to `src/helpers/optionHelper.ts`, so that "Reset to defaults" includes it. A test fails when you forget this.
 5. **UI**: add a field to `src/components/Modal/Settings/pages/UserInterface.svelte`: a copy of the value in `$state`, the field with `bind:`, and a `set` in `save`. Its label and hint go in `src/locales/en.json`. If there's a more natural place, use that instead: sorting is changed by clicking a column header.
-6. **README**: describe the option under "Customization" in `README.md`, with its type and an example.
+6. **README**: add the option to the table under "Customization" in `README.md`, with its values, default and a short description. A longer explanation goes below the table.
 
 ## Changing an existing option
 

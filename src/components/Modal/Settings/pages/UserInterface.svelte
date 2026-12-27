@@ -7,6 +7,10 @@
   import { orderable } from '~helpers/attachments';
   import { DATE_FORMATS, TIME_FORMATS } from '~helpers/constants/dateFormats';
   import { LANGUAGES } from '~helpers/constants/languages';
+  import {
+    TRANSFER_TOTALS,
+    TRANSFER_TOTALS_NAMES,
+  } from '~helpers/constants/transferTotals';
   import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
   import {
     columns,
@@ -22,6 +26,7 @@
     switchSpeedColors,
     tableHeaderConfig,
     timeFormat,
+    transferTotals,
   } from '~helpers/stores';
   import { formatDate, formatTime } from '~helpers/timeHelper';
   import { t } from '~helpers/translationHelper';
@@ -59,6 +64,13 @@
     )
   );
 
+  const transferTotalsOptions = $derived(
+    TRANSFER_TOTALS.map((value) => ({
+      label: t(TRANSFER_TOTALS_NAMES[value]),
+      value,
+    }))
+  );
+
   // Copies, because changes only apply after saving
   let newLanguage = $state(language.value);
   let newDarkMode = $state(darkMode.value);
@@ -66,6 +78,7 @@
   let newDateFormat = $state(dateFormat.value);
   let newTimeFormat = $state(timeFormat.value);
   let newTableHeaderConfig = $state(tableHeaderConfig.value);
+  let newTransferTotals = $state(transferTotals.value);
   let newPaths = $state([...paths.value]);
   let newDiskUsage = $state(diskUsage.value);
   let newShowFreeSpace = $state(freeSpaces.value);
@@ -88,6 +101,7 @@
     dateFormat.set(newDateFormat);
     timeFormat.set(newTimeFormat);
     tableHeaderConfig.set(newTableHeaderConfig);
+    transferTotals.set(newTransferTotals);
     paths.set(newPaths);
     diskUsage.set(newDiskUsage);
     freeSpaces.set(newShowFreeSpace);
@@ -144,6 +158,17 @@
     hint={t('settings.userInterface.wrapHeadersHint')}
     bind:checked={newTableHeaderConfig}
   />
+
+  <Header text={t('settings.userInterface.panel')} />
+  <Select
+    options={transferTotalsOptions}
+    bind:value={newTransferTotals}
+    direction="below"
+    label={t('settings.userInterface.transferTotals')}
+  />
+  <p class="hint">
+    {t('settings.userInterface.transferTotalsHint')}
+  </p>
 
   <Header text={t('settings.userInterface.paths')} />
   <p class="hint">

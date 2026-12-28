@@ -8,9 +8,22 @@ const IPV4_REGEX = /^\d+(\.\d+){3}$/;
 const UNKNOWN_COUNT = -1;
 const TRACKER_PROTOCOLS = ['http:', 'https:', 'udp:'];
 
+// Every update of the torrents needs the domain of all trackers. There is no
+// limit, because the app already has all these URLs in memory.
+const trackerDomains = new Map<string, string | null>();
+
+export function trackerStripper(trackerUrl: string): string | null {
+  let domain = trackerDomains.get(trackerUrl);
+  if (domain === undefined) {
+    domain = extractTrackerDomain(trackerUrl);
+    trackerDomains.set(trackerUrl, domain);
+  }
+  return domain;
+}
+
 // Shortens the announce URL to its domain, or null when it isn't a valid URL.
 // Transmission accepts and returns those too.
-export function trackerStripper(trackerUrl: string): string | null {
+function extractTrackerDomain(trackerUrl: string): string | null {
   if (!URL.canParse(trackerUrl)) return null;
 
   const { hostname } = new URL(trackerUrl);

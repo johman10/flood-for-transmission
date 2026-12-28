@@ -28,6 +28,23 @@ describe('trackerStripper', () => {
   ])('"%s" is %s', (url, domain) => {
     expect(trackerStripper(url)).toBe(domain);
   });
+
+  test.each([
+    ['https://cache-test.example.com/announce', 'example.com'],
+    ['invalid-cache-test', null],
+  ])('memoizes the result for "%s"', (url, domain) => {
+    const spy = vi.spyOn(URL, 'canParse');
+
+    try {
+      expect(trackerStripper(url)).toBe(domain);
+      expect(trackerStripper(url)).toBe(domain);
+      expect(trackerStripper(url)).toBe(domain);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });
 
 test('getTrackerDomains keeps the order, without duplicates and invalid URLs', () => {

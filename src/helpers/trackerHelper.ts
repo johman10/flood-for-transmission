@@ -8,9 +8,26 @@ const IPV4_REGEX = /^\d+(\.\d+){3}$/;
 const UNKNOWN_COUNT = -1;
 const TRACKER_PROTOCOLS = ['http:', 'https:', 'udp:'];
 
+const MAX_TRACKER_CACHE_SIZE = 10000;
+const trackerDomainCache = new Map<string, string | null>();
+
+export function trackerStripper(trackerUrl: string): string | null {
+  const cached = trackerDomainCache.get(trackerUrl);
+  if (cached !== undefined) return cached;
+
+  const domain = extractTrackerDomain(trackerUrl);
+
+  if (trackerDomainCache.size >= MAX_TRACKER_CACHE_SIZE) {
+    trackerDomainCache.clear();
+  }
+
+  trackerDomainCache.set(trackerUrl, domain);
+  return domain;
+}
+
 // Shortens the announce URL to its domain, or null when it isn't a valid URL.
 // Transmission accepts and returns those too.
-export function trackerStripper(trackerUrl: string): string | null {
+function extractTrackerDomain(trackerUrl: string): string | null {
   if (!URL.canParse(trackerUrl)) return null;
 
   const { hostname } = new URL(trackerUrl);

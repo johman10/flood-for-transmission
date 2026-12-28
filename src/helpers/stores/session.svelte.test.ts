@@ -7,6 +7,7 @@ import {
 } from '~test/requests';
 import { loadStores, passTime } from '~test/stores';
 import { setSession } from '~test/transmission';
+import type { SessionUnits } from '~types/transmission';
 
 const POLL_INTERVAL = 2000;
 
@@ -31,6 +32,17 @@ describe('a change that fails', () => {
 
     expect(session.value).toEqual({ ...SESSION, download_dir: '/new' });
   });
+});
+
+test('keeps the same units when an update has no changes', async () => {
+  const units = { size_bytes: 1000, speed_bytes: 1000 } as SessionUnits;
+  const { session } = await loadStores({ session: { ...SESSION, units } });
+  const previous = session.value?.units;
+
+  await passTime(POLL_INTERVAL);
+
+  expect(previous).toEqual(units);
+  expect(session.value?.units).toBe(previous);
 });
 
 describe('an answer from before a change', () => {

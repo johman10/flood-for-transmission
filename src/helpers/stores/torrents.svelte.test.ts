@@ -165,6 +165,16 @@ describe('updating', () => {
     ]);
   });
 
+  test('keeps the same list when nothing was active or removed', async () => {
+    const { torrents } = await loadStores({ torrents: [createTorrent()] });
+    const previous = torrents.value;
+    setRpcResult('torrent_get', { torrents: [], removed: [] });
+
+    await passTime(POLL_INTERVAL);
+
+    expect(torrents.value).toBe(previous);
+  });
+
   test('requests everything again after an error', async () => {
     const { torrents } = await loadStores({ torrents: [first, second] });
     const answer = holdRpcResponse('torrent_get');
@@ -537,6 +547,12 @@ test('the totals include torrents that are hidden by a filter', async () => {
   expect(torrents.sorted).toEqual([]);
   expect(torrents.totalRate).toEqual({ download: 3, upload: 30 });
   expect(torrents.labels).toEqual(['a', 'b']);
+  expect(torrents.labelCounts).toEqual(
+    new Map([
+      ['b', 2],
+      ['a', 1],
+    ])
+  );
   expect(torrents.trackers).toEqual(['a.com', 'b.com']);
   expect(torrents.trackerCounts).toEqual(
     new Map([

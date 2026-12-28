@@ -147,10 +147,12 @@ class SessionStore {
       .then((result) => {
         if (changeCount !== this.#changeCount) return;
 
-        this.#state = {
-          ...this.#state,
-          ...result,
-        };
+        // Usually nothing changed. Every size in the torrent list uses the
+        // units, so replacing those makes the whole list update.
+        const state = { ...this.#state, ...result };
+        if (JSON.stringify(state) !== JSON.stringify(this.#state)) {
+          this.#state = state;
+        }
         this.#hasBaseColumns = true;
       })
       .catch(console.error)

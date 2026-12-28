@@ -14,6 +14,7 @@ import type { Sorting } from '~types/config';
 import { undoChange } from '~helpers/changeHelper';
 import { copyToClipboard } from '~helpers/copyHelper';
 import {
+  countValues,
   searchFilter,
   statusFilter,
   trackerFilter,
@@ -105,16 +106,22 @@ function sortTorrents(torrents: Torrent[], { id, direction }: Sorting) {
     return torrents;
   }
 
-  return [...torrents].sort((torrentA, torrentB) => {
-    for (const column of transmissionColumns) {
-      const result = compareSortValues(
-        getSortValue(torrentA, column, id),
-        getSortValue(torrentB, column, id)
-      );
-      if (result) return direction === 'desc' ? -result : result;
-    }
-    return 0;
-  });
+  // Every torrent is compared many times, so get its values only once
+  return torrents
+    .map((torrent) => ({
+      torrent,
+      values: transmissionColumns.map((column) =>
+        getSortValue(torrent, column, id)
+      ),
+    }))
+    .sort((a, b) => {
+      for (const [index, value] of a.values.entries()) {
+        const result = compareSortValues(value, b.values[index]);
+        if (result) return direction === 'desc' ? -result : result;
+      }
+      return 0;
+    })
+    .map(({ torrent }) => torrent);
 }
 
 class TorrentsStore {
@@ -156,12 +163,15 @@ class TorrentsStore {
     return rate;
   });
 
-  readonly labels: string[] = $derived.by(() => {
-    const labels = this.#state.flatMap(
-      (torrent) => torrent[TRANSMISSION_COLUMN.LABELS]
-    );
-    return [...new Set(labels)].sort();
-  });
+  // Counted for all labels at once. Going through the torrents for each of them
+  // is slow when there are a lot of both.
+  readonly labelCounts: ReadonlyMap<string, number> = $derived(
+    countValues(
+      this.#state.flatMap((torrent) => torrent[TRANSMISSION_COLUMN.LABELS])
+    )
+  );
+
+  readonly labels: string[] = $derived([...this.labelCounts.keys()].sort());
 
   readonly trackerCounts: ReadonlyMap<string, number> = $derived.by(() => {
     // The map is rebuilt on each derivation and is not mutated afterward.
@@ -387,6 +397,9 @@ class TorrentsStore {
   };
 
   #mergeTorrents(torrents: Torrent[], removed: number[] = []): void {
+    // Replacing the list makes everything that uses it update
+    if (!torrents.length && !removed.length) return;
+
     const activeTorrents = new Map(
       torrents.map((torrent) => [torrent.id, torrent])
     );

@@ -54,10 +54,14 @@
 
   const labelOptions: FilterOption<LabelFilter>[] = $derived([
     allOption,
-    { label: t('filters.unlabeled'), ...getLabel(UNLABELED) },
+    {
+      label: t('filters.unlabeled'),
+      ...getOption<LabelFilter>(UNLABELED, labelFilter),
+    },
     ...includeSelected(torrents.labels, filters.value.label).map((label) => ({
       label,
-      ...getLabel(label),
+      value: label,
+      count: torrents.labelCounts.get(label) ?? 0,
     })),
   ]);
 
@@ -82,10 +86,6 @@
 
   function getPriority(priority: Priority) {
     return getOption(priority, priorityFilter);
-  }
-
-  function getLabel(label: LabelFilter) {
-    return getOption(label, labelFilter);
   }
 
   function getTracker(tracker: string) {

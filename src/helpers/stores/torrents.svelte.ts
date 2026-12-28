@@ -163,31 +163,23 @@ class TorrentsStore {
     return rate;
   });
 
-  // Counted for all labels at once. Going through the torrents for each of them
-  // is slow when there are a lot of both.
+  // Counted for all labels and trackers at once. Going through the torrents for
+  // each of them is slow when there are a lot of both.
   readonly labelCounts: ReadonlyMap<string, number> = $derived(
     countValues(
       this.#state.flatMap((torrent) => torrent[TRANSMISSION_COLUMN.LABELS])
     )
   );
 
+  readonly trackerCounts: ReadonlyMap<string, number> = $derived(
+    countValues(
+      this.#state.flatMap((torrent) =>
+        getTrackerDomains(torrent[TRANSMISSION_COLUMN.TRACKERS])
+      )
+    )
+  );
+
   readonly labels: string[] = $derived([...this.labelCounts.keys()].sort());
-
-  readonly trackerCounts: ReadonlyMap<string, number> = $derived.by(() => {
-    // The map is rebuilt on each derivation and is not mutated afterward.
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity
-    const counts = new Map<string, number>();
-
-    for (const torrent of this.#state) {
-      const domains = getTrackerDomains(torrent[TRANSMISSION_COLUMN.TRACKERS]);
-
-      for (const domain of domains) {
-        counts.set(domain, (counts.get(domain) ?? 0) + 1);
-      }
-    }
-
-    return counts;
-  });
 
   readonly trackers: string[] = $derived([...this.trackerCounts.keys()].sort());
 

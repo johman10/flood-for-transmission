@@ -3,7 +3,6 @@
   import {
     labelFilter,
     statusFilter,
-    trackerFilter,
     priorityFilter,
   } from '~helpers/filterHelper';
   import { UNLABELED } from '~helpers/constants/filters';
@@ -90,7 +89,10 @@
   }
 
   function getTracker(tracker: string) {
-    return getOption(tracker, trackerFilter);
+    return {
+      value: tracker,
+      count: torrents.trackerCounts.get(tracker) ?? 0,
+    };
   }
 
   // The selected value can be gone from the torrents, but should still be shown

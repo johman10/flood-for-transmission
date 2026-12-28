@@ -516,6 +516,7 @@ test('the totals include torrents that are hidden by a filter', async () => {
         rate_upload: 10,
         trackers: [
           createTracker({ announce: 'https://tracker.b.com/announce' }),
+          createTracker({ announce: 'https://other.b.com/announce' }),
           createTracker({ announce: 'invalid' }),
         ],
       }),
@@ -537,4 +538,47 @@ test('the totals include torrents that are hidden by a filter', async () => {
   expect(torrents.totalRate).toEqual({ download: 3, upload: 30 });
   expect(torrents.labels).toEqual(['a', 'b']);
   expect(torrents.trackers).toEqual(['a.com', 'b.com']);
+  expect(torrents.trackerCounts).toEqual(
+    new Map([
+      ['a.com', 1],
+      ['b.com', 2],
+    ])
+  );
+});
+
+test('has no tracker counts when there are no torrents', async () => {
+  const { torrents } = await loadStores({ torrents: [] });
+
+  expect(torrents.trackers).toEqual([]);
+  expect(torrents.trackerCounts).toEqual(new Map());
+});
+
+test('updates tracker counts when torrents change', async () => {
+  const trackerA = createTracker({
+    announce: 'https://a.com/announce',
+  });
+  const trackerB = createTracker({
+    announce: 'https://b.com/announce',
+  });
+
+  const { torrents } = await loadStores({
+    torrents: [
+      createTorrent({ id: 1, trackers: [trackerA] }),
+      createTorrent({ id: 2, trackers: [trackerA] }),
+    ],
+  });
+
+  expect(torrents.trackerCounts).toEqual(new Map([['a.com', 2]]));
+
+  setRpcResult('torrent_get', {
+    torrents: [
+      { id: 1, trackers: [trackerB] },
+      createTorrent({ id: 3, trackers: [trackerB] }),
+    ],
+    removed: [2],
+  });
+  await passTime(POLL_INTERVAL);
+
+  expect(torrents.trackers).toEqual(['b.com']);
+  expect(torrents.trackerCounts).toEqual(new Map([['b.com', 2]]));
 });

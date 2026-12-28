@@ -1,4 +1,4 @@
-import { undoChange } from '~helpers/changeHelper';
+import { getChanges, undoChange } from '~helpers/changeHelper';
 import Transmission from '~helpers/Transmission';
 import {
   SESSION_BASE_COLUMNS,
@@ -147,11 +147,11 @@ class SessionStore {
       .then((result) => {
         if (changeCount !== this.#changeCount) return;
 
-        // Usually nothing changed. Every size in the torrent list uses the
-        // units, so replacing those makes the whole list update.
-        const state = { ...this.#state, ...result };
-        if (JSON.stringify(state) !== JSON.stringify(this.#state)) {
-          this.#state = state;
+        // Every size in the torrent list uses the units, so replacing those
+        // with the same values makes the whole list update.
+        const changes = getChanges(this.#state, result);
+        if (Object.keys(changes).length) {
+          this.#state = { ...this.#state, ...changes };
         }
         this.#hasBaseColumns = true;
       })

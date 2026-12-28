@@ -34,13 +34,15 @@ describe('a change that fails', () => {
   });
 });
 
-test('keeps the same units when an update has no changes', async () => {
+test('keeps the same units when only a speed limit changed', async () => {
   const units = { size_bytes: 1000, speed_bytes: 1000 } as SessionUnits;
   const { session } = await loadStores({ session: { ...SESSION, units } });
   const previous = session.value?.units;
+  setSession({ ...SESSION, units, speed_limit_up: 200 });
 
   await passTime(POLL_INTERVAL);
 
+  expect(session.value?.speed_limit_up).toBe(200);
   expect(previous).toEqual(units);
   expect(session.value?.units).toBe(previous);
 });

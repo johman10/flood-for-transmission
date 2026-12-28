@@ -12,3 +12,16 @@ export const undoChange = <T extends object>(
     ...Object.fromEntries(keys.map((key) => [key, previous[key]])),
   };
 };
+
+// Only the values that are different, also looks inside of objects and lists
+export const getChanges = <T extends object>(
+  current: T,
+  update: Partial<T>
+): Partial<T> => {
+  const keys = (Object.keys(update) as (keyof T)[]).filter(
+    (key) => JSON.stringify(current[key]) !== JSON.stringify(update[key])
+  );
+  return Object.fromEntries(
+    keys.map((key) => [key, update[key]])
+  ) as Partial<T>;
+};

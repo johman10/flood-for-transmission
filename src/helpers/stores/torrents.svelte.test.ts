@@ -15,6 +15,7 @@ import {
   createTracker,
   createTrackerStats,
 } from '~test/torrents';
+import { setTorrents } from '~test/transmission';
 import type { Torrent } from '~types/transmission';
 
 const POLL_INTERVAL = 1000;
@@ -163,6 +164,30 @@ describe('updating', () => {
       undefined,
       'recently_active',
     ]);
+  });
+
+  test('keeps the same list when the active torrents did not change', async () => {
+    const torrent = createTorrent({
+      labels: ['a'],
+      trackers: [createTracker()],
+    });
+    const { torrents } = await loadStores({ torrents: [torrent] });
+    const previous = torrents.value;
+
+    await passTime(POLL_INTERVAL);
+
+    expect(torrents.value).toBe(previous);
+  });
+
+  test('only replaces the torrents that changed', async () => {
+    const { torrents } = await loadStores({ torrents: [first, second] });
+    const [previous] = torrents.value;
+    setTorrents([first, { ...second, name: 'New' }]);
+
+    await passTime(POLL_INTERVAL);
+
+    expect(torrents.value[0]).toBe(previous);
+    expect(torrents.value[1].name).toBe('New');
   });
 
   test('requests everything again after an error', async () => {
@@ -537,6 +562,12 @@ test('the totals include torrents that are hidden by a filter', async () => {
   expect(torrents.sorted).toEqual([]);
   expect(torrents.totalRate).toEqual({ download: 3, upload: 30 });
   expect(torrents.labels).toEqual(['a', 'b']);
+  expect(torrents.labelCounts).toEqual(
+    new Map([
+      ['b', 2],
+      ['a', 1],
+    ])
+  );
   expect(torrents.trackers).toEqual(['a.com', 'b.com']);
   expect(torrents.trackerCounts).toEqual(
     new Map([

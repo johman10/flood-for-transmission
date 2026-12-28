@@ -11,9 +11,10 @@ import {
 } from '~helpers/constants/columns';
 import type { TransmissionColumn } from '~helpers/constants/columns';
 import type { Sorting } from '~types/config';
-import { undoChange } from '~helpers/changeHelper';
+import { applyUpdate, undoChange } from '~helpers/changeHelper';
 import { copyToClipboard } from '~helpers/copyHelper';
 import {
+  countValues,
   searchFilter,
   statusFilter,
   trackerFilter,
@@ -105,16 +106,22 @@ function sortTorrents(torrents: Torrent[], { id, direction }: Sorting) {
     return torrents;
   }
 
-  return [...torrents].sort((torrentA, torrentB) => {
-    for (const column of transmissionColumns) {
-      const result = compareSortValues(
-        getSortValue(torrentA, column, id),
-        getSortValue(torrentB, column, id)
-      );
-      if (result) return direction === 'desc' ? -result : result;
-    }
-    return 0;
-  });
+  // Every torrent is compared many times, so get its values only once
+  return torrents
+    .map((torrent) => ({
+      torrent,
+      values: transmissionColumns.map((column) =>
+        getSortValue(torrent, column, id)
+      ),
+    }))
+    .sort((a, b) => {
+      for (const [index, value] of a.values.entries()) {
+        const result = compareSortValues(value, b.values[index]);
+        if (result) return direction === 'desc' ? -result : result;
+      }
+      return 0;
+    })
+    .map(({ torrent }) => torrent);
 }
 
 class TorrentsStore {
@@ -156,28 +163,23 @@ class TorrentsStore {
     return rate;
   });
 
-  readonly labels: string[] = $derived.by(() => {
-    const labels = this.#state.flatMap(
-      (torrent) => torrent[TRANSMISSION_COLUMN.LABELS]
-    );
-    return [...new Set(labels)].sort();
-  });
+  // Counted for all labels and trackers at once. Going through the torrents for
+  // each of them is slow when there are a lot of both.
+  readonly labelCounts: ReadonlyMap<string, number> = $derived(
+    countValues(
+      this.#state.flatMap((torrent) => torrent[TRANSMISSION_COLUMN.LABELS])
+    )
+  );
 
-  readonly trackerCounts: ReadonlyMap<string, number> = $derived.by(() => {
-    // The map is rebuilt on each derivation and is not mutated afterward.
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity
-    const counts = new Map<string, number>();
+  readonly trackerCounts: ReadonlyMap<string, number> = $derived(
+    countValues(
+      this.#state.flatMap((torrent) =>
+        getTrackerDomains(torrent[TRANSMISSION_COLUMN.TRACKERS])
+      )
+    )
+  );
 
-    for (const torrent of this.#state) {
-      const domains = getTrackerDomains(torrent[TRANSMISSION_COLUMN.TRACKERS]);
-
-      for (const domain of domains) {
-        counts.set(domain, (counts.get(domain) ?? 0) + 1);
-      }
-    }
-
-    return counts;
-  });
+  readonly labels: string[] = $derived([...this.labelCounts.keys()].sort());
 
   readonly trackers: string[] = $derived([...this.trackerCounts.keys()].sort());
 
@@ -392,13 +394,21 @@ class TorrentsStore {
     );
     const currentIds = new Set(this.#state.map(({ id }) => id));
 
-    this.#state = [
+    const state = [
       ...this.#state.map((torrent) => {
         const activeTorrent = activeTorrents.get(torrent.id);
-        return activeTorrent ? { ...torrent, ...activeTorrent } : torrent;
+        return activeTorrent ? applyUpdate(torrent, activeTorrent) : torrent;
       }),
       ...torrents.filter(({ id }) => !currentIds.has(id)),
     ].filter(({ id }) => !removed.includes(id));
+
+    // Filtering and sorting again is only needed when something changed
+    if (
+      state.length !== this.#state.length ||
+      state.some((torrent, index) => torrent !== this.#state[index])
+    ) {
+      this.#state = state;
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-import { undoChange } from '~helpers/changeHelper';
+import { applyUpdate, undoChange } from '~helpers/changeHelper';
 import Transmission from '~helpers/Transmission';
 import {
   SESSION_BASE_COLUMNS,
@@ -147,10 +147,7 @@ class SessionStore {
       .then((result) => {
         if (changeCount !== this.#changeCount) return;
 
-        this.#state = {
-          ...this.#state,
-          ...result,
-        };
+        this.#state = applyUpdate(this.#state, result);
         this.#hasBaseColumns = true;
       })
       .catch(console.error)

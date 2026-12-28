@@ -14,6 +14,13 @@ import { trackerStripper } from '~helpers/trackerHelper';
 import type { LabelFilter, StatusFilter } from '~types/filters';
 import type { Priority, Torrent } from '~types/transmission';
 
+// How often every value is in the list
+export function countValues(values: string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  values.forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1));
+  return counts;
+}
+
 export function statusFilter(
   status: StatusFilter | null,
   torrent: Torrent

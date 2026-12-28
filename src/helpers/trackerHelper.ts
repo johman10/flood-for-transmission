@@ -8,20 +8,16 @@ const IPV4_REGEX = /^\d+(\.\d+){3}$/;
 const UNKNOWN_COUNT = -1;
 const TRACKER_PROTOCOLS = ['http:', 'https:', 'udp:'];
 
-const MAX_TRACKER_CACHE_SIZE = 10000;
-const trackerDomainCache = new Map<string, string | null>();
+// Every update of the torrents needs the domain of all trackers. There is no
+// limit, because the app already has all these URLs in memory.
+const trackerDomains = new Map<string, string | null>();
 
 export function trackerStripper(trackerUrl: string): string | null {
-  const cached = trackerDomainCache.get(trackerUrl);
-  if (cached !== undefined) return cached;
-
-  const domain = extractTrackerDomain(trackerUrl);
-
-  if (trackerDomainCache.size >= MAX_TRACKER_CACHE_SIZE) {
-    trackerDomainCache.clear();
+  let domain = trackerDomains.get(trackerUrl);
+  if (domain === undefined) {
+    domain = extractTrackerDomain(trackerUrl);
+    trackerDomains.set(trackerUrl, domain);
   }
-
-  trackerDomainCache.set(trackerUrl, domain);
   return domain;
 }
 

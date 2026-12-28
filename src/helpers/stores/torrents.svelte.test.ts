@@ -15,6 +15,7 @@ import {
   createTracker,
   createTrackerStats,
 } from '~test/torrents';
+import { setTorrents } from '~test/transmission';
 import type { Torrent } from '~types/transmission';
 
 const POLL_INTERVAL = 1000;
@@ -165,14 +166,28 @@ describe('updating', () => {
     ]);
   });
 
-  test('keeps the same list when nothing was active or removed', async () => {
-    const { torrents } = await loadStores({ torrents: [createTorrent()] });
+  test('keeps the same list when the active torrents did not change', async () => {
+    const torrent = createTorrent({
+      labels: ['a'],
+      trackers: [createTracker()],
+    });
+    const { torrents } = await loadStores({ torrents: [torrent] });
     const previous = torrents.value;
-    setRpcResult('torrent_get', { torrents: [], removed: [] });
 
     await passTime(POLL_INTERVAL);
 
     expect(torrents.value).toBe(previous);
+  });
+
+  test('only replaces the torrents that changed', async () => {
+    const { torrents } = await loadStores({ torrents: [first, second] });
+    const [previous] = torrents.value;
+    setTorrents([first, { ...second, name: 'New' }]);
+
+    await passTime(POLL_INTERVAL);
+
+    expect(torrents.value[0]).toBe(previous);
+    expect(torrents.value[1].name).toBe('New');
   });
 
   test('requests everything again after an error', async () => {

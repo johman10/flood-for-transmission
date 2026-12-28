@@ -11,7 +11,7 @@ import {
 } from '~helpers/constants/columns';
 import type { TransmissionColumn } from '~helpers/constants/columns';
 import type { Sorting } from '~types/config';
-import { undoChange } from '~helpers/changeHelper';
+import { applyUpdate, undoChange } from '~helpers/changeHelper';
 import { copyToClipboard } from '~helpers/copyHelper';
 import {
   countValues,
@@ -397,21 +397,26 @@ class TorrentsStore {
   };
 
   #mergeTorrents(torrents: Torrent[], removed: number[] = []): void {
-    // Replacing the list makes everything that uses it update
-    if (!torrents.length && !removed.length) return;
-
     const activeTorrents = new Map(
       torrents.map((torrent) => [torrent.id, torrent])
     );
     const currentIds = new Set(this.#state.map(({ id }) => id));
 
-    this.#state = [
+    const state = [
       ...this.#state.map((torrent) => {
         const activeTorrent = activeTorrents.get(torrent.id);
-        return activeTorrent ? { ...torrent, ...activeTorrent } : torrent;
+        return activeTorrent ? applyUpdate(torrent, activeTorrent) : torrent;
       }),
       ...torrents.filter(({ id }) => !currentIds.has(id)),
     ].filter(({ id }) => !removed.includes(id));
+
+    // Filtering and sorting again is only needed when something changed
+    if (
+      state.length !== this.#state.length ||
+      state.some((torrent, index) => torrent !== this.#state[index])
+    ) {
+      this.#state = state;
+    }
   }
 }
 

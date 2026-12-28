@@ -13,15 +13,21 @@ export const undoChange = <T extends object>(
   };
 };
 
-// Only the values that are different, also looks inside of objects and lists
-export const getChanges = <T extends object>(
+// Only replaces the values that are different, and returns the same object when
+// there are none. Everything that uses a replaced value updates, which is slow
+// in a long list.
+export const applyUpdate = <T extends object>(
   current: T,
   update: Partial<T>
-): Partial<T> => {
-  const keys = (Object.keys(update) as (keyof T)[]).filter(
-    (key) => JSON.stringify(current[key]) !== JSON.stringify(update[key])
-  );
-  return Object.fromEntries(
-    keys.map((key) => [key, update[key]])
-  ) as Partial<T>;
+): T => {
+  const changes = (Object.keys(update) as (keyof T)[])
+    .filter(
+      (key) =>
+        current[key] !== update[key] &&
+        JSON.stringify(current[key]) !== JSON.stringify(update[key])
+    )
+    .map((key) => [key, update[key]]);
+  return changes.length
+    ? { ...current, ...(Object.fromEntries(changes) as Partial<T>) }
+    : current;
 };
